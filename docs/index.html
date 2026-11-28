@@ -1,40 +1,56 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CodexImmortal city map</title>
+<title>CodexImmortal city</title>
 <style>
 :root{color-scheme:dark}
-body{margin:0;background:#070b16;color:#e6edf7;font-family:system-ui,sans-serif;line-height:1.45}
-header,main,footer{max-width:1240px;margin:0 auto;padding:10px 16px}
-h1{margin:6px 0;font-size:22px}
-.notice{background:#2a2112;border:1px solid #7a5a1c;padding:8px 10px;border-radius:6px;font-size:13px}
-#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+body{margin:0;background:#080b14;color:#e8ecf5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
+header,main,footer{max-width:1280px;margin:0 auto;padding:10px 16px}
+h1{margin:6px 0 2px;font-size:24px;font-weight:600;letter-spacing:.2px}
+.tagline{color:#9aa6bf;margin:0 0 8px;font-size:14px}
+.notice{background:#1a1810;border:1px solid #5f4c1c;padding:8px 10px;border-radius:6px;font-size:13px}
+#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
 button{font:inherit;cursor:pointer}
-#filters button,#chips button{background:#121a2e;color:#e6edf7;border:1px solid #3a4768;border-radius:14px;padding:5px 10px;font-size:13px}
-#filters button[aria-pressed=true]{background:#2d4a9a;border-color:#8aa4ff}
-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-canvas{width:100%;height:auto;border:1px solid #26314d;border-radius:8px;display:block;background:#050914}
-.legend{font-size:13px;color:#b8c4dc;margin:8px 0}
+#filters button,#chips button,#home{background:#111829;color:#e8ecf5;border:1px solid #2f3b58;border-radius:16px;padding:5px 12px;font-size:13px}
+#filters button[aria-pressed=true]{background:#24407a;border-color:#7fa2ff}
+button:focus-visible{outline:2px solid #7fa2ff;outline-offset:2px}
+#stage{position:relative;overflow:hidden;border:1px solid #232d47;border-radius:10px;background:#050812}
+canvas{width:100%;display:block;cursor:grab;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;text-shadow:0 1px 3px #000,0 0 6px #000;color:#eef2fb;will-change:transform}
+.lb.nd{background:rgba(6,9,18,.62);padding:1px 7px;border-radius:9px;border:1px solid rgba(160,180,230,.25)}
+.lb.tw{font-weight:600;border-color:rgba(255,210,130,.5)}
+.lb.ch{background:rgba(70,40,120,.7);border:1px solid rgba(190,160,255,.5);padding:0 6px;border-radius:9px;font-size:10px}
+.lb.dist{font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#93a0bd;background:rgba(5,8,18,.6);padding:2px 8px;border-radius:8px;pointer-events:none}
+#home{position:absolute;right:10px;top:10px}
+.legend{font-size:13px;color:#9aa6bf;margin:8px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
-#panel,.box{background:#0e1527;border:1px solid #26314d;border-radius:8px;padding:12px}
-#panel h2{margin:0 0 4px;font-size:18px}#panel h3,#list h3{font-size:14px;margin:10px 0 2px;color:#9fb4ff}
-.meta{color:#9aa8c4;font-size:13px}
-#list ul{list-style:none;padding:0;margin:0}#list li button,#list>button{background:none;border:0;color:#cfe0ff;text-decoration:underline;padding:2px 0;text-align:left}
-#log{border:1px solid #26314d;border-radius:6px;height:170px;overflow:auto;padding:8px;margin:8px 0}
-.m{margin:6px 0;padding:6px 9px;border-radius:6px;max-width:92%;font-size:14px}.u{background:#1c3366;margin-left:auto}.b{background:#1a2238}
-form{display:flex;gap:8px}input{flex:1;padding:8px;font-size:15px;background:#0a1020;color:#fff;border:1px solid #3a4768;border-radius:6px}
-form button{padding:8px 14px;background:#2d4a9a;color:#fff;border:0;border-radius:6px}
+#panel,.box{background:#0d1322;border:1px solid #232d47;border-radius:10px;padding:12px}
+#panel h2{margin:0 0 4px;font-size:18px}#panel h3,#list h3{font-size:13px;margin:10px 0 2px;color:#8fb0ff;text-transform:uppercase;letter-spacing:.8px}
+.meta{color:#8e9ab5;font-size:13px}
+#list ul{list-style:none;padding:0;margin:0}#list li button,#list>button{background:none;border:0;color:#b9ccff;text-decoration:underline;padding:2px 0;text-align:left}
+#log{border:1px solid #232d47;border-radius:6px;height:170px;overflow:auto;padding:8px;margin:8px 0}
+.m{margin:6px 0;padding:6px 9px;border-radius:6px;max-width:92%;font-size:14px}.u{background:#1c3366;margin-left:auto}.b{background:#161e33}
+form{display:flex;gap:8px}input{flex:1;padding:8px;font-size:15px;background:#090d19;color:#fff;border:1px solid #2f3b58;border-radius:6px}
+form button{padding:8px 14px;background:#24407a;color:#fff;border:0;border-radius:6px}
 .sr{position:absolute;left:-9999px}
 </style></head><body>
 <header>
-<h1>CodexImmortal city map</h1>
-<div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Characters are illustrations of planned roles, not running agents. Traction and revenue are unknown. No customers, certification or government endorsement are claimed.</div>
+<h1>CodexImmortal city</h1>
+<p class="tagline">A 3D map of the ecosystem. Every building carries an honest evidence label.</p>
+<div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Figures are illustrations of planned roles, not running agents. Traction and revenue are unknown. No customers, certification or government endorsement are claimed.</div>
 </header>
 <main>
 <div id="filters" role="group" aria-label="District filters"></div>
-<canvas id="city" role="img" aria-label="Isometric night-time map of the CodexImmortal ecosystem. A text list with the same content is below."></canvas>
-<p class="legend">Dashed outline: specified only. Dim with “?”: only repository metadata reviewed, contents unknown. Lit windows: files exist (packaged, simulation or tested). Purple roof: simulation. Green beacon: automated tests passed in a sandbox (not CI). Building size shows type, not maturity.</p>
+<div id="stage">
+ <canvas id="city" role="img" aria-label="Interactive 3D night-time map of the CodexImmortal ecosystem. A text list with the same content is below."></canvas>
+ <div id="labels"></div>
+ <button id="home" type="button">Reset view</button>
+ <div class="hint">Drag to orbit, scroll to zoom, click a building</div>
+</div>
+<p class="legend">Gold wireframe: specified only, no code claimed. Dark and unlit with “?”: only repository metadata reviewed. Lit windows: files exist (packaged, or simulation in violet). Green beacon with “✓”: automated tests passed in a sandbox, not CI. Building shape shows type, not maturity.</p>
 <div id="live" class="sr" aria-live="polite"></div>
 <div class="grid">
  <section id="panel" aria-label="Details"></section>
@@ -45,7 +61,7 @@ form button{padding:8px 14px;background:#2d4a9a;color:#fff;border:0;border-radiu
 </div>
 <section class="box" style="margin-top:16px"><h2 style="margin:0 0 4px;font-size:18px">List view</h2><div id="list"></div></section>
 </main>
-<footer class="meta">Data: <a href="ecosystem-repos.md" style="color:#9fb4ff">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
+<footer class="meta">Data: <a href="ecosystem-repos.md" style="color:#8fb0ff">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
 <script src="faq.js"></script>
 <script src="graph-data.js"></script>
 <script src="city.js"></script>
