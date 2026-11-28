@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodexImmortal: ask about the project</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#1a1a1a}
+.notice{background:#fff4e5;border:1px solid #f0c27b;padding:10px;border-radius:6px;font-size:14px}
+#log{border:1px solid #ddd;border-radius:6px;min-height:240px;max-height:420px;overflow:auto;padding:10px;margin:12px 0}
+.m{margin:8px 0;padding:8px 10px;border-radius:6px;max-width:90%}
+.u{background:#e8f0fe;margin-left:auto}.b{background:#f3f3f3}
+form{display:flex;gap:8px}input{flex:1;padding:10px;font-size:16px}button{padding:10px 14px;font-size:16px;cursor:pointer}
+.chips button{font-size:13px;margin:3px;padding:6px 8px;background:#fff;border:1px solid #bbb;border-radius:14px}
+</style></head><body>
+<h1>CodexImmortal</h1>
+<p>Governed AI agents: agents propose, humans approve, everything is auditable.</p>
+<div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. The assistant gives pre-written answers, cannot discuss terms, returns or valuation, and does not store your questions. Traction is not yet documented.</div>
+<div id="log" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form id="f"><input id="q" autocomplete="off" placeholder="Ask about the project" aria-label="Your question"><button>Ask</button></form>
+<script src="faq.js"></script>
+<script>
+const log=document.getElementById("log"),q=document.getElementById("q");
+function add(text,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function ask(text){if(!text.trim())return;add(text,"u");add(answer(text).text,"b");}
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();ask(q.value);q.value="";});
+const chips=document.getElementById("chips");
+FAQ.slice(0,8).forEach(f=>{const b=document.createElement("button");b.type="button";b.textContent=f.q;b.onclick=()=>ask(f.q);chips.appendChild(b);});
+add("Hello. I answer questions about what CodexImmortal is and what is built today. Pick a question below or type your own.","b");
+</script></body></html>
