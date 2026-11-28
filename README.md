@@ -20,6 +20,7 @@
 | **Team** | Single founder |
 | **Traction** | Not yet documented |
 | **Planned raise** | $500,000 (low) to $1,000,000 (high); $750,000 base case. See [Funding](#funding). Instrument to be set with counsel |
+| **Non-dilutive options** | Federal and state grant programs being evaluated; eligibility unconfirmed. See [grants strategy](docs/grants-and-funding.md) |
 
 ## The idea in one minute
 Organizations want AI agents but cannot easily audit what agents decided or limit what they may do. CodexImmortal designs agents with governance built in: tenant isolation, exact-action approvals, kill switches, fail-closed behavior, and tamper-evident audit trails. Agents may analyze and recommend. They never authorize themselves.
@@ -38,6 +39,8 @@ Organizations want AI agents but cannot easily audit what agents decided or limi
 | What is built | [Prototypes](docs/prototypes.md) |
 | Offers | [Products](docs/products.md) |
 | Plan | [Roadmap](docs/roadmap.md) |
+| Team plan | [Hiring plan](docs/hiring-plan.md) |
+| Non-dilutive funding | [Government grants strategy](docs/grants-and-funding.md) |
 | Honest gaps | [Risks and unknowns](docs/risks-and-unknowns.md) |
 
 ## Ecosystem overview
@@ -84,7 +87,7 @@ CodexImmortal aims to become a trusted layer for governed autonomous work: infra
 ## Funding
 **Planned raise:** $500,000 (low) to $1,000,000 (high), base case $750,000  |  **Instrument:** `[TO BE DETERMINED WITH COUNSEL]`
 
-Founder salary is set at $150,000 per year and held at 30% of the raise in every scenario, so a larger raise buys a longer runway and more engineering, security and market work. Budgets are planning assumptions, not quotes, and will be revised as real costs are confirmed.
+Founder salary is set at $150,000 per year and held at 30% of the raise in every scenario, so a larger raise buys a longer runway and more engineering, security and market work. Budgets are planning assumptions, not quotes, and will be revised as real costs are confirmed. See the [hiring plan](docs/hiring-plan.md) for how the engineering line is used, and the [grants strategy](docs/grants-and-funding.md) for possible non-dilutive funding.
 
 ### Scenarios
 | Category | Share | **Low** | **Base** | **High** |
