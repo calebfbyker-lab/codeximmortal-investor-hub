@@ -1,29 +1,52 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CodexImmortal: ask about the project</title>
+<title>CodexImmortal city map</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#1a1a1a}
-.notice{background:#fff4e5;border:1px solid #f0c27b;padding:10px;border-radius:6px;font-size:14px}
-#log{border:1px solid #ddd;border-radius:6px;min-height:240px;max-height:420px;overflow:auto;padding:10px;margin:12px 0}
-.m{margin:8px 0;padding:8px 10px;border-radius:6px;max-width:90%}
-.u{background:#e8f0fe;margin-left:auto}.b{background:#f3f3f3}
-form{display:flex;gap:8px}input{flex:1;padding:10px;font-size:16px}button{padding:10px 14px;font-size:16px;cursor:pointer}
-.chips button{font-size:13px;margin:3px;padding:6px 8px;background:#fff;border:1px solid #bbb;border-radius:14px}
+:root{color-scheme:dark}
+body{margin:0;background:#070b16;color:#e6edf7;font-family:system-ui,sans-serif;line-height:1.45}
+header,main,footer{max-width:1240px;margin:0 auto;padding:10px 16px}
+h1{margin:6px 0;font-size:22px}
+.notice{background:#2a2112;border:1px solid #7a5a1c;padding:8px 10px;border-radius:6px;font-size:13px}
+#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button{font:inherit;cursor:pointer}
+#filters button,#chips button{background:#121a2e;color:#e6edf7;border:1px solid #3a4768;border-radius:14px;padding:5px 10px;font-size:13px}
+#filters button[aria-pressed=true]{background:#2d4a9a;border-color:#8aa4ff}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+canvas{width:100%;height:auto;border:1px solid #26314d;border-radius:8px;display:block;background:#050914}
+.legend{font-size:13px;color:#b8c4dc;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+#panel,.box{background:#0e1527;border:1px solid #26314d;border-radius:8px;padding:12px}
+#panel h2{margin:0 0 4px;font-size:18px}#panel h3,#list h3{font-size:14px;margin:10px 0 2px;color:#9fb4ff}
+.meta{color:#9aa8c4;font-size:13px}
+#list ul{list-style:none;padding:0;margin:0}#list li button,#list>button{background:none;border:0;color:#cfe0ff;text-decoration:underline;padding:2px 0;text-align:left}
+#log{border:1px solid #26314d;border-radius:6px;height:170px;overflow:auto;padding:8px;margin:8px 0}
+.m{margin:6px 0;padding:6px 9px;border-radius:6px;max-width:92%;font-size:14px}.u{background:#1c3366;margin-left:auto}.b{background:#1a2238}
+form{display:flex;gap:8px}input{flex:1;padding:8px;font-size:15px;background:#0a1020;color:#fff;border:1px solid #3a4768;border-radius:6px}
+form button{padding:8px 14px;background:#2d4a9a;color:#fff;border:0;border-radius:6px}
+.sr{position:absolute;left:-9999px}
 </style></head><body>
-<h1>CodexImmortal</h1>
-<p>Governed AI agents: agents propose, humans approve, everything is auditable.</p>
-<div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. The assistant gives pre-written answers, cannot discuss terms, returns or valuation, and does not store your questions. Traction is not yet documented.</div>
-<div id="log" aria-live="polite"></div>
-<div class="chips" id="chips"></div>
-<form id="f"><input id="q" autocomplete="off" placeholder="Ask about the project" aria-label="Your question"><button>Ask</button></form>
+<header>
+<h1>CodexImmortal city map</h1>
+<div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Characters are illustrations of planned roles, not running agents. Traction and revenue are unknown. No customers, certification or government endorsement are claimed.</div>
+</header>
+<main>
+<div id="filters" role="group" aria-label="District filters"></div>
+<canvas id="city" role="img" aria-label="Isometric night-time map of the CodexImmortal ecosystem. A text list with the same content is below."></canvas>
+<p class="legend">Dashed outline: specified only. Dim with “?”: only repository metadata reviewed, contents unknown. Lit windows: files exist (packaged, simulation or tested). Purple roof: simulation. Green beacon: automated tests passed in a sandbox (not CI). Building size shows type, not maturity.</p>
+<div id="live" class="sr" aria-live="polite"></div>
+<div class="grid">
+ <section id="panel" aria-label="Details"></section>
+ <section class="box" aria-label="Ask a question"><strong>Ask about the project</strong>
+  <div id="log" aria-live="polite"></div><div id="chips"></div>
+  <form id="f"><input id="q" autocomplete="off" placeholder="Ask about the project" aria-label="Your question"><button>Ask</button></form>
+  <p class="meta">Pre-written answers only. Cannot discuss terms, returns or valuation. Questions are not stored.</p></section>
+</div>
+<section class="box" style="margin-top:16px"><h2 style="margin:0 0 4px;font-size:18px">List view</h2><div id="list"></div></section>
+</main>
+<footer class="meta">Data: <a href="ecosystem-repos.md" style="color:#9fb4ff">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
 <script src="faq.js"></script>
-<script>
-const log=document.getElementById("log"),q=document.getElementById("q");
-function add(text,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function ask(text){if(!text.trim())return;add(text,"u");add(answer(text).text,"b");}
-document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();ask(q.value);q.value="";});
-const chips=document.getElementById("chips");
-FAQ.slice(0,8).forEach(f=>{const b=document.createElement("button");b.type="button";b.textContent=f.q;b.onclick=()=>ask(f.q);chips.appendChild(b);});
-add("Hello. I answer questions about what CodexImmortal is and what is built today. Pick a question below or type your own.","b");
-</script></body></html>
+<script src="graph-data.js"></script>
+<script src="city.js"></script>
+</body></html>
