@@ -2,11 +2,11 @@
 
 ### Governed multi-agent AI infrastructure for defense, enterprise, and regulated industries
 
-![stage](https://img.shields.io/badge/stage-early%20prototype-orange) ![traction](https://img.shields.io/badge/traction-not%20yet%20documented-lightgrey) ![focus](https://img.shields.io/badge/focus-governed%20AI-blue) ![funding](https://img.shields.io/badge/funding-pre--seed%20planning-yellow)
+![stage](https://img.shields.io/badge/stage-early%20prototype-orange) ![traction](https://img.shields.io/badge/traction-not%20yet%20documented-lightgrey) ![focus](https://img.shields.io/badge/focus-governed%20AI-blue) ![planned%20raise](https://img.shields.io/badge/planned%20raise-%24500K%20to%20%241M-yellow)
 
-> **Founder:** Caleb Fedor Byker | **Web:** [codeximmortal.com](https://codeximmortal.com) | **Updated:** 2026-11-27
+> **Founder:** Caleb Fedor Byker | **Web:** [codeximmortal.com](https://codeximmortal.com) | **Updated:** 2026-11-28
 
-> **Important notice.** This repository is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Statements about the future are intentions, not forecasts or guarantees.
+> **Important notice.** This repository is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Statements about the future are intentions, not forecasts or guarantees. Revenue, customers and traction are listed as **unknown** until evidence is supplied. No government endorsement, certification or contract is claimed. Any offering would be made only through proper legal documents and to eligible investors.
 
 ---
 
@@ -19,7 +19,7 @@
 | **Stage** | Early prototype; most modules are written specifications |
 | **Team** | Single founder |
 | **Traction** | Not yet documented |
-| **Funding status** | Planning. Amount to be set by the founder (see [Funding](#funding)) |
+| **Planned raise** | $500,000 (low) to $1,000,000 (high); $750,000 base case. See [Funding](#funding). Instrument to be set with counsel |
 
 ## The idea in one minute
 Organizations want AI agents but cannot easily audit what agents decided or limit what they may do. CodexImmortal designs agents with governance built in: tenant isolation, exact-action approvals, kill switches, fail-closed behavior, and tamper-evident audit trails. Agents may analyze and recommend. They never authorize themselves.
@@ -82,40 +82,45 @@ CodexImmortal aims to become a trusted layer for governed autonomous work: infra
 **Principles that do not change:** humans approve irreversible actions; no agent grants itself authority; claims are backed by evidence; failures are reported plainly.
 
 ## Funding
-**Target raise:** `[TO BE SET BY FOUNDER]`  |  **Instrument:** `[TO BE DETERMINED WITH COUNSEL]`  |  **Runway target:** `[e.g. 18 months]`
+**Planned raise:** $500,000 (low) to $1,000,000 (high), base case $750,000  |  **Instrument:** `[TO BE DETERMINED WITH COUNSEL]`
 
-We will not publish a dollar figure until it is built from real costs and a stated runway. The structure below shows how the ask will be sized and spent.
+Founder salary is set at $150,000 per year and held at 30% of the raise in every scenario, so a larger raise buys a longer runway and more engineering, security and market work. Budgets are planning assumptions, not quotes, and will be revised as real costs are confirmed.
 
-### How the ask is sized
-1. Choose a runway (for example 12 to 18 months).
-2. Add the founder's compensation, contractors and hires needed to hit the milestones below.
-3. Add compute, security audits, legal and compliance costs.
-4. Add a contingency reserve.
-5. Subtract any revenue or non-dilutive funding expected in the period.
+### Scenarios
+| Category | Share | **Low** | **Base** | **High** |
+|---|---|---|---|---|
+| Runway | | 12 months | 18 months | 24 months |
+| Founder salary ($150K per year) | 30% | $150,000 | $225,000 | $300,000 |
+| Contract engineering | 28% | $140,000 | $210,000 | $280,000 |
+| Security and verification | 10% | $50,000 | $75,000 | $100,000 |
+| Legal and compliance | 8% | $40,000 | $60,000 | $80,000 |
+| Compute and infrastructure | 6% | $30,000 | $45,000 | $60,000 |
+| Go-to-market | 6% | $30,000 | $45,000 | $60,000 |
+| Reserve | 12% | $60,000 | $90,000 | $120,000 |
+| **Total** | **100%** | **$500,000** | **$750,000** | **$1,000,000** |
 
-### Planned use of funds (proposed allocation, to be finalized)
-| Category | Proposed share | What it buys |
-|---|---|---|
-| Engineering | 35 to 45% | Contract engineers to harden reference modules, build the demo, add tests |
-| Security and verification | 15 to 20% | Independent security review, real post-quantum signing, penetration testing |
-| Compliance and legal | 10 to 15% | Securities counsel, entity and IP work, compliance mapping |
-| Go-to-market | 10 to 15% | Pilot outreach, demos, documentation, pilot customer support |
-| Compute and infrastructure | 5 to 10% | Training and evaluation hardware or cloud, hosting |
-| Reserve | 10% | Contingency |
+Any payroll taxes and benefits on the founder salary are to be confirmed with an accountant.
 
-Percentages are proposals for discussion and will change once costs are quoted.
+### What each scenario is meant to deliver
+| Milestone | Evidence | Low | Base | High |
+|---|---|---|---|---|
+| M1: Verified demo | Recorded end-to-end run with tests passing in CI | Yes | Yes | Yes |
+| M2: Real signatures | ML-DSA signing replaces placeholder signatures, with tests | Yes | Yes | Yes |
+| M3: Independent review | Written findings from an outside security reviewer | Yes | Yes | Yes |
+| M4: First pilot | Signed pilot agreement and documented outcome | Stretch | Yes | Yes |
+| M5: First revenue | Collected payment, with contribution margin reported | No | Stretch | Yes |
+| M6: Repeatable product | Packaged governance and audit offering with documentation | No | No | Target |
 
-### Milestones that would release or justify funding
-| Milestone | Evidence |
-|---|---|
-| M1: Verified demo | Recorded end-to-end run with tests passing in CI |
-| M2: Real signatures | ML-DSA signing replaces placeholder signatures, with tests |
-| M3: Independent review | Written findings from an outside security reviewer |
-| M4: First pilot | Signed pilot agreement and documented outcome |
-| M5: First revenue | Collected payment, with contribution margin reported |
+Milestone coverage is a goal, not a commitment. If a milestone slips, we report it.
+
+### Risks specific to this plan
+- A single-founder team limits how much can be built; scope is deliberately narrow.
+- Government pilots and sales cycles can exceed these runways.
+- A larger raise increases dilution and investor expectations for traction.
+- Non-dilutive funding (for example SBIR awards) may offset part of the budget, but eligibility has not been confirmed.
 
 ### Not yet in place (needed before raising)
-Legal entity and cap table; IP assignment documentation; financial model with real costs; securities counsel review; clear target investor profile.
+Legal entity and cap table; IP assignment documentation; financial model with confirmed costs; securities counsel review; clear target investor profile.
 
 ## How we report
 Every claim is labeled by evidence: **specified**, **built**, **tested**, **deployed**, or **revenue-generating**. Unknowns stay marked unknown. Failures and reversals are reported.
