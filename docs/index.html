@@ -11,7 +11,7 @@ h1{margin:6px 0 2px;font-size:24px;font-weight:600;letter-spacing:.2px}
 .notice{background:#1a1810;border:1px solid #5f4c1c;padding:8px 10px;border-radius:6px;font-size:13px}
 #filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
 button{font:inherit;cursor:pointer}
-#filters button,#chips button,#home{background:#141b2e;color:#e8ecf5;border:1px solid #33405f;border-radius:16px;padding:5px 12px;font-size:13px}
+#filters button,#chips button,#home,#quality{background:#141b2e;color:#e8ecf5;border:1px solid #33405f;border-radius:16px;padding:5px 12px;font-size:13px}
 #filters button[aria-pressed=true]{background:#24407a;border-color:#7fa2ff}
 button:focus-visible{outline:2px solid #7fa2ff;outline-offset:2px}
 #stage{position:relative;overflow:hidden;border:1px solid #2a3552;border-radius:10px;background:#9fb8d8}
@@ -24,6 +24,7 @@ canvas{width:100%;display:block;cursor:grab;touch-action:none}
 .lb.dist{font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px;text-shadow:0 0 4px #fff,0 0 8px #fff;filter:brightness(.55) saturate(1.6)}
 .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#e8ecf5;background:rgba(10,14,26,.65);padding:2px 8px;border-radius:8px;pointer-events:none}
 #home{position:absolute;right:10px;top:10px}
+#quality{position:absolute;right:112px;top:10px}
 .legend{font-size:13px;color:#a3aec6;margin:8px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
@@ -47,10 +48,11 @@ form button{padding:8px 14px;background:#24407a;color:#fff;border:0;border-radiu
 <div id="stage">
  <canvas id="city" role="img" aria-label="Interactive 3D daylight map of the CodexImmortal ecosystem, drawn as terraced ziggurat towers with hanging gardens. A text list with the same content is below."></canvas>
  <div id="labels"></div>
+ <button id="quality" type="button" aria-pressed="true">Quality: High</button>
  <button id="home" type="button">Reset view</button>
  <div class="hint">Drag to orbit, scroll to zoom, click a building</div>
 </div>
-<p class="legend">Gold wireframe: specified only, no code claimed. Weathered grey concrete with “?”: only repository metadata reviewed, so no glass, gold or gardens. Reflective glass, gold caps and hanging gardens: files exist (violet-tinted glass is a simulation). Green beacon with “✓”: automated tests passed in a sandbox, not CI. Building shape shows type, not maturity.</p>
+<p class="legend">Gold wireframe: specified only, no code claimed. Weathered grey concrete with “?”: only repository metadata reviewed, so no glass, gold or gardens. Reflective glass, gold caps and hanging gardens: files exist (violet-tinted glass is a simulation). Green beacon with “✓”: automated tests passed in a sandbox, not CI. Building shape shows type, not maturity. If the page runs slowly, switch Quality to Low.</p>
 <div id="live" class="sr" aria-live="polite"></div>
 <div class="grid">
  <section id="panel" aria-label="Details"></section>
