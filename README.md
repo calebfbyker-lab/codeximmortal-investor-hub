@@ -57,6 +57,103 @@ All claims are in [claims.csv](claims.csv), each with an evidence level, file pa
 
 Milestones are goals, not commitments. Slips are reported.
 
+## How value is built over time (intent, not a forecast)
+Investor return depends on the company's value growing and on a future exit or other liquidity event. We do not project it. This section shows what funding builds, which revenue line each phase could open, and the evidence that would show it is working. Early-stage investments are high risk and can lose their full value.
+
+| Phase | What funding buys | Revenue line it could open | Proof gate (evidence required) | What a reader can check |
+|---|---|---|---|---|
+| 1. Prove (0-6 mo) | Verified demo in CI, real ML-DSA signatures, independent review (M1-M3) | None expected yet | Public CI run; reviewer's written findings | Demo, tests, review report |
+| 2. First pilots (6-18 mo) | Pilot delivery, security hardening, compliance mapping | Paid pilots: governance and audit tooling; PQC-readiness assessments | Signed pilot, documented outcome, first collected payment (M4-M5) | Pilot agreement, invoice, outcome report |
+| 2-3. Governed workflows (6 mo-3 yr) | Workflow templates, approval and audit components, delivery playbook | Paid workflow builds: client processes redesigned with human approval gates, audit logs and kill switches | Signed build, working workflow in the client's environment, documented outcome | Client agreement, acceptance record, outcome report |
+| 3. Productize (18 mo-3 yr) | Packaged product, documentation, support process | Subscriptions or licenses for the governance and audit product; integration partners | Repeat customers, retention, contribution margin (M6) | Margin and retention reported |
+| 4. Local AI (parallel, when funded) | Codex Local deployment, then model development on customer-approved data | Local AI implementation services; offline-model deployments for regulated teams | A paying deployment; evaluation results against a stated baseline | Eval report, customer reference |
+| 5. Platform (3+ yr) | Partner ecosystem, governed agent marketplace | Platform and partner revenue | Multiple independent customers using the platform | Public metrics |
+
+**Revenue lines in plain terms**
+- **Services:** pilots, governed workflow builds, PQC-readiness assessments, local AI implementation. These can bring in cash earlier but scale with people.
+- **Products:** governance and audit tooling sold as a license or subscription. This scales better and takes longer to prove.
+- **Model development:** only after Codex Local is deployed, and only with data the customer has authorized. No model is trained today.
+
+**Value drivers investors can track**
+1. Collected revenue and contribution margin, not bookings.
+2. Repeat customers and retention.
+3. Share of revenue from products versus custom services.
+4. Evidence level of each module, from specified to revenue-generating (see [claims.csv](claims.csv)).
+
+**How a return could arise:** investor return = (ownership % after later dilution x company equity value at exit or other liquidity event) / amount invested. Inputs not yet known: entry valuation `[TBD]`, instrument `[TBD with counsel]`, future dilution `[TBD]`, exit path `[TBD]`.
+
+**Stop and reset rules:** if a proof gate is missed, we report it, change the plan or stop spending. Later-phase funding would depend on earlier gates.
+
+### Governed workflow development (service offer)
+We design and build agent workflows for regulated teams where every irreversible step needs a named human approval and leaves a tamper-evident record.
+- **Deliverables:** a mapped workflow, approval gates, audit trail, rollback and kill-switch behavior, and a test suite.
+- **Who it fits:** security, compliance and operations teams that cannot adopt agents without audit controls.
+- **Evidence today:** the governed-agent demo shows the pattern on synthetic data. No client workflow has been delivered. Price, margin and timeline are `[unknown]`.
+- **Why it matters for returns:** it can bring in cash earlier than a packaged product, and each build produces reusable templates. It scales with people, so founder hours per build are tracked.
+
+### Funding released against milestones
+| Tranche | Released when | Funds | Use |
+|---|---|---|---|
+| T1 | Close | `[TBD]`% of raise | M1-M3: CI demo, ML-DSA signatures, independent review |
+| T2 | M3 complete | `[TBD]`% | Pilot delivery, compliance mapping, go-to-market |
+| T3 | M4 and M5 complete | `[TBD]`% | Productization, support, hiring plan |
+
+Whether the raise is tranched is `[TO BE DETERMINED WITH COUNSEL]`. If a gate is missed, the plan is reset and reported.
+
+### Unit economics (to be filled from real pilots)
+| Line | Pilot / service | Subscription | Local AI deployment |
+|---|---|---|---|
+| Price | `[unknown]` | `[unknown]` | `[unknown]` |
+| Delivery cost | `[unknown]` | `[unknown]` | `[unknown]` |
+| Contribution margin | `[unknown]` | `[unknown]` | `[unknown]` |
+| Sales cycle | `[unknown]` | `[unknown]` | `[unknown]` |
+| Founder hours per customer | `[unknown]` | `[unknown]` | `[unknown]` |
+
+Entries stay unknown until a pilot produces data.
+
+### What moves investor outcomes
+| Driver | Downside case | Base case | Upside case |
+|---|---|---|---|
+| Pilots converted to paid | 0 | `[TBD]` | `[TBD]` |
+| Product share of revenue | low | `[TBD]` | high |
+| Later-round dilution | high | `[TBD]` | low |
+| Exit path | none | `[TBD]` | `[TBD]` |
+
+The downside case includes total loss of invested capital.
+
+### Who buys, and why us
+- **Buyers:** regulated enterprises and defense-adjacent teams that must audit AI agents.
+- **Entry offer:** a paid pilot (PQC-readiness assessment, governance and audit tooling, or a governed workflow build).
+- **Why we could win:** governance built in (approvals, kill switches, tamper-evident logs), local and offline deployment, and an evidence-labeled record.
+- **Competition:** `[TBD: named alternatives from research; no claims of superiority without evidence]`
+
+### Reporting to investors
+- Quarterly update: milestones met or missed, collected revenue, contribution margin, cash and runway, and the updated claims register.
+- Failures and slipped dates are reported plainly.
+- Legal terms (information rights, instrument, governance) are set with counsel, not in this README.
+
+### How investors could be repaid (none assured)
+Possible paths are acquisition by a larger security or AI vendor, a later funding round with secondary sales, or revenue-based distributions if the instrument allows. None is promised and each depends on facts not yet known.
+
+## Defense-relevant prototype portfolio
+"Defense-relevant" means built for defense-adjacent problems. It does not mean certified, accredited or endorsed. No government contract or authorization is claimed.
+
+| Prototype | What it addresses | Evidence level | Open gap before a pilot |
+|---|---|---|---|
+| Governed-agent demo (Sentinel, Strategist, Executor, Archivist) | Auditable agent decisions with human approval | tested (8 tests, local) | CI publication, ML-DSA signatures |
+| Insider trust graph (CI-045) | Insider-risk signals | built (reference package) | Placeholder signatures; no published tests |
+| Doctrine vault (CI-051) | Tamper-evident record of approved doctrine | built (reference package) | Placeholder signatures |
+| Threat-hunt and OSINT agents | Detection and open-source intelligence triage | built (reference packages) | Not independently verified |
+| PQC retrofit toolkit | Post-quantum readiness and migration planning | built (early, unverified) | Real ML-DSA/ML-KEM integration and review |
+| Self-heal fabric (CI-033) | Resilience and recovery | built (reference package, unverified) | Tests and review |
+| A2A gateway (CI-059), ICS kill-switch guard (CI-052) | Agent-to-agent control, safe shutdown | specified | Implementation and tests |
+| Remaining War Lab modules | Broader research | specified | Mostly design documents |
+
+### How defense-relevant work is handled
+- Prototypes are shown on synthetic data only. No real systems or sensitive data are touched.
+- Anything that could affect a real system stays human-approved and simulated until reviewed.
+- Export-control, classification and contracting rules are checked with counsel before any defense engagement. `[TO BE CONFIRMED WITH COUNSEL]`
+
 ## The idea in 30 seconds
 Organizations want AI agents but cannot easily audit what agents decided or limit what they may do. CodexImmortal designs agents with governance built in: tenant isolation, exact-action approvals, kill switches, fail-closed behavior, and tamper-evident audit trails. Agents may analyze and recommend. They never authorize themselves.
 

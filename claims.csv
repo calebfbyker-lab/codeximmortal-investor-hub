@@ -13,3 +13,8 @@ C11,Independent security review,unknown,none,Not done; milestone M3,2026-11-29
 C12,"Revenue, customers, pipeline",unknown,none,No evidence supplied,2026-11-29
 C13,"Government endorsement, certification or contract",not claimed,none,None claimed,2026-11-29
 C14,"Legal entity, cap table, IP assignment, securities counsel review",unknown,README.md 'Not yet in place',Needed before raising,2026-11-29
+C15,Defense-relevant prototype portfolio is labeled by evidence level,built,README.md#defense-relevant-prototype-portfolio,"Not certified, accredited or endorsed; most items are reference packages or specifications",2026-11-29
+C16,PQC retrofit toolkit and self-heal fabric (CI-033) exist as early packages,built,project package files (not yet in this repo),Unverified; no published tests; to be confirmed by founder,2026-11-29
+C17,Governed workflow development is offered as a service,specified,README.md#governed-workflow-development-service-offer,No client workflow delivered; price margin and timeline unknown,2026-11-29
+C18,"Unit economics (price, margin, sales cycle)",unknown,none,No pilot data yet,2026-11-29
+C19,Funding tranches tied to milestones,specified,README.md#funding-released-against-milestones,Structure and percentages to be set with counsel,2026-11-29
