@@ -1,0 +1,20 @@
+id,claim,evidence_level,evidence_path,limitations,as_of
+C01,"Governed-agent demo runs end to end (Sentinel, Strategist, Executor, Archivist) on synthetic data",built,demo/README.md; demo/sample_report.md,"Fixed rules, no trained model, no real detection accuracy measured",2026-11-29
+C02,"8 unit tests pass for the demo (audit chain, tamper detection, restricted actions pending until human approval, determinism)",tested,demo/tests,"Passed in author's environment; CI run not yet published (M1 open)",2026-11-29
+C03,Hash-chained audit journal detects edited entries,tested,demo/codeximmortal_demo; demo/tests,"Signature is a demo-key HMAC, not ML-DSA",2026-11-29
+C04,Restricted actions stay PENDING_HUMAN until a person approves,tested,demo/tests,Simulated execution only; no real system affected,2026-11-29
+C05,"CodexRevenueOS public catalog slice merged to main (order store, read-only catalog API, Pages preview, 7 frontend tests)",built,docs/prototypes.md (PRs 27-33),Green Actions run on main and live Pages check unconfirmed,2026-10-01
+C06,Codex Local engineering foundation with unit tests,tested,docs/local-model.md,No model trained yet,2026-11-29
+C07,ImmortalOS V42 simulation prototype,built,docs/immortalos-v42.md,Heuristic simulator only,2026-11-29
+C08,"Reference packages (CI-038, CI-041, CI-045, CI-051) exist",built,docs/prototypes.md; docs/risks-and-unknowns.md,Test results unpublished; placeholder signatures; not independently verified,2026-11-29
+C09,50+ War Lab modules defined,specified,docs/modules.md,Mostly specifications only,2026-11-29
+C10,Real post-quantum signatures (ML-DSA),specified,demo/README.md next steps,Not implemented; milestone M2,2026-11-29
+C11,Independent security review,unknown,none,Not done; milestone M3,2026-11-29
+C12,"Revenue, customers, pipeline",unknown,none,No evidence supplied,2026-11-29
+C13,"Government endorsement, certification or contract",not claimed,none,None claimed,2026-11-29
+C14,"Legal entity, cap table, IP assignment, securities counsel review",unknown,README.md 'Not yet in place',Needed before raising,2026-11-29
+C15,Defense-relevant prototype portfolio is labeled by evidence level,built,README.md#defense-relevant-prototype-portfolio,"Not certified, accredited or endorsed; most items are reference packages or specifications",2026-11-29
+C16,PQC retrofit toolkit and self-heal fabric (CI-033) exist as early packages,built,project package files (not yet in this repo),Unverified; no published tests; to be confirmed by founder,2026-11-29
+C17,Governed workflow development is offered as a service,specified,README.md#governed-workflow-development-service-offer,No client workflow delivered; price margin and timeline unknown,2026-11-29
+C18,"Unit economics (price, margin, sales cycle)",unknown,none,No pilot data yet,2026-11-29
+C19,Funding tranches tied to milestones,specified,README.md#funding-released-against-milestones,Structure and percentages to be set with counsel,2026-11-29

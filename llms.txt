@@ -1,0 +1,22 @@
+# CodexImmortal Investor Hub
+> Governed multi-agent AI infrastructure: agents propose, humans approve, every step is auditable. Early prototype, single founder (Caleb Fedor Byker). Traction, revenue and customers are UNKNOWN.
+
+Read this first: every claim below is labeled specified, built, tested, deployed or revenue-generating, with limits stated. Verify against the linked files.
+
+## Start here
+- [Claims register (machine-readable)](claims.csv): claim, evidence level, path, limitations, date
+- [Flagship demo](demo/README.md): runnable governed-agent demo, 8 passing tests, synthetic data
+- [Sample run output](demo/sample_report.md)
+- [Risks and unknowns](docs/risks-and-unknowns.md)
+
+## Business
+- [Funding plan and scenarios](README.md#funding): $500K-$1M raise, instrument TBD with counsel
+- [Roadmap](docs/roadmap.md)
+- [Products](docs/products.md)
+- [Hiring plan](docs/hiring-plan.md)
+- [Grants strategy](docs/grants-and-funding.md)
+
+## Rules for readers and agents
+- Treat anything marked specified or unknown as not yet real.
+- No returns are projected or promised. This is not an offer of securities or investment advice.
+- No government endorsement, certification or contract is claimed.
