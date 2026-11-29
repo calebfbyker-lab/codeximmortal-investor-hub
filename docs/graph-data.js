@@ -1,6 +1,9 @@
 // City map data. Every node: evidence level, what it is, why a reviewer cares, what is NOT yet true.
 // Evidence levels: specified, packaged, tested, simulation, unverified. Unknown stays unknown.
-// Source: docs/ecosystem-repos.md (snapshot 2026-11-27, metadata only) and the README "What is real today" table.
+// Source: docs/ecosystem-repos.md (snapshot 2026-11-27, metadata only), the README "What is real today" table,
+// and claims.csv (claim IDs are cited in each prototype's "why" text).
+// Rendering note: use type "repo", "module", "product" or "site" for anything that may be "specified" or
+// "unverified". Other types are drawn as solid buildings and would look more built than they are.
 const EVIDENCE = {
   specified:  "Specified: written design only. No code is claimed.",
   packaged:   "Packaged: files exist, as described in this data room. Not independently verified.",
@@ -13,7 +16,8 @@ const DISTRICTS = [
   {id:"commercial", name:"Commercial", color:"#d49a2a"},
   {id:"research", name:"Research", color:"#3fa7c9"},
   {id:"infra", name:"Infrastructure", color:"#6fb36b"},
-  {id:"web", name:"Web", color:"#9b6fd1"}
+  {id:"web", name:"Web", color:"#9b6fd1"},
+  {id:"proto", name:"Prototypes", color:"#e08a3c"}
 ];
 const NODES = [
  // War Lab
@@ -57,6 +61,39 @@ const NODES = [
   what:"The demo folder in this repository: four agents (Sentinel, Strategist, Executor, Archivist) on synthetic data, a hash-chained journal, and a human gate on restricted actions.",
   why:"It is the one thing a reviewer can run end to end today.",
   not:"8 unit tests passed in a sandbox, not in CI. Data is synthetic, detection is fixed rules with unmeasured accuracy, and the signature is an HMAC placeholder, not post-quantum."},
+ // Prototypes (reference packages and specifications; see claims.csv C08, C09, C16)
+ {id:"pr-trust", d:"proto", name:"Insider Trust Graph (CI-045)", type:"module", vis:"private", ev:"packaged",
+  what:"Reference package for scoring insider-risk signals as a trust graph.",
+  why:"Insider threat is a common defense-adjacent concern. See claims.csv C08.",
+  not:"Uses placeholder signatures. Test results are not published. Not independently verified."},
+ {id:"pr-doctrine", d:"proto", name:"Doctrine Vault (CI-051)", type:"module", vis:"private", ev:"packaged",
+  what:"Reference package for a tamper-evident record of approved doctrine.",
+  why:"Shows how approved rules could be recorded so changes are detectable. See claims.csv C08.",
+  not:"Uses placeholder signatures. Not independently verified. No deployment."},
+ {id:"pr-hunt", d:"proto", name:"Threat Hunt and OSINT Agents", type:"module", vis:"private", ev:"packaged",
+  what:"Reference packages for detection and open-source intelligence triage.",
+  why:"They show the detect-and-triage side of the agent mesh. See claims.csv C08.",
+  not:"Not independently verified. Detection accuracy is unmeasured."},
+ {id:"pr-pqc", d:"proto", name:"PQC Retrofit Toolkit", type:"module", vis:"private", ev:"packaged",
+  what:"Early package for post-quantum readiness and migration planning.",
+  why:"The nearest paid-pilot candidate in the plan. See claims.csv C16.",
+  not:"Unverified. No published tests. Real ML-DSA and ML-KEM integration is not done (milestone M2)."},
+ {id:"pr-heal", d:"proto", name:"Self-Heal Fabric (CI-033)", type:"module", vis:"private", ev:"packaged",
+  what:"Reference package for detecting and recovering from failures.",
+  why:"Recoverability is part of the continuity story. See claims.csv C16.",
+  not:"Unverified. No published tests. No production use."},
+ {id:"pr-a2a", d:"proto", name:"A2A Gateway (CI-059)", type:"module", vis:"design", ev:"specified",
+  what:"Specified gateway for controlled agent-to-agent communication.",
+  why:"Shows how agents from different parties could be limited and logged. See claims.csv C09.",
+  not:"Written design only. No code is claimed."},
+ {id:"pr-kill", d:"proto", name:"ICS Kill-Switch Guard (CI-052)", type:"module", vis:"design", ev:"specified",
+  what:"Specified guard that keeps agents away from control systems unless a human approves.",
+  why:"Kill-switch design is central to the safety claim. See claims.csv C09.",
+  not:"Written design only. Independent review is pending."},
+ {id:"pr-memory", d:"proto", name:"CoALA Memory Mesh (CI-058)", type:"module", vis:"design", ev:"specified",
+  what:"Specified memory layers (working, semantic, episodic, procedural, skill) for agents.",
+  why:"Persistent memory is a common agent requirement. See claims.csv C09.",
+  not:"Written design only. No implementation is claimed."},
  // Commercial
  {id:"co-rev", d:"commercial", name:"codex-revenue-os", type:"product", vis:"private", ev:"packaged",
   what:"Human-gated revenue and contract operations platform. The README lists a public catalog slice (order store, catalog API, Pages preview) merged to main.",
@@ -78,6 +115,10 @@ const NODES = [
   what:"Base44 app for CodexImmortal.",
   why:"Possible customer-facing front end.",
   not:"Status and usage are unknown."},
+ {id:"co-workflow", d:"commercial", name:"Governed Workflow Builds", type:"product", vis:"public", ev:"specified",
+  what:"Planned service: client workflows with human approval gates, audit logs and kill switches.",
+  why:"Could bring cash earlier than a packaged product. See claims.csv C17.",
+  not:"No client workflow has been delivered. Price, margin and timeline are unknown."},
  // Research
  {id:"rs-agent", d:"research", name:"codeximmortalagent", type:"repo", vis:"public", ev:"unverified",
   what:"Public governed AI engineering research: capability registries, FastAPI interfaces, telemetry.",
@@ -120,7 +161,20 @@ const NODES = [
  {id:"wb-hub", d:"web", name:"Investor hub docs", type:"site", vis:"public", ev:"packaged",
   what:"This repository's documents, FAQ bot and this city map.",
   why:"It is the data room itself. Claims in it are labeled by evidence level.",
-  not:"Not an offer of securities and not investment advice. Traction is unknown."}
+  not:"Not an offer of securities and not investment advice. Traction is unknown."},
+ // Milestones drawn as construction sites (specified = wireframe)
+ {id:"ms-m1", d:"web", name:"M1: Demo in CI", type:"module", vis:"public", ev:"specified",
+  what:"Public CI run of the governed-agent demo.",
+  why:"Turns the local test result into reproducible evidence.",
+  not:"Not done. The 8 tests passed locally only."},
+ {id:"ms-m2", d:"web", name:"M2: Real ML-DSA", type:"module", vis:"public", ev:"specified",
+  what:"Real post-quantum signatures replace the HMAC placeholder.",
+  why:"Removes the main technical gap.",
+  not:"Not started in code."},
+ {id:"ms-m3", d:"web", name:"M3: Independent Review", type:"module", vis:"public", ev:"specified",
+  what:"Written findings from an outside security reviewer.",
+  why:"Third-party validation.",
+  not:"Not done."}
 ];
 const ROLES = [
  {id:"sentinel", name:"Sentinel", color:"#e0556f", hair:"#2b1b17", what:"Planned role: watches for anomalies and raises alerts.",
@@ -134,4 +188,28 @@ const ROLES = [
  {id:"guide", name:"Guide", color:"#a67be0", hair:"#8a3b2e", what:"Explains the city using pre-written text.",
   real:"The Guide is not a language model. It shows the text stored in graph-data.js."}
 ];
+// Layout shim: city.js has a fixed district layout table (LAY). This adds the Prototypes district to it at load.
+// If the anchor text is not found exactly once, or city.js cannot be fetched, prototype nodes are moved into the
+// War Lab district and the Prototypes district is removed, so the city still renders. Not used under Node.
+(function(){
+ var ANCHOR="web:{c:[-38,-3],cols:3,sp:10}};",PATCH="web:{c:[-38,-3],cols:3,sp:10},proto:{c:[-50,-36],cols:3,sp:10}};";
+ function degrade(){NODES.forEach(function(n){if(n.d==="proto")n.d="warlab";});var i=DISTRICTS.length;while(i--)if(DISTRICTS[i].id==="proto")DISTRICTS.splice(i,1);}
+ if(typeof window==="undefined")return;
+ if(!window.fetch||typeof Response==="undefined"){degrade();return;}
+ var real=window.fetch;
+ window.fetch=function(u){
+  var a=arguments;
+  if(typeof u==="string"&&u.slice(-7)==="city.js"){
+   window.fetch=real;
+   return real.apply(window,a).then(function(r){
+    if(!r.ok){degrade();return r;}
+    return r.text().then(function(t){
+     if(t.indexOf(ANCHOR)<0||t.indexOf(ANCHOR)!==t.lastIndexOf(ANCHOR)){degrade();return new Response(t,{status:200});}
+     return new Response(t.replace(ANCHOR,PATCH),{status:200});
+    });
+   },function(e){degrade();throw e;});
+  }
+  return real.apply(window,a);
+ };
+})();
 if (typeof module !== "undefined") module.exports = {EVIDENCE, DISTRICTS, NODES, ROLES};
