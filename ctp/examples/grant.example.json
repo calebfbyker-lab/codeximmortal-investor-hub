@@ -1,0 +1,1 @@
+{"grant_id":"G-0001","agent_id":"builder-1","tools":["repo.read","test.run","repo.propose_change"],"paths_allow":["docs/**"],"paths_deny":["**/.env"],"max_calls":200,"expires":"2099-01-01T00:00:00Z","sig":null,"signed_by":"founder"}
