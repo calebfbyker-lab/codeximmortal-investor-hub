@@ -1,20 +1,29 @@
 id,claim,evidence_level,evidence_path,limitations,as_of
 C01,"Governed-agent demo runs end to end (Sentinel, Strategist, Executor, Archivist) on synthetic data",built,demo/README.md; demo/sample_report.md,"Fixed rules, no trained model, no real detection accuracy measured",2026-11-29
 C02,"8 unit tests pass for the demo (audit chain, tamper detection, restricted actions pending until human approval, determinism)",tested,demo/tests,"Passed in author's environment; CI run not yet published (M1 open)",2026-11-29
-C03,Hash-chained audit journal detects edited entries,tested,demo/codeximmortal_demo; demo/tests,"Signature is a demo-key HMAC, not ML-DSA",2026-11-29
+C03,Hash-chained audit journal detects edited entries,tested,demo/codeximmortal_demo; demo/tests,"Signature in this demo is a placeholder HMAC, not ML-DSA",2026-11-29
 C04,Restricted actions stay PENDING_HUMAN until a person approves,tested,demo/tests,Simulated execution only; no real system affected,2026-11-29
 C05,"CodexRevenueOS public catalog slice merged to main (order store, read-only catalog API, Pages preview, 7 frontend tests)",built,docs/prototypes.md (PRs 27-33),Green Actions run on main and live Pages check unconfirmed,2026-10-01
-C06,Codex Local engineering foundation with unit tests,tested,docs/local-model.md,No model trained yet,2026-11-29
+C06,Codex Local engineering foundation with unit tests (tokenizer, evaluation harness, permission broker),tested,docs/local-model.md; https://github.com/calebfbyker-lab/codex-local-llm,"Research preview v0.0.1; no model trained or benchmarked; LICENSE file still to be added; tests run by author",2026-11-29
 C07,ImmortalOS V42 simulation prototype,built,docs/immortalos-v42.md,Heuristic simulator only,2026-11-29
 C08,"Reference packages (CI-038, CI-041, CI-045, CI-051) exist",built,docs/prototypes.md; docs/risks-and-unknowns.md,Test results unpublished; placeholder signatures; not independently verified,2026-11-29
 C09,50+ War Lab modules defined,specified,docs/modules.md,Mostly specifications only,2026-11-29
-C10,Real post-quantum signatures (ML-DSA),specified,demo/README.md next steps,Not implemented; milestone M2,2026-11-29
+C10,"ML-DSA signer using liboqs exists in a separate public repository",built,https://github.com/calebfbyker-lab/codeximmortalmaster,"Tests and CI evidence pending; which signer the investor-hub demo uses is not yet changed (still placeholder HMAC); milestone M2 open",2026-11-29
 C11,Independent security review,unknown,none,Not done; milestone M3,2026-11-29
-C12,"Revenue, customers, pipeline",unknown,none,No evidence supplied,2026-11-29
+C12,"Revenue, customers, pipeline",unknown,none,No evidence supplied; list prices are not collected revenue,2026-11-29
 C13,"Government endorsement, certification or contract",not claimed,none,None claimed,2026-11-29
-C14,"Legal entity, cap table, IP assignment, securities counsel review",unknown,README.md 'Not yet in place',Needed before raising,2026-11-29
-C15,Defense-relevant prototype portfolio is labeled by evidence level,built,README.md#defense-relevant-prototype-portfolio,"Not certified, accredited or endorsed; most items are reference packages or specifications",2026-11-29
+C14,"Legal entity, cap table, IP assignment, securities counsel review",unknown,README.md 'Risks and unknowns',Needed before raising,2026-11-29
+C15,Defense prototypes are labeled by evidence level,built,README.md#5-defense-prototypes,"Not certified, accredited or endorsed; most items are reference packages or specifications",2026-11-29
 C16,PQC retrofit toolkit and self-heal fabric (CI-033) exist as early packages,built,project package files (not yet in this repo),Unverified; no published tests; to be confirmed by founder,2026-11-29
-C17,Governed workflow development is offered as a service,specified,README.md#governed-workflow-development-service-offer,No client workflow delivered; price margin and timeline unknown,2026-11-29
-C18,"Unit economics (price, margin, sales cycle)",unknown,none,No pilot data yet,2026-11-29
-C19,Funding tranches tied to milestones,specified,README.md#funding-released-against-milestones,Structure and percentages to be set with counsel,2026-11-29
+C17,Governed workflow development is offered as a service,specified,README.md#1-workflow-development-lead,No client workflow delivered; price margin and timeline for custom builds unknown,2026-11-29
+C18,"Unit economics (delivery cost, margin, sales cycle, founder hours per customer)",unknown,README.md#unit-economics-list-prices-only,No pilot data yet,2026-11-29
+C19,"Planned raise of $500,000 to $1,500,000 with scenario budgets (12 to 36 months runway)",specified,README.md#funding-and-unit-economics,Planning assumptions only; instrument legal route and tranching to be set with counsel,2026-11-29
+C20,Five business lines: workflow development; local model development; customer products; agent-facing products; defense prototypes,specified,README.md#what-codeximmortal-does,"Evidence level differs by line; no line has documented revenue",2026-11-29
+C21,"Offers listed for sale with list prices (e.g. $495, $2,500, $750 per month)",specified,README.md#what-is-for-sale-today; https://codeximmortal.com,"Prices from published site text and company posts; checked 2026-11-29 and to be reconfirmed; listing is not evidence of sales",2026-11-29
+C22,MCP server and agent-discovery surface exists,built,https://github.com/calebfbyker-lab/codeximmortal-mcp,"Production readiness not verified; no agent purchase documented",2026-11-29
+C23,Automated training loop and repair tooling research scaffold,built,https://github.com/calebfbyker-lab/codeximmortal-model-lab,"Synthetic fixtures only; no model trained or benchmarked; license to be decided",2026-11-29
+C24,Commercial automation foundation with versioned policy simulator,built,https://github.com/calebfbyker-lab/codeximmortal-commerceos,"Development stage; live financial execution disabled; repository name and visibility to be reconfirmed; no sales documented",2026-11-29
+C25,Agent-market sales,unknown,none,No agent purchase documented,2026-11-29
+C26,Thesis: governed automation lowers delivery cost per customer over time,specified,README.md#why-this-could-be-worth-funding-and-how-to-test-it,"Untested hypothesis; measured by founder hours per customer and contribution margin; no delivered workflow yet",2026-11-29
+C27,Return arithmetic table (3x and 10x exit values at a hypothetical $10M post-money),specified,README.md#how-a-return-could-arise,"Illustration of scale only, not a projection; valuation and instrument TBD with counsel",2026-11-29
+C28,Phase 1 founder target of about 3 months for M1 and M2,specified,README.md#milestones-and-phase-1-status,"Target not commitment; not evidence; M3 depends on reviewer availability",2026-11-29

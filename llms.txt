@@ -1,16 +1,21 @@
 # CodexImmortal Investor Hub
-> Governed multi-agent AI infrastructure: agents propose, humans approve, every step is auditable. Early prototype, single founder (Caleb Fedor Byker). Traction, revenue and customers are UNKNOWN.
+> Accountable AI systems: governed workflows, offline-first local models, customer products, agent-facing products and defense prototypes. Early prototype, single founder (Caleb Fedor Byker). Traction, revenue and customers are UNKNOWN.
 
-Read this first: every claim below is labeled specified, built, tested, deployed or revenue-generating, with limits stated. Verify against the linked files.
+Read this first: every claim below is labeled specified, built, tested, deployed or revenue-generating, with limits stated. Verify against the linked files. Listed prices are list prices, not collected revenue.
 
 ## Start here
+- [Investor README](README.md): five business lines, evidence by line, offers, milestones, funding scenarios
 - [Claims register (machine-readable)](claims.csv): claim, evidence level, path, limitations, date
-- [Flagship demo](demo/README.md): runnable governed-agent demo, 8 passing tests, synthetic data
+- [Flagship demo](demo/README.md): runnable governed-agent demo, 8 passing tests (local), synthetic data
 - [Sample run output](demo/sample_report.md)
 - [Risks and unknowns](docs/risks-and-unknowns.md)
 
 ## Business
-- [Funding plan and scenarios](README.md#funding): $500K-$1M raise, instrument TBD with counsel
+- [Funding plan and scenarios](README.md#funding-and-unit-economics): $500K to $1.5M planned raise (12 to 36 months runway), instrument TBD with counsel
+- [Thesis and evidence gates](README.md#why-this-could-be-worth-funding-and-how-to-test-it)
+- [What is for sale today](README.md#what-is-for-sale-today)
+- [Milestones and Phase 1 status](README.md#milestones-and-phase-1-status)
+- [Ecosystem and repositories](docs/ecosystem-repos.md)
 - [Roadmap](docs/roadmap.md)
 - [Products](docs/products.md)
 - [Hiring plan](docs/hiring-plan.md)
@@ -18,5 +23,6 @@ Read this first: every claim below is labeled specified, built, tested, deployed
 
 ## Rules for readers and agents
 - Treat anything marked specified or unknown as not yet real.
-- No returns are projected or promised. This is not an offer of securities or investment advice.
+- No returns are projected or promised. The return table in the README is arithmetic with a hypothetical valuation, not a forecast. This is not an offer of securities or investment advice.
 - No government endorsement, certification or contract is claimed.
+- No sale, customer or collected revenue is documented. Phase 1 milestones M1 to M3 are not yet complete.

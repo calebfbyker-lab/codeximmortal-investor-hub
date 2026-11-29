@@ -1,14 +1,37 @@
 # CodexImmortal
 
-### Governed multi-agent AI: agents propose, humans approve, everything is auditable
+### Accountable AI systems: workflows, local models, products and agent-facing services
 
-![stage](https://img.shields.io/badge/stage-early%20prototype-orange) ![demo](https://img.shields.io/badge/demo-8%20tests%20(local)-green) ![traction](https://img.shields.io/badge/traction-not%20yet%20documented-lightgrey) ![planned%20raise](https://img.shields.io/badge/planned%20raise-%24500K%20to%20%241M-yellow)
+![stage](https://img.shields.io/badge/stage-early%20prototype-orange) ![demo](https://img.shields.io/badge/demo-8%20tests%20(local)-green) ![traction](https://img.shields.io/badge/traction-not%20yet%20documented-lightgrey) ![planned%20raise](https://img.shields.io/badge/planned%20raise-%24500K%20to%20%241.5M-yellow)
 
 > **Founder:** Caleb Fedor Byker | **Web:** [codeximmortal.com](https://codeximmortal.com) | **Updated:** 2026-11-29
 
 > **Important notice.** This repository is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Statements about the future are intentions, not forecasts or guarantees. Early-stage investments are high risk and can lose their full value. Revenue, customers and traction are listed as **unknown** until evidence is supplied. No government endorsement, certification or contract is claimed. Any offering would be made only through proper legal documents and to eligible investors.
 
 ---
+
+## What CodexImmortal does
+CodexImmortal builds AI systems that organizations can audit and trust, and sells them in five ways. The common thread is that every system keeps a human accountable and leaves a tamper-evident record.
+
+| Line | What we do | Evidence level today |
+|---|---|---|
+| Workflow development (lead) | Design and build governed agent workflows for client teams | offers listed; no client delivery documented |
+| Local model development | Small, offline-first models and evaluation tools for teams that cannot use hosted AI | built (tooling); no trained or benchmarked model |
+| Customer products | Fixed-scope modules and operations software | partially built; no sales documented |
+| Agent-facing products | Services offered to other agents through discovery and checkout protocols (MCP) | built (public repo); no agent sales documented |
+| Defense prototypes | Research prototypes for defense-adjacent security problems | mostly specified; some built |
+
+We are one founder, so we lead with workflow development and treat the other lines as sequenced options, each with its own evidence gate. `[FOUNDER TO CONFIRM: lead line]`
+
+## At a glance
+| | |
+|---|---|
+| **Stage** | Early prototype; most modules are written specifications |
+| **Team** | Single founder |
+| **Traction** | Not yet documented |
+| **Offers listed for sale** | Yes, at [codeximmortal.com](https://codeximmortal.com). Listing is not evidence of sales; collected revenue is unknown |
+| **Planned raise** | $500,000 (low) to $1,500,000 (high); $750,000 base case. Instrument and legal route to be set with counsel. See [Funding](#funding-and-unit-economics) |
+| **Non-dilutive options** | Federal and state grant programs being evaluated; eligibility unconfirmed. See [grants strategy](docs/grants-and-funding.md) |
 
 ## The proof: run it in 60 seconds
 A governed-agent demo you can run yourself (Python 3.10+, no dependencies, synthetic data only):
@@ -21,10 +44,9 @@ PYTHONPATH=. python -m unittest discover -s tests -v  # 8 tests
 ```
 Four agents (Sentinel, Strategist, Executor, Archivist) detect planted anomalies, propose actions, hold restricted actions for human approval, and record a hash-chained journal that exposes tampering. See the [sample output](demo/sample_report.md).
 
-**Limits, stated up front:** fixed rules, no trained model, no measured detection accuracy, placeholder HMAC signature (ML-DSA is milestone M2), simulated execution, tests run locally (CI publication is M1), no independent review (M3).
+**Limits, stated up front:** fixed rules, no trained model, no measured detection accuracy, placeholder HMAC signature in this demo (ML-DSA integration is milestone M2), simulated execution, tests run locally (CI publication is M1), no independent review (M3).
 
-## Verify every claim
-All claims are in [claims.csv](claims.csv), each with an evidence level, file path and limitation. Agent-readable index: [llms.txt](llms.txt).
+Every claim is labeled by evidence level and listed in [claims.csv](claims.csv). Agent-readable index: [llms.txt](llms.txt).
 
 | Evidence level | Meaning |
 |---|---|
@@ -34,130 +56,213 @@ All claims are in [claims.csv](claims.csv), each with an evidence level, file pa
 | deployed | Running in a real environment |
 | revenue-generating | Collected payment, margin reported |
 
-## At a glance
-| | |
-|---|---|
-| **What we build** | Agent systems with tenant isolation, exact-action approvals, kill switches, fail-closed behavior and tamper-evident audit trails |
-| **Who it is for** | Regulated enterprises and defense-adjacent teams that need AI they can audit |
-| **Tracks** | Commercial governance tooling (lead) and Agentic War Lab (defense research) |
-| **Stage** | Early prototype; most modules are written specifications |
-| **Team** | Single founder |
-| **Traction** | Not yet documented |
-| **Planned raise** | $500,000 (low) to $1,000,000 (high); $750,000 base case. See [Funding](#funding). Instrument to be set with counsel |
-| **Non-dilutive options** | Federal and state grant programs being evaluated; eligibility unconfirmed. See [grants strategy](docs/grants-and-funding.md) |
+## Evidence by business line
 
-## What each milestone would change
-| Milestone | Evidence | Why it matters to a reader |
+### 1. Workflow development (lead)
+- **What it is:** governed agent workflows for regulated and small-to-mid teams, where every irreversible step needs a named human approval and leaves a tamper-evident record.
+- **What exists:** the governed-agent demo above, the offers listed below, and the commercial tooling in [codeximmortal-commerceos](https://github.com/calebfbyker-lab/codeximmortal-commerceos).
+- **What does not exist yet:** no client workflow has been delivered. Price, margin and timeline for custom builds are `[unknown]`.
+- **Next proof gate:** a signed pilot, a working workflow in a client's environment and a documented outcome.
+
+### 2. Local model development
+- **What it is:** small, offline-first models, evaluation harnesses and governed agents that run on hardware the customer controls, with no hosted model API.
+- **What exists:** [codex-local-llm](https://github.com/calebfbyker-lab/codex-local-llm) (tokenizer, evaluation harness, permission broker, governed agents; v0.0.1 research preview) and [codeximmortal-model-lab](https://github.com/calebfbyker-lab/codeximmortal-model-lab) (automated training loop that keeps a candidate only on strictly lower validation loss; AST-gated repair tool).
+- **What does not exist yet:** no model has been trained and benchmarked, no weights are released and no capability claim is made.
+- **How the two repos relate:** Model Lab is where the training loop is researched; Codex Local is the packaged offline tooling. `[FOUNDER TO CONFIRM how the two relate]`
+- **Next proof gate:** a pilot model with measured results on a stated baseline.
+
+### 3. Customer products
+- **What it is:** fixed-scope modules and operations software for small businesses and operators.
+- **What exists:** a public CodexRevenueOS catalog slice (order store, catalog API, Pages preview) and [codeximmortal-commerceos](https://github.com/calebfbyker-lab/codeximmortal-commerceos), an owner-only commercial automation foundation with a versioned policy simulator and live financial execution disabled.
+- **What does not exist yet:** no sale or collected payment is documented.
+- **Next proof gate:** first collected payment with contribution margin reported.
+
+### 4. Agent-facing products
+- **What it is:** products and services offered to other agents and their operators through discovery and checkout protocols, so agents can find and buy them on task markets.
+- **What exists:** [codeximmortal-mcp](https://github.com/calebfbyker-lab/codeximmortal-mcp), an MCP server and agent-discovery surface with catalog tools, attestation verification and checkout integration.
+- **What does not exist yet:** no agent purchase is documented, and production readiness has not been verified. `[FOUNDER TO CONFIRM: status]`
+- **Next proof gate:** a completed, documented agent purchase with an invoice.
+
+### 5. Defense prototypes
+- **What it is:** research prototypes for defense-adjacent problems. "Defense-relevant" does not mean certified, accredited or endorsed, and no government contract or authorization is claimed.
+- **What exists:** a built ML-DSA signer using liboqs in [codeximmortalmaster](https://github.com/calebfbyker-lab/codeximmortalmaster) (tests and CI evidence pending), plus reference packages for an insider trust graph, doctrine vault, threat hunt and OSINT triage, a PQC retrofit toolkit and a self-heal fabric. Most are labeled built, unverified, and some use placeholder signatures.
+- **What is only specified:** the agent-to-agent gateway, the ICS kill-switch guard and the rest of the War Lab modules, which are mostly design documents.
+- **Handling:** prototypes use synthetic data only and stay human-approved and simulated until reviewed. Export-control, classification and contracting rules are checked with counsel before any defense engagement. `[TO BE CONFIRMED WITH COUNSEL]`
+- **Next proof gate:** an independent review with written findings. See [Agentic War Lab: defense](docs/war-lab-defense.md).
+
+## What is for sale today
+These offers are listed at [codeximmortal.com](https://codeximmortal.com). Figures come from the site's published text and the company's public posts, checked on 2026-11-29; confirm current prices on the site. They are list prices. **No sale, customer or collected revenue is documented in this repository.** Descriptions are the seller's own catalog descriptions, not independent verification of delivery.
+
+| Offer | List price | What is included (per published text) |
 |---|---|---|
-| M1 Verified demo in CI | Public green run | Reproducible proof |
-| M2 Real ML-DSA signatures | Tests | Removes the main technical gap |
-| M3 Independent review | Written findings | Third-party validation |
-| M4 First pilot | Signed agreement | Demand signal |
-| M5 First revenue | Collected payment | Business evidence |
+| Agent Readiness Diagnostic | $495 one time | 90-minute working session, workflow inventory, prioritized 30-day plan |
+| Private AI Ops Pilot | $2,500 one time | One governed workflow, three agent roles, runbook and handover |
+| RevenueOS Program | $750 per month or $7,500 per year | Two live workflows, monthly optimization cycle, quarterly review |
+| Managed Agent Operations | $500 per month (per company posts) | Ongoing operation of governed workflows |
+| RevenueOS ladder | $2,950 readiness audit; $4,450 sprint; managed operations from $1,500 per month | Published on the RevenueOS pricing section |
+| Delivered modules | 11 modules, from $49 | Fixed-scope build blocks |
 
-Milestones are goals, not commitments. Slips are reported.
+## Public repositories
+These repositories are public and can be inspected directly. Evidence levels are self-assessed.
+
+| Repository | What it shows | Evidence level | Limitation |
+|---|---|---|---|
+| [codeximmortal-investor-hub](https://github.com/calebfbyker-lab/codeximmortal-investor-hub) | This data room and governed-agent demo | tested (8 tests, local) | CI run not yet published |
+| [codeximmortalmaster](https://github.com/calebfbyker-lab/codeximmortalmaster) | PQC signing, agent mesh, sharded storage | built | Tests and CI evidence pending |
+| [codex-local-llm](https://github.com/calebfbyker-lab/codex-local-llm) | Offline-first model tooling and governed agents | built (tooling) | No model trained; LICENSE file still to be added |
+| [codeximmortal-model-lab](https://github.com/calebfbyker-lab/codeximmortal-model-lab) | Training-loop research (formerly SAM) | built (research scaffold) | Synthetic fixtures only; no capability claim; license to be decided |
+| [codeximmortal-commerceos](https://github.com/calebfbyker-lab/codeximmortal-commerceos) | Commercial automation with policy simulator | built (development stage) | Live financial execution disabled; no sales documented |
+| [codeximmortal-mcp](https://github.com/calebfbyker-lab/codeximmortal-mcp) | Agent discovery and checkout surface | built | Production readiness not verified |
+| [codeximmortalagent](https://github.com/calebfbyker-lab/codeximmortalagent) | Capability registries and FastAPI interfaces | built | Not independently verified |
+| [codeximmortal-homelab-starter](https://github.com/calebfbyker-lab/codeximmortal-homelab-starter) | Read-only network guides, checker and agents | tested (unit tests, local) | Not run on a production network |
+
+Other repositories are private (War Lab platform and blueprints, revenue operations, commerce experiments) and are described at summary level in the [ecosystem map](docs/ecosystem-repos.md). Access can be provided to qualified investors under NDA as part of the data room.
+
+## Milestones and Phase 1 status
+| Milestone | Evidence | Status (2026-11-29) |
+|---|---|---|
+| M1 Verified demo in CI | Public green run | Not yet evidenced; no public run linked |
+| M2 Real ML-DSA signatures | Tests | Built in [codeximmortalmaster](https://github.com/calebfbyker-lab/codeximmortalmaster) (liboqs signer); tests and CI evidence pending; the demo here still uses a placeholder |
+| M3 Independent review | Written findings | Not started |
+| M4 First pilot | Signed agreement | Not yet evidenced |
+| M5 First revenue | Collected payment | Not yet evidenced |
+| M6 Repeatable product | Packaged offering with retention data | Not yet evidenced |
+
+**Founder target for Phase 1:** about 3 months for M1 and M2, with M3 depending on reviewer availability. This is a target, not a commitment, and it is not evidence. Phase 1 is complete only when the proof-gate artifacts are public. Milestones are goals; slips are reported.
+
+## Why this could be worth funding, and how to test it
+This section gives investors a way to judge the case. It is not a forecast, and no return is promised.
+
+**The thesis, stated as a hypothesis.** Governed automation lowers the delivery cost per customer over time. If true, each delivered workflow should need fewer founder hours than the one before, and contribution margin per customer should improve as volume grows.
+
+**How we will test it**
+- **Measure:** net founder hours per delivered workflow, meaning manual work removed minus supervision, maintenance and rework.
+- **Baseline:** hours for the first delivered workflow.
+- **Success metrics:** collected revenue, contribution margin per customer, and hours per customer falling across successive builds.
+- **Stop condition:** if hours per customer do not fall after a stated number of builds, the plan is reset and reported.
+- **Review:** quarterly, in the traction tracker below.
+
+**Evidence gates over 36 months** (targets, not commitments; the first is a founder target)
+| By | Evidence a reader could check |
+|---|---|
+| Month 3 | M1 public CI run; M2 ML-DSA tests |
+| Month 6 | M3 independent review report |
+| Month 12 | First signed pilot and first collected payment (M4, M5) |
+| Month 24 | Repeat customers; contribution margin and hours per customer reported |
+| Month 36 | A packaged product with retention data (M6) |
+
+If a gate is missed, we report it and change the plan or stop spending. Later funding would depend on earlier gates.
 
 ## How value is built over time (intent, not a forecast)
-Investor return depends on the company's value growing and on a future exit or other liquidity event. We do not project it. This section shows what funding builds, which revenue line each phase could open, and the evidence that would show it is working. Early-stage investments are high risk and can lose their full value.
+Investor return depends on the company's value growing and on a future exit or other liquidity event. We do not project it.
 
-| Phase | What funding buys | Revenue line it could open | Proof gate (evidence required) | What a reader can check |
-|---|---|---|---|---|
-| 1. Prove (0-6 mo) | Verified demo in CI, real ML-DSA signatures, independent review (M1-M3) | None expected yet | Public CI run; reviewer's written findings | Demo, tests, review report |
-| 2. First pilots (6-18 mo) | Pilot delivery, security hardening, compliance mapping | Paid pilots: governance and audit tooling; PQC-readiness assessments | Signed pilot, documented outcome, first collected payment (M4-M5) | Pilot agreement, invoice, outcome report |
-| 2-3. Governed workflows (6 mo-3 yr) | Workflow templates, approval and audit components, delivery playbook | Paid workflow builds: client processes redesigned with human approval gates, audit logs and kill switches | Signed build, working workflow in the client's environment, documented outcome | Client agreement, acceptance record, outcome report |
-| 3. Productize (18 mo-3 yr) | Packaged product, documentation, support process | Subscriptions or licenses for the governance and audit product; integration partners | Repeat customers, retention, contribution margin (M6) | Margin and retention reported |
-| 4. Local AI (parallel, when funded) | Codex Local deployment, then model development on customer-approved data | Local AI implementation services; offline-model deployments for regulated teams | A paying deployment; evaluation results against a stated baseline | Eval report, customer reference |
-| 5. Platform (3+ yr) | Partner ecosystem, governed agent marketplace | Platform and partner revenue | Multiple independent customers using the platform | Public metrics |
-
-**Revenue lines in plain terms**
-- **Services:** pilots, governed workflow builds, PQC-readiness assessments, local AI implementation. These can bring in cash earlier but scale with people.
-- **Products:** governance and audit tooling sold as a license or subscription. This scales better and takes longer to prove.
-- **Model development:** only after Codex Local is deployed, and only with data the customer has authorized. No model is trained today.
-
-**Value drivers investors can track**
-1. Collected revenue and contribution margin, not bookings.
-2. Repeat customers and retention.
-3. Share of revenue from products versus custom services.
-4. Evidence level of each module, from specified to revenue-generating (see [claims.csv](claims.csv)).
-
-**How a return could arise:** investor return = (ownership % after later dilution x company equity value at exit or other liquidity event) / amount invested. Inputs not yet known: entry valuation `[TBD]`, instrument `[TBD with counsel]`, future dilution `[TBD]`, exit path `[TBD]`.
-
-**Stop and reset rules:** if a proof gate is missed, we report it, change the plan or stop spending. Later-phase funding would depend on earlier gates.
-
-### Governed workflow development (service offer)
-We design and build agent workflows for regulated teams where every irreversible step needs a named human approval and leaves a tamper-evident record.
-- **Deliverables:** a mapped workflow, approval gates, audit trail, rollback and kill-switch behavior, and a test suite.
-- **Who it fits:** security, compliance and operations teams that cannot adopt agents without audit controls.
-- **Evidence today:** the governed-agent demo shows the pattern on synthetic data. No client workflow has been delivered. Price, margin and timeline are `[unknown]`.
-- **Why it matters for returns:** it can bring in cash earlier than a packaged product, and each build produces reusable templates. It scales with people, so founder hours per build are tracked.
-
-### Funding released against milestones
-| Tranche | Released when | Funds | Use |
+| Phase | What funding buys | Revenue line it could open | Proof gate (evidence required) |
 |---|---|---|---|
-| T1 | Close | `[TBD]`% of raise | M1-M3: CI demo, ML-DSA signatures, independent review |
-| T2 | M3 complete | `[TBD]`% | Pilot delivery, compliance mapping, go-to-market |
-| T3 | M4 and M5 complete | `[TBD]`% | Productization, support, hiring plan |
+| 1. Prove (0-6 mo) | Verified demo in CI, real ML-DSA signatures, independent review (M1-M3) | None expected yet | Public CI run; reviewer's written findings |
+| 2. First pilots (6-18 mo) | Pilot delivery, security hardening, compliance mapping | Paid pilots and workflow builds; PQC-readiness assessments | Signed pilot, documented outcome, first collected payment (M4-M5) |
+| 3. Productize (18 mo-3 yr) | Packaged product, documentation, support process | Subscriptions or licenses; integration partners | Repeat customers, retention, contribution margin (M6) |
+| 4. Local AI (parallel, when funded) | Codex Local deployment, then model development on customer-approved data | Local AI implementation services; offline-model deployments | A paying deployment; evaluation results against a stated baseline |
+| 5. Agent markets and platform (3+ yr) | Agent-facing products, partner ecosystem | Agent-market sales; platform and partner revenue | Documented agent purchases; multiple independent customers |
 
-Whether the raise is tranched is `[TO BE DETERMINED WITH COUNSEL]`. If a gate is missed, the plan is reset and reported.
+**Revenue lines in plain terms:** services (pilots, workflow builds, local AI implementation) bring cash earlier but scale with people. Products (modules, subscriptions) scale better and take longer to prove. Model development comes only after Codex Local is deployed, and only with data the customer has authorized.
 
-### Unit economics (to be filled from real pilots)
+**Value drivers investors can track:** collected revenue and contribution margin, not bookings; repeat customers and retention; share of revenue from products versus custom services; and the evidence level of each module (see [claims.csv](claims.csv)).
+
+### How a return could arise
+Investor return before dilution and preferences = exit equity value / post-money valuation at entry. The table below is arithmetic to show scale, **not a projection**. It uses a hypothetical post-money valuation of $10 million. The real valuation is `[TBD]`, and it will be set with counsel. Revenue multiples vary widely, and the two shown are hypothetical.
+
+| Target multiple | Exit value needed | Annual revenue needed at a hypothetical 5x revenue multiple | At a hypothetical 8x |
+|---|---|---|---|
+| 3x | $30 million | $6.0 million | $3.75 million |
+| 10x | $100 million | $20.0 million | $12.5 million |
+
+Documented revenue today is `[unknown]`. No liquidity event is assured within any time frame, and early-stage investments can lose their full value. Possible paths are acquisition, a later round with secondary sales, or revenue-based distributions if the instrument allows. None is promised. Other inputs not yet known: instrument `[TBD with counsel]`, future dilution `[TBD]`, exit path `[TBD]`.
+
+## Funding and unit economics
+**Planned raise:** $500,000 (low) to $1,500,000 (high), base case $750,000 | **Instrument and legal route:** `[TO BE DETERMINED WITH COUNSEL]` | Whether the raise is tranched is also `[TO BE DETERMINED WITH COUNSEL]`.
+
+Founder salary is set at $150,000 per year and held at 30% of the raise in every scenario. In every scenario planned spend works out to about $41,700 per month, so a larger raise buys a longer runway, not faster spending. Budgets are planning assumptions, not quotes. See the [hiring plan](docs/hiring-plan.md) and the [grants strategy](docs/grants-and-funding.md).
+
+| Category | Share | Low | Base | Mid | High |
+|---|---|---|---|---|---|
+| Raise | | $500,000 | $750,000 | $1,000,000 | $1,500,000 |
+| Runway | | 12 months | 18 months | 24 months | 36 months |
+| Founder salary ($150K per year) | 30% | $150,000 | $225,000 | $300,000 | $450,000 |
+| Contract engineering | 28% | $140,000 | $210,000 | $280,000 | $420,000 |
+| Security and verification | 10% | $50,000 | $75,000 | $100,000 | $150,000 |
+| Legal and compliance | 8% | $40,000 | $60,000 | $80,000 | $120,000 |
+| Compute and infrastructure | 6% | $30,000 | $45,000 | $60,000 | $90,000 |
+| Go-to-market | 6% | $30,000 | $45,000 | $60,000 | $90,000 |
+| Reserve | 12% | $60,000 | $90,000 | $120,000 | $180,000 |
+
+Milestone coverage by scenario is a goal, not a commitment.
+
+| Milestone | Low | Base | Mid | High |
+|---|---|---|---|---|
+| M1 to M3 (CI demo, ML-DSA, independent review) | Yes | Yes | Yes | Yes |
+| M4 First pilot | Stretch | Yes | Yes | Yes |
+| M5 First revenue | No | Stretch | Yes | Yes |
+| M6 Repeatable product | No | No | Stretch | Target |
+
+### Unit economics (list prices only)
 | Line | Pilot / service | Subscription | Local AI deployment |
 |---|---|---|---|
-| Price | `[unknown]` | `[unknown]` | `[unknown]` |
+| List price | $2,500 one time (Private AI Ops Pilot) | $750 per month (RevenueOS Program) | `[unknown]` |
 | Delivery cost | `[unknown]` | `[unknown]` | `[unknown]` |
 | Contribution margin | `[unknown]` | `[unknown]` | `[unknown]` |
 | Sales cycle | `[unknown]` | `[unknown]` | `[unknown]` |
 | Founder hours per customer | `[unknown]` | `[unknown]` | `[unknown]` |
 
-Entries stay unknown until a pilot produces data.
+List prices are not collected revenue. Other entries stay unknown until a pilot produces data.
+
+### What must be true to cover planned spending
+The table shows how many sales per month at list price would equal about $41,700 in gross revenue. It is arithmetic, not a forecast, and it ignores delivery costs, so real margin would require more.
+
+| Offer (list price) | Sales or subscribers per month to equal about $41,700 gross |
+|---|---|
+| Agent Readiness Diagnostic ($495) | about 84 |
+| Private AI Ops Pilot ($2,500) | about 17 |
+| RevenueOS Program ($750 per month) | about 56 active subscribers |
+| Managed Agent Operations ($500 per month) | about 83 active subscribers |
+
+Current documented volume for every row is `[unknown]`.
+
+### Traction tracker (updated quarterly)
+| Quarter | Collected revenue | Paying customers | Founder hours per customer | Contribution margin | Cash and runway | Milestones met |
+|---|---|---|---|---|---|---|
+| 2026 Q4 | `[unknown]` | `[unknown]` | `[unknown]` | `[unknown]` | `[unknown]` | none evidenced |
+| 2027 Q1 | `[to be reported]` | `[to be reported]` | `[to be reported]` | `[to be reported]` | `[to be reported]` | `[to be reported]` |
 
 ### What moves investor outcomes
 | Driver | Downside case | Base case | Upside case |
 |---|---|---|---|
 | Pilots converted to paid | 0 | `[TBD]` | `[TBD]` |
 | Product share of revenue | low | `[TBD]` | high |
+| Hours per customer over successive builds | flat or rising | `[TBD]` | falling |
 | Later-round dilution | high | `[TBD]` | low |
 | Exit path | none | `[TBD]` | `[TBD]` |
 
 The downside case includes total loss of invested capital.
 
-### Who buys, and why us
-- **Buyers:** regulated enterprises and defense-adjacent teams that must audit AI agents.
-- **Entry offer:** a paid pilot (PQC-readiness assessment, governance and audit tooling, or a governed workflow build).
-- **Why we could win:** governance built in (approvals, kill switches, tamper-evident logs), local and offline deployment, and an evidence-labeled record.
-- **Competition:** `[TBD: named alternatives from research; no claims of superiority without evidence]`
+## Risks and unknowns
+- A single-founder team limits how much can be built; scope is deliberately narrow.
+- Most modules are specifications; several reference packages use placeholder signatures and are not independently verified.
+- No model has been trained and benchmarked; no capability claims are made.
+- The thesis that governed automation lowers delivery cost per customer is untested; no delivered workflow exists yet.
+- Government pilots and sales cycles can exceed the planned runways.
+- A larger raise increases dilution and investor expectations for traction.
+- Non-dilutive funding (for example SBIR awards) may offset part of the budget, but eligibility has not been confirmed.
+- Not yet in place: legal entity and cap table, IP assignment documentation, a financial model with confirmed costs, securities counsel review and a target investor profile.
+- Competition: `[TBD: named alternatives from research; no claims of superiority without evidence]`
 
-### Reporting to investors
-- Quarterly update: milestones met or missed, collected revenue, contribution margin, cash and runway, and the updated claims register.
+See [Risks and unknowns](docs/risks-and-unknowns.md) for the full list.
+
+## Reporting to investors
+- Quarterly update: milestones met or missed, collected revenue, contribution margin, hours per customer, cash and runway, and the updated claims register.
 - Failures and slipped dates are reported plainly.
 - Legal terms (information rights, instrument, governance) are set with counsel, not in this README.
 
-### How investors could be repaid (none assured)
-Possible paths are acquisition by a larger security or AI vendor, a later funding round with secondary sales, or revenue-based distributions if the instrument allows. None is promised and each depends on facts not yet known.
-
-## Defense-relevant prototype portfolio
-"Defense-relevant" means built for defense-adjacent problems. It does not mean certified, accredited or endorsed. No government contract or authorization is claimed.
-
-| Prototype | What it addresses | Evidence level | Open gap before a pilot |
-|---|---|---|---|
-| Governed-agent demo (Sentinel, Strategist, Executor, Archivist) | Auditable agent decisions with human approval | tested (8 tests, local) | CI publication, ML-DSA signatures |
-| Insider trust graph (CI-045) | Insider-risk signals | built (reference package) | Placeholder signatures; no published tests |
-| Doctrine vault (CI-051) | Tamper-evident record of approved doctrine | built (reference package) | Placeholder signatures |
-| Threat-hunt and OSINT agents | Detection and open-source intelligence triage | built (reference packages) | Not independently verified |
-| PQC retrofit toolkit | Post-quantum readiness and migration planning | built (early, unverified) | Real ML-DSA/ML-KEM integration and review |
-| Self-heal fabric (CI-033) | Resilience and recovery | built (reference package, unverified) | Tests and review |
-| A2A gateway (CI-059), ICS kill-switch guard (CI-052) | Agent-to-agent control, safe shutdown | specified | Implementation and tests |
-| Remaining War Lab modules | Broader research | specified | Mostly design documents |
-
-### How defense-relevant work is handled
-- Prototypes are shown on synthetic data only. No real systems or sensitive data are touched.
-- Anything that could affect a real system stays human-approved and simulated until reviewed.
-- Export-control, classification and contracting rules are checked with counsel before any defense engagement. `[TO BE CONFIRMED WITH COUNSEL]`
-
-## The idea in 30 seconds
-Organizations want AI agents but cannot easily audit what agents decided or limit what they may do. CodexImmortal designs agents with governance built in: tenant isolation, exact-action approvals, kill switches, fail-closed behavior, and tamper-evident audit trails. Agents may analyze and recommend. They never authorize themselves.
-
-## Explore the data room
+## Data room
 | Topic | Page |
 |---|---|
 | Why it matters | [Value proposition](docs/value.md) |
@@ -173,45 +278,6 @@ Organizations want AI agents but cannot easily audit what agents decided or limi
 | Plan | [Roadmap](docs/roadmap.md) |
 | Team plan | [Hiring plan](docs/hiring-plan.md) |
 | Non-dilutive funding | [Government grants strategy](docs/grants-and-funding.md) |
-| Honest gaps | [Risks and unknowns](docs/risks-and-unknowns.md) |
 
-## Ecosystem overview
-```text
-                    CodexImmortal
-        ------------------------------------
-        |                                  |
-  Agentic War Lab                   Commercial products
-  (defense research)                (revenue and tooling)
-   - PQC spine                       - CodexRevenueOS
-   - Shard vault                     - MCP agent commerce
-   - MN-NET agent mesh               - Codex Local (offline model)
-   - Attestation vault               - ImmortalOS V42 (simulation)
-   - Playbooks                       - Homelab security tooling
-        |                                  |
-        ------ shared principle: ---------
-        agents propose, humans approve, everything is auditable
-```
-
-## What is real today
-| Area | Evidence level |
-|---|---|
-| CodexRevenueOS public catalog slice | Merged to main (order store, catalog API, Pages preview); verification items still open |
-| Reference packages (insider trust graph, doctrine vault, threat hunt, OSINT agent) | Packaged; not independently verified; some use placeholder signatures |
-| Codex Local | Engineering foundation with unit tests; no model trained yet |
-| ImmortalOS V42 | Simulation prototype with a heuristic simulator |
-| 50+ War Lab modules | Mostly written specifications |
-
-See [Risks and unknowns](docs/risks-and-unknowns.md) for the full list of gaps.
-
-## Long-term vision
-CodexImmortal aims to become a trusted layer for governed autonomous work: infrastructure that lets organizations adopt agents while keeping humans accountable. The path below describes intent, not a forecast.
-
-| Horizon | Goal | Proof point we would seek |
-|---|---|---|
-| **Now to 6 months** | Prove one thing end to end | One runnable demo (detect, hunt, record), real post-quantum signatures replacing placeholders, first independent review |
-| **6 to 18 months** | First paying customers | Paid pilots for PQC readiness or governance and audit tooling; documented outcomes |
-| **18 months to 3 years** | Repeatable product | A packaged governance and audit product, integration partners, compliance mapping by qualified assessors |
-| **3 to 7 years** | Category position | Recognized reference design for auditable agent systems in regulated and defense-adjacent sectors |
-| **Beyond** | Platform | An ecosystem of governed agents and tools, including offline local models, that organizations can run on their own infrastructure |
-
-**Principles that do not change:** humans approve irreversible actions; no agent grants itself authority; claims are backed by evidence; failures are reported plainly.
+## Contact
+Caleb Fedor Byker | [codeximmortal.com](https://codeximmortal.com) | [github.com/calebfbyker-lab](https://github.com/calebfbyker-lab)
