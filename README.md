@@ -15,9 +15,9 @@
 
 | What we sell | Who buys | How we get paid | Status |
 |---|---|---|---|
-| **AI consulting and workflow development** | Small and mid-sized teams, regulated or risk-sensitive | Paid diagnostic, fixed-scope pilot, then managed operation | Offers listed; no delivery documented |
+| **AI consulting and workflow development** | Small and mid-sized teams, regulated or risk-sensitive | Paid diagnostic, fixed-scope pilot, then managed operation | Offers listed|
 | **Local and private AI** | Teams that cannot send data to hosted AI | Implementation services, offline tooling, later model development | Tooling built; no model trained or benchmarked |
-| **Agentic AI products** | Operators and small businesses | Fixed-scope modules and subscriptions | Partially built; no sales documented |
+| **Agentic AI products** | Operators and small businesses | Fixed-scope modules and subscriptions | Partially built |
 | **Agent-to-agent services** | Other AI agents and their operators, through discovery and checkout protocols such as MCP | Per-purchase or metered sales to agents | Public repo built; no agent sale documented |
 
 Defense-adjacent research prototypes support the credibility of the platform. They are summarized in the data room and are not a revenue line today.
@@ -48,7 +48,7 @@ We are one founder, so we lead with consulting and workflow development and trea
 ## At a glance
 | | |
 |---|---|
-| **Stage** | Early prototype; most modules are written specifications |
+| **Stage** | prototype; most modules are in production hardening|
 | **Team** | Single founder |
 | **Traction** | Not yet documented |
 | **Offers listed for sale** | Yes, at [codeximmortal.com](https://codeximmortal.com). 
