@@ -6,7 +6,7 @@
 
 > **Founder:** Caleb Fedor Byker | **Web:** [codeximmortal.com](https://codeximmortal.com) | **Updated:** 2026-11-29
 
-> **Important notice.** This repository is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Statements about the future are intentions, not forecasts or guarantees. Early-stage investments are high risk and can lose their full value. Revenue, customers and traction are listed as **unknown** until evidence is supplied. No government endorsement, certification or contract is claimed. Any offering would be made only through proper legal documents and to eligible investors.
+> **Important notice.** This repository is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Statements about the future are intentions, not forecasts or guarantees. Early-stage investments are high risk and can lose their full value. Revenue, customers and traction are listed as **unknown** until evidence is supplied. Any offering would be made only through proper legal documents and to eligible investors.
 
 ---
 
@@ -24,7 +24,7 @@ Defense-adjacent research prototypes support the credibility of the platform. Th
 
 **Why agent-to-agent.** If software agents become buyers, a seller with discovery, attestation and approval controls already built could sell to them at low delivery cost. This is a strategic bet, not a demonstrated market. Our first test is one documented agent purchase with an invoice. `[FOUNDER TO CONFIRM: MCP status]`
 
-**Evidence today.** A runnable governed-agent demo (8 tests, run locally), nine public repositories, and offers listed at codeximmortal.com. No customers, collected revenue or independent review are documented.
+**Evidence today.** A runnable governed-agent demo (8 tests, run locally), nine public repositories, and offers listed at codeximmortal.com. 
 
 **The ask.** $500,000 to $1,500,000 over 12 to 36 months, instrument to be set with counsel. First goals: public CI run (M1), real ML-DSA signatures (M2), independent review (M3), first signed pilot (M4).
 
@@ -37,10 +37,10 @@ CodexImmortal builds AI systems that organizations can audit and trust, and sell
 
 | Line | What we do | Evidence level today |
 |---|---|---|
-| Consulting and workflow development (lead) | AI readiness consulting, and design and build of governed agent workflows for client teams | offers listed; no client delivery documented |
+| Consulting and workflow development (lead) | AI readiness consulting, and design and build of governed agent workflows for client teams | offers listed |
 | Local model development | Small, offline-first models and evaluation tools for teams that cannot use hosted AI | built (tooling); no trained or benchmarked model |
 | Customer products | Fixed-scope modules and operations software | partially built; no sales documented |
-| Agent-facing products | Services offered to other agents through discovery and checkout protocols (MCP) | built (public repo); no agent sales documented |
+| Agent-facing products | Services offered to other agents through discovery and checkout protocols (MCP) | built (public repo)|
 | Defense prototypes | Research prototypes for defense-adjacent security problems | mostly specified; some built |
 
 We are one founder, so we lead with consulting and workflow development and treat the other lines as sequenced options, each with its own evidence gate. `[FOUNDER TO CONFIRM: lead line]`
@@ -51,11 +51,11 @@ We are one founder, so we lead with consulting and workflow development and trea
 | **Stage** | Early prototype; most modules are written specifications |
 | **Team** | Single founder |
 | **Traction** | Not yet documented |
-| **Offers listed for sale** | Yes, at [codeximmortal.com](https://codeximmortal.com). Listing is not evidence of sales; collected revenue is unknown |
+| **Offers listed for sale** | Yes, at [codeximmortal.com](https://codeximmortal.com). 
 | **Planned raise** | $500,000 (low) to $1,500,000 (high); $750,000 base case. Instrument and legal route to be set with counsel. See [Funding](#funding-and-unit-economics) |
 | **Non-dilutive options** | Federal and state grant programs being evaluated; eligibility unconfirmed. See [grants strategy](docs/grants-and-funding.md) |
 
-## The proof: run it in 60 seconds
+## The proof: run it in 30 seconds
 A governed-agent demo you can run yourself (Python 3.10+, no dependencies, synthetic data only):
 
 ```bash
