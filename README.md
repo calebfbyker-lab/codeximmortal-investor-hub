@@ -4,7 +4,7 @@
 
 ![stage](https://img.shields.io/badge/stage-early%20prototype-orange) ![demo](https://img.shields.io/badge/demo-8%20tests%20(local)-green) ![traction](https://img.shields.io/badge/traction-not%20yet%20documented-lightgrey) ![planned%20raise](https://img.shields.io/badge/planned%20raise-%24500K%20to%20%241.5M-yellow)
 
-> **Founder:** Caleb Fedor Byker | **Web:** [codeximmortal.com](https://codeximmortal.com) | **Updated:** 2026-11-29
+> **Founder:** Caleb Fedor Byker | **Web:** [codeximmortal.com](https://codeximmortal.com) | **Updated:** 2026-11-30
 
 > **Important notice.** This repository is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Statements about the future are intentions, not forecasts or guarantees. Early-stage investments are high risk and can lose their full value. Revenue, customers and traction are listed as **unknown** until evidence is supplied. Any offering would be made only through proper legal documents and to eligible investors.
 
@@ -24,7 +24,7 @@ Defense-adjacent research prototypes support the credibility of the platform. Th
 
 **Why agent-to-agent.** If software agents become buyers, a seller with discovery, attestation and approval controls already built could sell to them at low delivery cost. This is a strategic bet, not a demonstrated market. Our first test is one documented agent purchase with an invoice. `[FOUNDER TO CONFIRM: MCP status]`
 
-**Evidence today.** A runnable governed-agent demo (8 tests, run locally), nine public repositories, and offers listed at codeximmortal.com. 
+**Evidence today.** A runnable governed-agent demo (8 tests, run locally), nine public repositories (plus nine private, summarized in the ecosystem map), and offers listed at codeximmortal.com. 
 
 **The ask.** $500,000 to $1,500,000 over 12 to 36 months, instrument to be set with counsel. First goals: public CI run (M1), real ML-DSA signatures (M2), independent review (M3), first signed pilot (M4).
 
@@ -41,14 +41,14 @@ CodexImmortal builds AI systems that organizations can audit and trust, and sell
 | Local model development | Small, offline-first models and evaluation tools for teams that cannot use hosted AI | built (tooling); no trained or benchmarked model |
 | Customer products | Fixed-scope modules and operations software | partially built; no sales documented |
 | Agent-facing products | Services offered to other agents through discovery and checkout protocols (MCP) | built (public repo)|
-| Defense prototypes | Research prototypes for defense-adjacent security problems | mostly specified; some built |
+| Defense prototypes | Research prototypes for defense-adjacent security problems | built (code exists, untested) for many War Lab modules; see the [module registry](docs/modules.md) |
 
 We are one founder, so we lead with consulting and workflow development and treat the other lines as sequenced options, each with its own evidence gate. `[FOUNDER TO CONFIRM: lead line]`
 
 ## At a glance
 | | |
 |---|---|
-| **Stage** | prototype; most modules are in production hardening|
+| **Stage** | prototype; built components are moving into hardening |
 | **Team** | Single founder |
 | **Traction** | Not yet documented |
 | **Offers listed for sale** | Yes, at [codeximmortal.com](https://codeximmortal.com). 
@@ -95,7 +95,7 @@ Every claim is labeled by evidence level and listed in [claims.csv](claims.csv).
 
 ### 3. Customer products
 - **What it is:** fixed-scope modules and operations software for small businesses and operators.
-- **What exists:** a public CodexRevenueOS catalog slice (order store, catalog API, Pages preview) and [codeximmortal-commerceos](https://github.com/calebfbyker-lab/codeximmortal-commerceos), a commercial automation foundation with an owner-only admin API, a versioned policy simulator and live financial execution disabled.
+- **What exists:** CodexRevenueOS (a private repository, summarized in the [ecosystem map](docs/ecosystem-repos.md)) and [codeximmortal-commerceos](https://github.com/calebfbyker-lab/codeximmortal-commerceos), a commercial automation foundation with an owner-only admin API, a versioned policy simulator and live financial execution disabled.
 - **What does not exist yet:** no sale or collected payment is documented.
 - **Next proof gate:** first collected payment with contribution margin reported.
 
@@ -108,7 +108,7 @@ Every claim is labeled by evidence level and listed in [claims.csv](claims.csv).
 ### 5. Defense prototypes
 - **What it is:** research prototypes for defense-adjacent problems. "Defense-relevant" does not mean certified, accredited or endorsed, and no government contract or authorization is claimed.
 - **What exists:** a built ML-DSA signer using liboqs in [codeximmortalmaster](https://github.com/calebfbyker-lab/codeximmortalmaster) (tests and CI evidence pending), plus reference packages for an insider trust graph, doctrine vault, threat hunt and OSINT triage, a PQC retrofit toolkit and a self-heal fabric. Most are labeled built, unverified, and some use placeholder signatures. A separate public research prototype, [CodexImmortal-ImmortalOS](https://github.com/calebfbyker-lab/CodexImmortal-ImmortalOS), is an abstract, synthetic-data simulation framework with policy guardrails, human approval gates and tamper-evident audit seals.
-- **What is only specified:** the agent-to-agent gateway, the ICS kill-switch guard and the rest of the War Lab modules, which are mostly design documents.
+- **What is only specified:** the ICS kill-switch guard (placeholder spec) and the War Lab modules for which no code has been found. See the [module registry](docs/modules.md) for the full list. The agent-to-agent gateway has a code file and is labeled built.
 - **Handling:** prototypes use synthetic data only and stay human-approved and simulated until reviewed. Export-control, classification and contracting rules are checked with counsel before any defense engagement. `[TO BE CONFIRMED WITH COUNSEL]`
 - **Next proof gate:** an independent review with written findings. See [Agentic War Lab: defense](docs/war-lab-defense.md).
 
@@ -140,7 +140,7 @@ These repositories are public and can be inspected directly. Evidence levels are
 | [codeximmortal-homelab-starter](https://github.com/calebfbyker-lab/codeximmortal-homelab-starter) | Read-only network guides, checker and agents | tested (unit tests, local) | Not run on a production network |
 | [CodexImmortal-ImmortalOS](https://github.com/calebfbyker-lab/CodexImmortal-ImmortalOS) | Abstract, synthetic-data simulation framework with policy guardrails and human approval gates | built (research prototype) | Synthetic data only; no scientific or biological claims; not independently verified; LICENSE file still to be added |
 
-Other repositories are private (War Lab platform and blueprints, revenue operations, commerce experiments) and are described at summary level in the [ecosystem map](docs/ecosystem-repos.md). Access can be provided to qualified investors under NDA as part of the data room.
+Nine other repositories are private (War Lab platform, revenue operations including CodexRevenueOS, commerce experiments, kernel substrate and unrelated projects) and are described at summary level in the [ecosystem map](docs/ecosystem-repos.md). Access can be provided to qualified investors under NDA as part of the data room.
 
 ## Milestones and Phase 1 status
 | Milestone | Evidence | Status (2026-11-29) |
@@ -279,7 +279,7 @@ The downside case includes total loss of invested capital.
 
 ## Risks and unknowns
 - A single-founder team limits how much can be built; scope is deliberately narrow.
-- Most modules are specifications; several reference packages use placeholder signatures and are not independently verified.
+- Many War Lab modules exist as code but are untested and not independently reviewed; several reference packages use placeholder signatures; some modules remain specifications.
 - No model has been trained and benchmarked; no capability claims are made.
 - The thesis that governed automation lowers delivery cost per customer is untested; no delivered workflow exists yet.
 - Government pilots and sales cycles can exceed the planned runways.
