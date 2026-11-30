@@ -1,0 +1,21 @@
+const assert=require("assert");const L=require("../docs/city-ledger.js");
+const FX={"ctp":"0.1","events":[{"seq":0,"task_id":"T-0001","agent_id":"builder-1","tool_calls":9,"model":"mod\u00e9l \u2603 [unknown]","result":"completed","evidence":{"pr_url":"https://github.com/example-org/example-repo/pull/1","head_sha":"0000000000000000000000000000000000000001","files":["docs/\u00e9x.md"]},"city_state":"construction","prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"e835bc9869a4e63df472a6bcbb2f1b1ed36034f80d76053a92bec0ddcc3d69cb","sig":null},{"seq":1,"task_id":"T-0002","agent_id":"builder-1","tool_calls":9,"model":"mod\u00e9l \u2603 [unknown]","result":"completed","evidence":{"pr_url":"https://github.com/example-org/example-repo/pull/2","head_sha":"0000000000000000000000000000000000000002","files":["docs/x.md"],"test_output_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","test_kind":"self_run"},"city_state":"tested","prev":"e835bc9869a4e63df472a6bcbb2f1b1ed36034f80d76053a92bec0ddcc3d69cb","hash":"7fae14a2e8a8635dfc7e20ca97af6a8e4518d8b18143f6153814fb63785dadf6","sig":"EXAMPLE-NOT-A-SIGNATURE"}]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+(async()=>{
+ let n=0;const ok=(c,m)=>{assert(c,m);n++;};
+ ok((await L.eventHash(FX.events[0]))===FX.events[0].hash,"hash matches Python incl. non-ASCII");
+ ok((await L.eventHash(FX.events[1]))===FX.events[1].hash,"hash 2 matches Python");
+ let r=await L.checkLedger(clone(FX));ok(r.ok&&r.rows.length===2,"fixture ok");
+ ok(/2 events: 1 construction, 0 built, 1 tested, 0 verified/.test(L.summarize(r)),"summary");
+ r=await L.checkLedger({ctp:"0.1",events:[]});ok(r.ok&&/No agent builds recorded yet/.test(L.summarize(r)),"empty ledger message");
+ r=await L.checkLedger({ctp:"9",events:[]});ok(!r.ok&&r.fatal,"wrong version");
+ let t=clone(FX);t.events[0].agent_id="someone-else";r=await L.checkLedger(t);ok(r.bad>=1&&r.rows[0].problems.some(p=>/hash does not match/.test(p)),"tamper detected");
+ t=clone(FX);t.events[1].prev="f".repeat(64);r=await L.checkLedger(t);ok(r.rows[1].problems.some(p=>/prev does not match/.test(p)),"chain break");
+ t=clone(FX);t.events[1].seq=7;r=await L.checkLedger(t);ok(r.rows[1].problems.some(p=>/seq/.test(p)),"seq");
+ t=clone(FX);t.events[1].city_state="verified";t.events[1].hash=await L.eventHash(t.events[1]);r=await L.checkLedger(t);ok(r.rows[1].problems.some(p=>/independent/.test(p))&&r.rows[1].problems.some(p=>/verifier/.test(p)),"verified needs outside run");
+ ok(!/1 verified/.test(L.summarize(r)),"invalid verified is not counted");
+ t=clone(FX);t.events[0].city_state="built";t.events[0].hash=await L.eventHash(t.events[0]);r=await L.checkLedger(t);ok(r.rows[0].problems.some(p=>/signature/.test(p)),"built needs sig");
+ t=clone(FX);t.events[0].evidence.pr_url="https://evil.example/pull/1";t.events[0].hash=await L.eventHash(t.events[0]);r=await L.checkLedger(t);ok(r.rows[0].problems.some(p=>/PR URL/.test(p)),"non-github PR rejected");
+ ok(L.canon({b:1,a:[null,true,"\u00e9"]})==='{"a":[null,true,"\\u00e9"],"b":1}',"canon");
+ console.log("OK "+n+" assertions");
+})().catch(e=>{console.error(e);process.exit(1);});
