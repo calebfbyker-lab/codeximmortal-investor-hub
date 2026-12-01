@@ -1,0 +1,12 @@
+{
+ "ctp": "0.1",
+ "tools": [
+  {"name": "road_query", "roles": ["planner", "builder", "checker"], "gate": "read_only", "writes": [], "status": "implemented"},
+  {"name": "propose_building", "roles": ["planner"], "gate": "ledger_write", "writes": ["ctp/proposals/"], "status": "schema_only"},
+  {"name": "propose_road", "roles": ["planner"], "gate": "ledger_write", "writes": ["ctp/proposals/"], "status": "schema_only"},
+  {"name": "propose_lock", "roles": ["planner"], "gate": "ledger_write", "writes": ["ctp/proposals/"], "status": "schema_only"},
+  {"name": "draft_content", "roles": ["builder"], "gate": "ledger_write", "writes": ["ctp/proposals/"], "status": "schema_only"},
+  {"name": "schedule_worker", "roles": ["builder"], "gate": "human_approval", "writes": ["ctp/proposals/"], "status": "schema_only"},
+  {"name": "run_bench", "roles": ["checker"], "gate": "ledger_write", "writes": [], "status": "schema_only"}
+ ]
+}
