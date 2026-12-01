@@ -1,0 +1,10 @@
+{
+ "banned_claim_words": ["verified", "certified", "compliant", "signed", "production", "guaranteed"],
+ "ctp": "0.1",
+ "evidence_levels": ["specified", "packaged", "tested", "simulation", "unverified"],
+ "forbidden_tool_names": ["merge", "sign", "publish", "approve", "set_evidence"],
+ "gates": ["read_only", "ledger_write", "human_approval"],
+ "human_only_paths": ["agents/rules.json", "agents/runner.py", "agents/sandbox.sh", "ctp/validate.py", "ctp/charter.json", "ctp/tools.json", "docs/graph-data.js", "docs/city-flows.json"],
+ "note": "Draft charter. Changing it is a human-only act.",
+ "roles": ["planner", "builder", "checker", "human"]
+}
