@@ -4,6 +4,8 @@ import guardian as G
 
 RULES = {"banned_phrases": ["guaranteed", "proven", "risk-free"],
          "secret_patterns": [r"ghp_[A-Za-z0-9]{20,}", r"AKIA[0-9A-Z]{16}"]}
+FAKE_KEY = "AKIA" + "Z" * 16
+FAKE_TOKEN = "ghp_" + "B" * 30
 
 
 def repo_with(files):
@@ -46,9 +48,9 @@ class SecretsTests(unittest.TestCase):
         self.assertEqual(secrets('for b in ("AKIAABCDEFGHIJKLMNOP", ""):'), "pass")
 
     def test_other_keys_still_fail(self):
-        self.assertEqual(secrets("AKIAZZZZZZZZZZZZZZZZ"), "fail")
-        self.assertEqual(secrets("t = 'ghp_" + "B" * 30 + "'"), "fail")
-        self.assertEqual(secrets("AKIAABCDEFGHIJKLMNOP AKIAZZZZZZZZZZZZZZZZ"), "fail")
+        self.assertEqual(secrets(FAKE_KEY), "fail")
+        self.assertEqual(secrets("t = '" + FAKE_TOKEN + "'"), "fail")
+        self.assertEqual(secrets("AKIAABCDEFGHIJKLMNOP " + FAKE_KEY), "fail")
 
 
 if __name__ == "__main__":
