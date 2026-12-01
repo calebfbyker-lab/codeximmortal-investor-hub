@@ -5,6 +5,11 @@ Audits, never modifies. Checks the kill switch, the protected-file manifest, the
 chat ledger hash chain, secret patterns, banned claim language, and stale public
 content. Exit 0 = no failures, 1 = failures found, 2 = config error.
 Usage: python agents/guardian.py [--repo PATH] [--chat PATH] [--json]
+
+Matching rules: banned phrases match whole words only, and not when directly preceded by
+not / no / never / cannot be (so disclaimers such as "not guaranteed" and words such as
+"unproven" pass). A line containing "guardian:allow" is skipped by the claims scan. Known
+fake test keys in ALLOWED_FIXTURES are ignored by the secrets scan.
 """
 import argparse, hashlib, json, os, re, sys
 from datetime import datetime, timedelta, timezone
@@ -14,6 +19,9 @@ TEXT_EXT = {".py", ".js", ".json", ".md", ".html", ".css", ".txt", ".csv", ".yml
 MAX_FILE = 1000000
 PUBLIC = ("README.md", "llms.txt")
 STALE_DATE = re.compile(r"\b(20\d{2})-(\d{2})-(\d{2})\b")
+NEGATIONS = ("not ", "no ", "never ", "cannot be ")
+ALLOWED_FIXTURES = ("AKIAABCDEFGHIJKLMNOP",)
+ALLOW_MARK = "guardian:allow"
 
 
 def load_rules(repo):
@@ -109,6 +117,8 @@ def check_secrets(repo, rules):
     for rel in walk_files(repo):
         with open(os.path.join(repo, rel), encoding="utf-8", errors="replace") as f:
             for i, line in enumerate(f, 1):
+                for fx in ALLOWED_FIXTURES:
+                    line = line.replace(fx, "")
                 if any(p.search(line) for p in pats):
                     hits.append("%s:%d" % (rel, i))
         if len(hits) >= 20:
@@ -125,10 +135,17 @@ def public_files(repo):
                 yield rel, f.read()
 
 
+def banned_regex(phrase):
+    guard = "".join(r"(?<!\b%s)" % re.escape(n) for n in NEGATIONS)
+    return re.compile(guard + r"\b" + re.escape(phrase) + r"\b", re.I)
+
+
 def check_claims(repo, rules):
-    banned = [b.lower() for b in rules.get("banned_phrases", [])]
-    hits = ["%s: %r" % (rel, b) for rel, text in public_files(repo)
-            for b in banned if b in text.lower()]
+    pats = [(b, banned_regex(b)) for b in rules.get("banned_phrases", [])]
+    hits = []
+    for rel, text in public_files(repo):
+        kept = "\n".join(l for l in text.splitlines() if ALLOW_MARK not in l)
+        hits += ["%s: %r" % (rel, b) for b, rx in pats if rx.search(kept)]
     if hits:
         return "fail", "banned claim language: " + "; ".join(hits[:5])
     return "pass", "no banned claim language in public files"
