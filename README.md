@@ -143,7 +143,7 @@ These repositories are public and can be inspected directly. Evidence levels are
 Nine other repositories are private (War Lab platform, revenue operations including CodexRevenueOS, commerce experiments, kernel substrate and unrelated projects) and are described at summary level in the [ecosystem map](docs/ecosystem-repos.md). Access can be provided to qualified investors under NDA as part of the data room.
 
 ## Milestones and Phase 1 status
-| Milestone | Evidence | Status (2026-11-29) |
+| Milestone | Evidence | Status (2026-11-30) |
 |---|---|---|
 | M1 Verified demo in CI | Public green run | Not yet evidenced; no public run linked |
 | M2 Real ML-DSA signatures | Tests | Built in [codeximmortalmaster](https://github.com/calebfbyker-lab/codeximmortalmaster) (liboqs signer); tests and CI evidence pending; the demo here still uses a placeholder |
