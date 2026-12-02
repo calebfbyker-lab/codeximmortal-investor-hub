@@ -1,5 +1,6 @@
 /* city-motion-steps.js: loads between city-agents.js and city-upgrade.js. It wraps fetch("city.js") like the other layers.
-   1) Under reduced motion the agent layer is advanced in one-second steps instead of being frozen.
+   1) Under reduced motion the agent layer is advanced by a one-second timer, so it does not depend on frames being drawn,
+      and the scene is marked dirty so the new positions are drawn.
    2) Every agent line is also written to a visible "Agent conversation" log.
    The log shows replays of documented registry chains, not observed activity. No network, eval or innerHTML. If an anchor
    is missing it logs a warning and leaves city.js unchanged. */
@@ -10,7 +11,7 @@ var MAX=60,seq=0,listEl=null,pending=[];
 function rep(src,o,n){var i=src.indexOf(o);if(i<0||src.indexOf(o,i+1)>=0)throw new Error("anchor mismatch: "+o.slice(0,40));return src.split(o).join(n);}
 function ap(src){
  src=rep(src,"function crxSay(t){","function crxSay(t){try{if(window.__cityLog)window.__cityLog(t);}catch(e){}");
- src=rep(src,"if(!reduced)crxLogic(dt);","if(!reduced)crxLogic(dt);else{window.__cxAcc=(window.__cxAcc||0)+dt;if(window.__cxAcc>=.99){window.__cxAcc=0;crxLogic(1);}}");
+ src=rep(src,"window.__crx={count:","(function(){if(window.__cxTimer)return;window.__cxTimer=setInterval(function(){try{if(reduced){crxLogic(1);dirty=true;}}catch(e){}},1000);})();window.__crx={count:");
  return src;}
 function add(t){
  seq++;var li=document.createElement("li");li.textContent="#"+seq+"  "+String(t);
