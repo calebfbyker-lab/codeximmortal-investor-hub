@@ -17,6 +17,10 @@ def ids(fs):
     return {f["id"] for f in fs}
 
 
+def rep(findings, **desktop):
+    return {"findings": findings, "metrics": {"desktop": desktop}}
+
+
 class Static(unittest.TestCase):
     def test_clean_site_has_no_findings(self):
         d = site({"index.html": '<link href="visual/visual.css"><script src="a.js"></script><script src="visual/visual.js"></script>',
@@ -52,12 +56,32 @@ class Helpers(unittest.TestCase):
         self.assertEqual(t["kind"], "visual")
         self.assertTrue(t["title"].startswith("Visual QA:"))
 
-    def test_run_without_browser_reports_skip(self):
+    def test_run_without_browser_reports_skip_and_score(self):
         d = site({"index.html": "<p>x</p>"})
         out = pathlib.Path(tempfile.mkdtemp())
-        rep = qa.run(d, out, browser=False)
-        self.assertTrue(rep["skipped"])
+        r = qa.run(d, out, browser=False)
+        self.assertTrue(r["skipped"])
+        self.assertIn("score", r)
         self.assertTrue((out / "qa-report.json").is_file())
+
+
+class Scoring(unittest.TestCase):
+    def test_fewer_findings_score_higher(self):
+        bad = rep([qa.finding("a", "bug", "high", "x"), qa.finding("b", "visual", "medium", "y")])
+        good = rep([qa.finding("b", "visual", "medium", "y")])
+        self.assertGreater(qa.score(good), qa.score(bad))
+
+    def test_better_contrast_and_fewer_overlaps_score_higher(self):
+        self.assertGreater(qa.score(rep([], min_contrast=9, label_overlaps=0)), qa.score(rep([], min_contrast=5, label_overlaps=20)))
+
+    def test_compare_keeps_only_strict_improvement_without_new_high(self):
+        old = rep([qa.finding("v", "visual", "medium", "y")])
+        better = rep([])
+        same = rep([qa.finding("v", "visual", "medium", "y")])
+        worse_high = rep([qa.finding("h", "bug", "high", "z")])
+        self.assertEqual(qa.compare(old, better)["verdict"], "keep")
+        self.assertEqual(qa.compare(old, same)["verdict"], "revert")
+        self.assertEqual(qa.compare(old, worse_high)["verdict"], "revert")
 
 
 def browser_ok():
@@ -80,7 +104,7 @@ class Browser(unittest.TestCase):
         d = site({"index.html": "<!doctype html><meta name=viewport content='width=device-width'><body>" + body})
         srv, port = qa.serve(d)
         try:
-            return qa.browser_checks("http://127.0.0.1:%d/index.html" % port, tempfile.mkdtemp(), wait=0.3, gap=0.5)
+            return qa.browser_checks("http://127.0.0.1:%d/index.html" % port, tempfile.mkdtemp(), wait=0.3, gap=0.5, fps_ms=200)
         finally:
             srv.shutdown()
             srv.server_close()
@@ -88,7 +112,8 @@ class Browser(unittest.TestCase):
     def test_healthy_page_has_no_findings(self):
         fs, m = self.go(self.HUD % "120px" + self.MOVING)
         self.assertEqual(fs, [])
-        self.assertEqual(m["agents"]["moved_in_0.5s"], 1)
+        self.assertEqual(m["agents"]["moved"], 1)
+        self.assertGreater(m["desktop"]["fps"], 0)
 
     def test_static_figures_flagged(self):
         fs, _ = self.go(self.HUD % "120px" + self.STILL)
@@ -104,6 +129,22 @@ class Browser(unittest.TestCase):
         self.assertIn("visual:hud:desktop:#quality:#home", got)
         self.assertIn("visual:overflow:mobile", got)
         self.assertTrue(any(i.startswith("console:desktop:") for i in got))
+
+    def test_http_404_reports_the_url(self):
+        fs, _ = self.go(self.HUD % "120px" + '<img src="gone-file.png" alt="x">' + self.MOVING)
+        http = [f for f in fs if f["id"].startswith("http:desktop:")]
+        self.assertTrue(http)
+        self.assertIn("gone-file.png", http[0]["detail"])
+        self.assertEqual(http[0]["severity"], "high")
+
+    def test_gpu_driver_noise_is_ignored(self):
+        fs, _ = self.go(self.HUD % "120px" + '<script>console.warn("GL Driver Message (OpenGL): GPU stall due to ReadPixels")</script>' + self.MOVING)
+        self.assertEqual(fs, [])
+
+    def test_low_contrast_is_flagged(self):
+        fs, m = self.go(self.HUD % "120px" + '<p style="color:#777;background:#888">hard to read</p>' + self.MOVING)
+        self.assertIn("visual:contrast:desktop", ids(fs))
+        self.assertLess(m["desktop"]["min_contrast"], 4.5)
 
 
 if __name__ == "__main__":
