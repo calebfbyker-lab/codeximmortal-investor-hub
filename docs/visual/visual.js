@@ -1,1 +1,50 @@
-/* Visual Designer role script. Written by the visual agent; reviewed by a human before merge. */
+/* visual.js: moves the guided demo into the city stage, groups the toolbar, adds a Motion toggle.
+   Hides no notice, label or legend. No network, eval or innerHTML. Fails quietly if elements are missing. */
+(function(){
+"use strict";
+var KEY="cx-motion",mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+var osReduce=!!(mq&&mq.matches),pref="reduced";
+try{var s=localStorage.getItem(KEY);if(s==="full"||s==="reduced")pref=s;}catch(e){}
+function reduced(){return osReduce||pref!=="full";}
+function apply(btn){
+ var r=reduced();
+ document.documentElement.setAttribute("data-motion",r?"reduced":"full");
+ window.__cityMotion={reduced:r};
+ if(btn){btn.setAttribute("aria-pressed",String(r));btn.textContent=r?"Motion: Reduced":"Motion: Full";btn.disabled=osReduce;
+  btn.title=osReduce?"Your system asks for reduced motion":"Switch between reduced and full motion";}
+ try{document.dispatchEvent(new CustomEvent("citymotion",{detail:{reduced:r}}));}catch(e){}
+ var l=document.getElementById("live");if(l&&btn&&btn.__ann)l.textContent=r?"Reduced motion on.":"Full motion on.";
+}
+var tools,motion,done={demo:false};
+function build(){
+ var stage=document.getElementById("stage");if(!stage||tools)return;
+ tools=document.createElement("div");tools.id="cx-tools";tools.setAttribute("role","group");tools.setAttribute("aria-label","View controls");
+ stage.appendChild(tools);
+ motion=document.createElement("button");motion.id="motion";motion.type="button";tools.appendChild(motion);
+ motion.addEventListener("click",function(){if(osReduce)return;pref=reduced()?"full":"reduced";try{localStorage.setItem(KEY,pref);}catch(e){}motion.__ann=true;apply(motion);});
+ apply(motion);
+ if(mq&&mq.addEventListener)mq.addEventListener("change",function(e){osReduce=e.matches;apply(motion);});
+}
+function gather(){
+ var stage=document.getElementById("stage");if(!stage)return;build();if(!tools)return;
+ ["lens","quality","home"].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode!==tools)tools.insertBefore(b,motion);});
+ var d=document.getElementById("citydemo");
+ if(d&&!done.demo){
+  if(d.parentNode!==stage)stage.appendChild(d);
+  var h=d.querySelector("h2");
+  var c=document.createElement("button");c.id="cx-collapse";c.type="button";c.setAttribute("aria-expanded","true");c.textContent="Collapse";
+  c.addEventListener("click",function(){var x=d.classList.toggle("cx-collapsed");c.setAttribute("aria-expanded",String(!x));c.textContent=x?"Expand":"Collapse";});
+  if(h)h.parentNode.insertBefore(c,h);else d.insertBefore(c,d.firstChild);
+  done.demo=true;
+ }
+}
+function start(){
+ gather();
+ if(window.MutationObserver){
+  var n=0,mo=new MutationObserver(function(){gather();if(++n>400)mo.disconnect();});
+  mo.observe(document.body,{childList:true,subtree:true});
+  setTimeout(function(){mo.disconnect();},15000);
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
