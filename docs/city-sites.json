@@ -1,0 +1,58 @@
+{
+ "note": "PROPOSED mapping, not yet approved by a human. Each entry names a building (a node id from graph-data.js) where agents may build the concept illustration of the listed registry catalog chains, instead of the Workshop Yard. Matches were chosen from the building descriptions in graph-data.js and are guesses until you approve or change them. Only buildings with public visibility are listed. Boundary commercial or shared-public only; war-lab buildings are never listed. Nothing here means any work happened at these buildings.",
+ "sites": [
+  {
+   "node": "co-workflow",
+   "boundary": "commercial",
+   "chains": [
+    "Automation Discovery Canvas",
+    "20-minute architecture office hour",
+    "AI workflow scorecard",
+    "One workflow-automation design sketch"
+   ]
+  },
+  {
+   "node": "in-start",
+   "boundary": "shared-public",
+   "chains": [
+    "Homelab Network Blueprint Kit",
+    "Small-Team Cyber Hygiene Pack",
+    "Cybersecurity Learning Lab",
+    "Hardware TCO Calculator",
+    "Configuration-review memo",
+    "Hardware purchase-plan review"
+   ]
+  },
+  {
+   "node": "rs-local",
+   "boundary": "shared-public",
+   "chains": [
+    "Private AI Build Planner",
+    "Local RAG Planning Workbook"
+   ]
+  },
+  {
+   "node": "rs-agent",
+   "boundary": "shared-public",
+   "chains": [
+    "Agent Governance Starter Kit"
+   ]
+  },
+  {
+   "node": "wb-main",
+   "boundary": "shared-public",
+   "chains": [
+    "Technical Portfolio Toolkit",
+    "Technical Content System",
+    "Website/portfolio mini-audit"
+   ]
+  },
+  {
+   "node": "wb-hub",
+   "boundary": "shared-public",
+   "chains": [
+    "Documentation cleanup unit"
+   ]
+  }
+ ]
+}
