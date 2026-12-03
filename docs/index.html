@@ -28,6 +28,7 @@ canvas{width:100%;display:block;cursor:grab;touch-action:none}
 #quality{position:absolute;right:112px;top:10px}
 #lens{position:absolute;right:232px;top:10px}
 .legend{font-size:13px;color:#a3aec6;margin:8px 0}
+.legendbox{margin:2px 0 8px}.legendbox summary{cursor:pointer;color:#8fb0ff;font-size:13px;padding:2px 0}.legendbox summary:focus-visible{outline:2px solid #7fa2ff;outline-offset:2px}#legend-short{margin:8px 0 2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
 #panel,.box{background:#10172a;border:1px solid #2a3552;border-radius:10px;padding:12px}
@@ -56,7 +57,10 @@ form button{padding:8px 14px;background:#24407a;color:#fff;border:0;border-radiu
  <button id="home" type="button">Reset view</button>
  <div class="hint">Drag to orbit, scroll to zoom, click a building</div>
 </div>
+<p class="meta" id="legend-short">Colors show evidence, not maturity: gold wireframe is specified only, grey with “?” is repository metadata only, glass and gold caps mean files exist, and a green “✓” beacon means automated tests passed in a sandbox, not CI. The walking figures replay registry orders and are not observed agent activity. Everything unlabeled is decoration. These are concept illustrations: nothing is for sale. If the page runs slowly, switch Quality to Low.</p>
+<details class="legendbox"><summary>Full legend and caveats</summary>
 <p class="legend">Gold wireframe: specified only, no code claimed. Weathered grey concrete with “?”: only repository metadata reviewed, so no glass, gold or gardens. Reflective glass, gold caps and hanging gardens: files exist (violet-tinted glass is a simulation). Green beacon with “✓”: automated tests passed in a sandbox, not CI. Building shape shows type, not maturity. Unlabeled background buildings, vehicles and drones are decoration. The walking figures on the roads are the Codex Resource X agent registry entries (73 so far); their walking replays handoff orders written in the registry tables and is not observed activity or evidence that any agent runs. When a catalog chain finishes, the agents build an illustration of that catalog item in the Workshop Yard. These are concept illustrations, not real products: nothing is for sale, and no customers, delivery or revenue are shown. The Geometry lens shows design motifs only, with no claim of any outside affiliation. If the page runs slowly, switch Quality to Low.</p>
+</details>
 <div id="live" class="sr" aria-live="polite"></div>
 <div class="grid">
  <section id="panel" aria-label="Details"></section>
