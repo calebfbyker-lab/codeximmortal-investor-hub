@@ -1,9 +1,10 @@
 /* visual.js: moves the guided demo into the city stage, groups the toolbar, adds a Motion toggle.
+   Motion starts Full unless the system asks for reduced motion; the choice is saved in this browser.
    Hides no notice, label or legend. No network, eval or innerHTML. Fails quietly if elements are missing. */
 (function(){
 "use strict";
 var KEY="cx-motion",mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
-var osReduce=!!(mq&&mq.matches),pref="reduced";
+var osReduce=!!(mq&&mq.matches),pref="full";
 try{var s=localStorage.getItem(KEY);if(s==="full"||s==="reduced")pref=s;}catch(e){}
 function reduced(){return osReduce||pref!=="full";}
 function apply(btn){
