@@ -7,10 +7,10 @@
 "use strict";
 var of=window.fetch;if(!of)return;
 function rep(src,o,n){var i=src.indexOf(o);if(i<0||src.indexOf(o,i+1)>=0)throw new Error("anchor mismatch: "+o.slice(0,40));return src.split(o).join(n);}
-var SITES=String.raw`var SITEC=null,SITEL=[],SITEW=[],crxSitesDone=false;
+var SITES=String.raw`var SITEC=null,SITEL=[],SITEW=[],SITEN=[],crxSitesDone=false;
 function crxSitesInit(){
  if(crxSitesDone||!SITEC||!V.length||!Array.isArray(SITEC.sites))return;
- crxSitesDone=true;SITEL=[];SITEW=[];
+ crxSitesDone=true;SITEL=[];SITEW=[];SITEN=[];
  SITEC.sites.forEach(function(s){
   var n=null,i;
   for(i=0;i<NODES.length;i++)if(NODES[i].id===s.node){n=NODES[i];break;}
@@ -24,13 +24,13 @@ function crxSitesInit(){
    for(j=0;j<LOTS.length&&!bad;j++)if(Math.hypot(x-LOTS[j].x,z-LOTS[j].z)<7)bad=true;}
   if(bad){SITEW.push(s.node+": no free spot beside the building");return;}
   var lot={x:x,z:z,sv:crxNear(x,z),item:null,busy:0,done:0,site:n.name,node:n.id,chains:s.chains||[]},gap=Math.hypot(V[lot.sv].x-x,V[lot.sv].z-z);
-  if(gap>20)SITEW.push(s.node+": plot is "+Math.round(gap)+" units from the nearest road, so the build beam will be long");
+  if(gap>20)SITEN.push(s.node+": plot is "+Math.round(gap)+" units from the nearest road, so the build beam will be long");
   LOTS.push(lot);SITEL.push(lot);});
  if(SITEW.length)console.warn("city sites: "+SITEW.join("; "));
  dirty=true;}
 function crxSiteLot(ch){var i,l;for(i=0;i<SITEL.length;i++){l=SITEL[i];if(l.chains.indexOf(ch.n)>=0&&!l.busy)return l;}return null;}
 fetch("city-sites.json").then(function(r){return r.ok?r.json():null;}).then(function(d){SITEC=d;crxSitesInit();}).catch(function(e){console.warn("city sites: "+e.message);});
-window.__sites={lots:function(){return SITEL.map(function(l){return [l.node,l.x,l.z,l.item?l.item.stage:-1,l.busy];});},warnings:function(){return SITEW.slice();},loaded:function(){return !!SITEC;}};
+window.__sites={lots:function(){return SITEL.map(function(l){return [l.node,l.x,l.z,l.item?l.item.stage:-1,l.busy];});},warnings:function(){return SITEW.slice();},notes:function(){return SITEN.slice();},loaded:function(){return !!SITEC;}};
 `;
 function ap(src){
  src=rep(src,"function crxLot(){",SITES+"function crxLot(){");
