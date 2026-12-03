@@ -1,0 +1,10 @@
+{
+ "_template": "NOT DATA. Nothing in the city reads this file. DECISION NEEDED FIRST: this repository is public and commercial-side. docs/schemas/MAP_RULES.md says War Lab data and artifacts are not moved into the commercial system. A human must decide whether MN-NET agent profiles may appear here at all, or only in a War Lab repository.",
+ "_source": "The four agent names come from the project description (MN-NET mesh: SENTINEL, STRATEGIST, ARCHIVIST, EXECUTOR). No authority levels, districts or capabilities are known from this repository.",
+ "slots": [
+  {"agent_id": "mn-net:sentinel", "registry": "mn-net", "name": "SENTINEL", "side": "war-lab", "authority_ceiling": "FILL: one of L0 L1 L2 L3 L4 L5, from the MN-NET source", "carry_limit": "FILL: integer 1 to 3", "allowed_kinds": ["FILL"], "allowed_districts": ["FILL"], "blocked_risk_classes": ["payments-adjacent", "crypto-keys", "restricted-domain", "protected-file"]},
+  {"agent_id": "mn-net:strategist", "registry": "mn-net", "name": "STRATEGIST", "side": "war-lab", "authority_ceiling": "FILL: one of L0 L1 L2 L3 L4 L5, from the MN-NET source", "carry_limit": "FILL: integer 1 to 3", "allowed_kinds": ["FILL"], "allowed_districts": ["FILL"], "blocked_risk_classes": ["payments-adjacent", "crypto-keys", "restricted-domain", "protected-file"]},
+  {"agent_id": "mn-net:archivist", "registry": "mn-net", "name": "ARCHIVIST", "side": "war-lab", "authority_ceiling": "FILL: one of L0 L1 L2 L3 L4 L5, from the MN-NET source", "carry_limit": "FILL: integer 1 to 3", "allowed_kinds": ["FILL"], "allowed_districts": ["FILL"], "blocked_risk_classes": ["payments-adjacent", "crypto-keys", "restricted-domain", "protected-file"]},
+  {"agent_id": "mn-net:executor", "registry": "mn-net", "name": "EXECUTOR", "side": "war-lab", "authority_ceiling": "FILL: one of L0 L1 L2 L3 L4 L5, from the MN-NET source", "carry_limit": "FILL: integer 1 to 3", "allowed_kinds": ["FILL"], "allowed_districts": ["FILL"], "blocked_risk_classes": ["payments-adjacent", "crypto-keys", "restricted-domain", "protected-file"]}
+ ]
+}
