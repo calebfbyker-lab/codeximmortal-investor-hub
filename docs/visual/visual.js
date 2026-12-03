@@ -1,18 +1,19 @@
 /* visual.js: moves the guided demo into the city stage, groups the toolbar, adds a Motion toggle.
-   Motion starts Full unless the system asks for reduced motion; the choice is saved in this browser.
+   Motion starts Reduced if the system asks for reduced motion and Full otherwise. The button overrides that, and the choice
+   is saved in this browser. city-motion-fix.js passes the setting on to the city, which animates only when it is Full.
    Hides no notice, label or legend. No network, eval or innerHTML. Fails quietly if elements are missing. */
 (function(){
 "use strict";
 var KEY="cx-motion",mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
-var osReduce=!!(mq&&mq.matches),pref="full";
-try{var s=localStorage.getItem(KEY);if(s==="full"||s==="reduced")pref=s;}catch(e){}
-function reduced(){return osReduce||pref!=="full";}
+var osReduce=!!(mq&&mq.matches),pref=osReduce?"reduced":"full",saved=false;
+try{var s=localStorage.getItem(KEY);if(s==="full"||s==="reduced"){pref=s;saved=true;}}catch(e){}
+function reduced(){return pref!=="full";}
 function apply(btn){
  var r=reduced();
  document.documentElement.setAttribute("data-motion",r?"reduced":"full");
  window.__cityMotion={reduced:r};
- if(btn){btn.setAttribute("aria-pressed",String(r));btn.textContent=r?"Motion: Reduced":"Motion: Full";btn.disabled=osReduce;
-  btn.title=osReduce?"Your system asks for reduced motion":"Switch between reduced and full motion";}
+ if(btn){btn.setAttribute("aria-pressed",String(r));btn.textContent=r?"Motion: Reduced":"Motion: Full";btn.disabled=false;
+  btn.title=osReduce&&r?"Your system asks for reduced motion. Click to turn full motion on.":"Switch between reduced and full motion";}
  try{document.dispatchEvent(new CustomEvent("citymotion",{detail:{reduced:r}}));}catch(e){}
  var l=document.getElementById("live");if(l&&btn&&btn.__ann)l.textContent=r?"Reduced motion on.":"Full motion on.";
 }
@@ -22,9 +23,9 @@ function build(){
  tools=document.createElement("div");tools.id="cx-tools";tools.setAttribute("role","group");tools.setAttribute("aria-label","View controls");
  stage.appendChild(tools);
  motion=document.createElement("button");motion.id="motion";motion.type="button";tools.appendChild(motion);
- motion.addEventListener("click",function(){if(osReduce)return;pref=reduced()?"full":"reduced";try{localStorage.setItem(KEY,pref);}catch(e){}motion.__ann=true;apply(motion);});
+ motion.addEventListener("click",function(){pref=reduced()?"full":"reduced";saved=true;try{localStorage.setItem(KEY,pref);}catch(e){}motion.__ann=true;apply(motion);});
  apply(motion);
- if(mq&&mq.addEventListener)mq.addEventListener("change",function(e){osReduce=e.matches;apply(motion);});
+ if(mq&&mq.addEventListener)mq.addEventListener("change",function(e){osReduce=e.matches;if(!saved){pref=osReduce?"reduced":"full";}apply(motion);});
 }
 function gather(){
  var stage=document.getElementById("stage");if(!stage)return;build();if(!tools)return;
