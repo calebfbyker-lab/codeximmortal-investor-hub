@@ -1,0 +1,13 @@
+{
+ "_template": "NOT DATA. Prefer `python agents/build_city_map.py --init-config`, which lists your real public repos. This file only shows the shape. A repo with boundary null is skipped by the generator.",
+ "_note": "Human-approved. boundary must be war-lab, commercial or shared-public. Repos with boundary null are skipped. Private repos may be listed under locked with a description you approve; no files are ever read for them.",
+ "owner": "calebfbyker-lab",
+ "scan_limit": 300,
+ "districts": {
+  "REPO-NAME": {"district": "District name shown in the city", "boundary": null, "description": "One line a human approves"}
+ },
+ "locked": [
+  {"name": "Name of a private repo", "description": "Description a human approves"}
+ ],
+ "shared_public_paths": []
+}
