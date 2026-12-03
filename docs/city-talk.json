@@ -1,0 +1,73 @@
+{
+ "note": "Scripted scenes. The words were written from this data room's own documents and are performed by registry figures. They are not generated live and are not observed agent activity. Edit this file to change what the figures say.",
+ "scenes": [
+  {"id": "demo", "title": "Governed demo: one incident", "near": "wl-demo", "cast": ["role:sentinel", "role:strategist", "role:executor", "role:archivist", "role:guide"],
+   "lines": [
+    {"who": "role:sentinel", "say": "I scored 28 synthetic events with four fixed rules. Four crossed the 0.3 flag line: three about user_c, and one dependency hash mismatch from build_bot at 0.70.", "show": ["wl-demo"]},
+    {"who": "role:strategist", "say": "user_c's three signals add up to 1.0, so I propose a trust-purge. One signal is a privileged role grant, so the target is the CRYPTO_KEY domain, which is restricted. I can only propose.", "show": ["wl-play"]},
+    {"who": "role:executor", "say": "The build_bot quarantine is not restricted, so I ran it as a simulation. The trust-purge is restricted, so it waits as PENDING_HUMAN until a person approves it. Nothing real is changed."},
+    {"who": "role:archivist", "say": "The run wrote 10 journal entries. Each one holds the hash of the one before it. The tamper test edits a copy's first finding to 0.0, and the check fails at entry 1. The original still verifies."},
+    {"who": "role:guide", "say": "Three limits to keep in mind. The data is synthetic, detection accuracy is unmeasured, and the journal signature is an HMAC placeholder, not post-quantum.", "show": ["wl-pqc"]},
+    {"who": "role:guide", "say": "The demo is the one thing a reviewer can run end to end today. Its README in the demo folder shows how.", "show": ["wl-demo"]}
+   ],
+   "source": "docs/city-demo.js and graph-data.js (wl-demo)"},
+  {"id": "evidence", "title": "Is the demo enough evidence?", "near": "ms-m1", "cast": ["CRX-057", "CRX-062", "CRX-010"],
+   "lines": [
+    {"who": "CRX-057", "say": "The data room marks the governed agent demo as tested. That means 8 unit tests passed, in the author's sandbox only.", "show": ["wl-demo"]},
+    {"who": "CRX-062", "say": "Then I cannot count it as proof yet. A CI run anyone can open would turn a local result into a reproducible one. The demo-tests workflow was added on 2026-11-30, but no run result is linked.", "show": ["ms-m1"]},
+    {"who": "CRX-010", "say": "Keep the claims small, too. The data is synthetic, and the rules were written to catch four planted incidents. Detection accuracy is unmeasured."},
+    {"who": "CRX-057", "say": "Agreed. The cheapest upgrade is evidence, not code: link the first public CI run beside milestone M1.",
+     "proposal": {"title": "Link the first public CI run of the demo-tests workflow next to milestone M1", "why": "Turns an 8-test local result into evidence a reviewer can re-run.", "source": "docs/graph-data.js (wl-demo, ms-m1)", "at": "ms-m1"}}
+   ],
+   "source": "docs/graph-data.js"},
+  {"id": "gate", "title": "Who approves what?", "near": "co-commerce", "cast": ["CRX-077", "CRX-079", "CRX-080"],
+   "lines": [
+    {"who": "CRX-077", "say": "I draft offers and nothing else. The registry says draft only, so I cannot send, charge or sign."},
+    {"who": "CRX-079", "say": "I can block a draft that fails a rights or compliance check. The registry says I cannot approve financial actions."},
+    {"who": "CRX-080", "say": "I am the human approval gate. The decision here belongs to a person, not an agent. The checkout system behind me is isolated, and agents cannot reach it directly.", "show": ["co-commerce"]},
+    {"who": "CRX-079", "say": "The roadmap keeps that rule as the system grows. Every stage from owned-channel publishing to wallet and treasury is human-gated, and the roadmap commits no dates."},
+    {"who": "CRX-077", "say": "Promotion needs allowlists, negative tests, replay tests, security review, independent policy review, a working approval flow and kill-switch monitoring."},
+    {"who": "CRX-080", "say": "Then a visible checklist would help a reviewer see where each stage stands.",
+     "proposal": {"title": "Publish the stage-promotion checklist with each item marked done, not done or unknown", "why": "The roadmap lists the requirements but not their status.", "source": "docs/roadmap.md", "at": "pr-kill"}}
+   ],
+   "source": "crx-agents.json and docs/roadmap.md"},
+  {"id": "pqc", "title": "The post-quantum gap", "near": "wl-pqc", "cast": ["CRX-014", "CRX-012", "CRX-024"],
+   "lines": [
+    {"who": "CRX-014", "say": "Every journal entry in the demo carries a signature, but it is an HMAC with a demo key written in the code. That is a placeholder, not post-quantum.", "show": ["wl-pqc"]},
+    {"who": "CRX-012", "say": "A liboqs-based ML-DSA signer file exists in codeximmortalmaster. Its tests and CI evidence are still pending, so I cannot call it done.", "show": ["wl-master"]},
+    {"who": "CRX-024", "say": "The PQC Retrofit Toolkit is the nearest paid-pilot candidate in the plan. It reads weakly while the spine still signs with a placeholder.", "show": ["pr-pqc"]},
+    {"who": "CRX-014", "say": "That makes milestone M2 matter twice: it removes the main technical gap, and it supports the pilot story.", "show": ["ms-m2"]},
+    {"who": "CRX-012", "say": "So the next step is concrete: use the real signer on the demo journal and show the test run.",
+     "proposal": {"title": "Sign the demo journal with the real ML-DSA signer and publish the test run", "why": "Replaces the HMAC placeholder, the main technical gap named in the data room (milestone M2).", "source": "docs/risks-and-unknowns.md", "at": "ms-m2"}}
+   ],
+   "source": "docs/risks-and-unknowns.md and graph-data.js"},
+  {"id": "mesh", "title": "Memory, messaging and the mesh", "near": "pr-memory", "cast": ["CRX-016", "CRX-015", "CRX-058"],
+   "lines": [
+    {"who": "CRX-016", "say": "Agents that work over weeks need memory. The CoALA Memory Mesh specifies five layers: working, semantic, episodic, procedural and skill. It is a design document only.", "show": ["pr-memory"]},
+    {"who": "CRX-015", "say": "Memory without controlled messaging leaks. The A2A Gateway is specified to limit and log agent-to-agent traffic. Also design only.", "show": ["pr-a2a"]},
+    {"who": "CRX-058", "say": "One wording problem. The mesh is described as Byzantine fault tolerant, but the header of CI-003 says it is a minority-vote model checked against single-agent faults, not a PBFT-style protocol.", "show": ["wl-mesh"]},
+    {"who": "CRX-016", "say": "Then the words should follow the code.",
+     "proposal": {"title": "Describe the mesh as a minority-vote fault-tolerance model until a stronger protocol is evidenced", "why": "The modules page says CI-003's own header describes a minority-vote model, not PBFT.", "source": "docs/modules.md", "at": "wl-mesh"}},
+    {"who": "CRX-015", "say": "Name what exists, then specify what comes next. That is an honest upgrade path."}
+   ],
+   "source": "docs/modules.md and graph-data.js"},
+  {"id": "earn", "title": "What could earn first?", "near": "co-workflow", "cast": ["CRX-075", "CRX-076", "CRX-005"],
+   "lines": [
+    {"who": "CRX-075", "say": "The data room points to two early paths: the PQC Retrofit Toolkit as the nearest paid-pilot candidate, and Governed Workflow Builds, a service that could bring cash earlier than a packaged product.", "show": ["co-workflow", "pr-pqc"]},
+    {"who": "CRX-076", "say": "I only rank. The risks page lists revenue, customers and pipeline as unknown, and price, margin and timeline for workflow builds are unknown. Any number from me would be invented."},
+    {"who": "CRX-005", "say": "So the first step is to learn, not to quote. One discovery conversation with a real prospective client would replace guesses with evidence."},
+    {"who": "CRX-075", "say": "The risks page also names a single founder, unproven demand and regulatory exposure in payments and defense-adjacent work."},
+    {"who": "CRX-076", "say": "A concrete sample would give those conversations something to look at.",
+     "proposal": {"title": "Publish one sample governed workflow with its approval gates, audit log and kill switch", "why": "Governed Workflow Builds is specified only; no client workflow has been delivered.", "source": "docs/graph-data.js (co-workflow)", "at": "co-workflow"}}
+   ],
+   "source": "docs/risks-and-unknowns.md and graph-data.js"},
+  {"id": "local", "title": "Local models need evidence", "near": "rs-local", "cast": ["CRX-012", "CRX-021", "CRX-016"],
+   "lines": [
+    {"who": "CRX-012", "say": "The goal is agents that run on a customer's own infrastructure. codex-local-llm is the public research preview for that, created on 2026-11-27, and its README describes unit tests.", "show": ["rs-local"]},
+    {"who": "CRX-021", "say": "Those tests were not re-run for this map, and no model has been trained. The model lab uses synthetic fixtures only, so I cannot price anything yet.", "show": ["rs-sam"]},
+    {"who": "CRX-016", "say": "Then the upgrade is evidence. Re-run the tests, publish the result, and say plainly what the local agent can do today.",
+     "proposal": {"title": "Re-run the codex-local-llm tests and publish the result with a plain statement of current capability", "why": "The map states the unit tests were not re-run, and no model has been trained.", "source": "docs/graph-data.js (rs-local, rs-sam)", "at": "rs-local"}}
+   ],
+   "source": "docs/graph-data.js"}
+ ]
+}
