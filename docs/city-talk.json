@@ -1,5 +1,5 @@
 {
- "note": "Scripted scenes. The words were written from this data room's own documents and are performed by registry figures. They are not generated live and are not observed agent activity. Edit this file to change what the figures say.",
+ "note": "Scripted scenes. The words were written from this data room's own documents (and, for the three page-and-city scenes at the end, from reading the page's own code) and are performed by registry figures. They are not generated live and are not observed agent activity. Edit this file to change what the figures say.",
  "scenes": [
   {"id": "demo", "title": "Governed demo: one incident", "near": "wl-demo", "cast": ["role:sentinel", "role:strategist", "role:executor", "role:archivist", "role:guide"],
    "lines": [
@@ -68,6 +68,37 @@
     {"who": "CRX-016", "say": "Then the upgrade is evidence. Re-run the tests, publish the result, and say plainly what the local agent can do today.",
      "proposal": {"title": "Re-run the codex-local-llm tests and publish the result with a plain statement of current capability", "why": "The map states the unit tests were not re-run, and no model has been trained.", "source": "docs/graph-data.js (rs-local, rs-sam)", "at": "rs-local"}}
    ],
-   "source": "docs/graph-data.js"}
+   "source": "docs/graph-data.js"},
+  {"id": "speed", "title": "Why the page runs heavy", "near": "wl-demo", "cast": ["role:sentinel", "role:archivist", "role:strategist", "role:executor", "role:guide"],
+   "lines": [
+    {"who": "role:sentinel", "say": "I read the page's code. I did not run it. On High quality the shader checks up to 56 shadow boxes for every pixel and takes three shadow samples. The upgrade layer then adds about 110 filler buildings, 28 ring-road cars, drones and walking figures, and the page redraws them every frame."},
+    {"who": "role:archivist", "say": "I have no frame-time report from a real browser to cite. The ?perf=on readout and the ?diag=on status panel exist to produce one. Until then every claim here comes from code, not from a measurement."},
+    {"who": "role:strategist", "say": "The legend asks visitors to switch Quality to Low by hand. Many will never read it. A step-down that happens once, after frames stay slow, would help them.",
+     "proposal": {"title": "Step Quality down to Low once, automatically, when frames stay slow", "why": "The legend asks visitors to do it by hand. ?autoq=on does it once and never again.", "source": "docs/index.html (legend) and docs/city-diag.js", "at": "none"}},
+    {"who": "role:executor", "say": "I cannot change the page. A person decides what ships. Each change reaches them as a pull request they can merge or refuse."},
+    {"who": "role:guide", "say": "The second step is to measure. One ?perf=on report per kind of device would show whether shadows or figures cost more.",
+     "proposal": {"title": "Collect one ?perf=on report per device class and link it in the data room", "why": "No measured frame time is recorded in the sources this scene was written from.", "source": "docs/city-perf.js", "at": "none"}}
+   ],
+   "source": "docs/city.js, docs/city-upgrade.js and docs/city-perf.js, read by the author of this scene; not measured"},
+  {"id": "layers", "title": "Why the conversations start off", "near": "wl-demo", "cast": ["role:guide", "role:sentinel", "role:archivist", "role:strategist", "role:executor"],
+   "lines": [
+    {"who": "role:guide", "say": "The talking scenes, the style layer and the events panel load only when the address has ?layers=on. That is a deliberate gate, not a fault."},
+    {"who": "role:sentinel", "say": "These layers change the city's code text on its way in, through a chain of fetch wrappers. The upgrade layer then applies more than 20 exact-text patches. If one anchor has moved, that part is skipped with a console warning."},
+    {"who": "role:archivist", "say": "Both API releases were merged with the note that they were not run in a real browser or in city_qa. So nobody has confirmed that all the layers work together."},
+    {"who": "role:strategist", "say": "Once the status panel shows a clean report, the gate can flip. ?layers=off would become the switch, and visitors would see the conversations without knowing a flag.",
+     "proposal": {"title": "Turn the layers on by default after one clean ?diag=on report, with ?layers=off as the escape hatch", "why": "Visitors see the plain city unless they know the address flag.", "source": "docs/index.html", "at": "none"}},
+    {"who": "role:executor", "say": "I will not flip it. It is a one-line change, and a person has to approve it."},
+    {"who": "role:guide", "say": "The talk layer should also move onto the shared API, so the city's text is patched in fewer places.",
+     "proposal": {"title": "Move city-talk.js onto CityAPI so the city text is patched in fewer places", "why": "city-talk.js, the API and the upgrade layer each patch the same file text today.", "source": "docs/city-api.js and docs/city-talk.js", "at": "none"}}
+   ],
+   "source": "docs/index.html, docs/city-upgrade.js and the notes on the two CityAPI pull requests"},
+  {"id": "grow", "title": "Showing the roadmap as buildings", "near": "pr-kill", "cast": ["role:guide", "role:archivist", "role:strategist"],
+   "lines": [
+    {"who": "role:guide", "say": "The city map shows repositories, modules and products. The new API lets a layer add buildings drawn as specified, under construction, built, tested or verified."},
+    {"who": "role:archivist", "say": "The look is an illustration. A verified building would mean something only if a linked check backs it, so each one must name its source."},
+    {"who": "role:strategist", "say": "The roadmap already lists stages and their requirements. Drawing them as buildings would show where each one stands, once the API is confirmed in a real browser.",
+     "proposal": {"title": "Draw each roadmap stage as a building in its evidence state, each with a source link", "why": "The roadmap lists requirements but not their status. See the checklist proposal in the scene 'Who approves what?'.", "source": "docs/roadmap.md and docs/city-api.js", "at": "pr-kill"}}
+   ],
+   "source": "docs/roadmap.md and docs/city-api.js"}
  ]
 }
