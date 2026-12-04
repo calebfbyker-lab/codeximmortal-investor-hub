@@ -22,6 +22,7 @@ color-scheme:light;
 --gold:#a97b1f;--gold-bg:#fdf6e3;--gold-border:#e6d390;--gold-text:#6b5416;--gold-press:#f7ecd0;
 --ok:#3b6b45;--ok-border:#b7d4bd;--danger:#b3261e;--danger-strong:#c0504d;--bubble:#dbe7ff;
 --sky:#9fb8d8;--chip-bg:rgba(255,255,255,.88);--chip-border:rgba(27,36,55,.25);--chip-border-soft:rgba(27,36,55,.15);
+--scene-gold:#c9971f;--scene-grey:#9a9a92;
 --radius-s:8px;--radius-m:12px;--radius-l:16px;
 --shadow-1:0 1px 3px rgba(16,24,40,.06);--shadow-2:0 1px 3px rgba(16,24,40,.08);
 --fs-caption:12px;--fs-s:13px;--fs-body:14px;--fs-m:15px;--fs-h:18px;--fs-title:28px;
@@ -34,6 +35,17 @@ footer{border-top:1px solid var(--border-soft);margin-top:var(--sp-5);padding-to
 h1{margin:6px 0 2px;font-size:var(--fs-title);font-weight:650;letter-spacing:.2px}
 .tagline{color:var(--text-2);margin:0 0 10px;font-size:var(--fs-m)}
 .notice{background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold-text);padding:var(--sp-2) 10px;border-radius:var(--radius-s);font-size:var(--fs-s)}
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-4);margin:var(--sp-3) 0 var(--sp-2)}
+.stat strong{display:block;font-size:var(--fs-h);color:var(--accent);font-weight:650}
+.stat span{font-size:var(--fs-s);color:var(--text-2)}
+.hero-cta{margin:0 0 var(--sp-3);display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.cta{display:inline-block;background:var(--accent);color:#fff;border-radius:var(--radius-s);padding:var(--sp-2) 14px;text-decoration:none;font-size:var(--fs-body)}
+a.cta:hover{filter:brightness(1.06)}
+.cta.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--border-strong)}
+.topnav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:var(--sp-1);background:var(--surface-over);border-bottom:1px solid var(--border-soft);padding:var(--sp-2) 0;margin-bottom:var(--sp-3);backdrop-filter:blur(6px)}
+.topnav a{color:var(--text-2);text-decoration:none;font-size:var(--fs-s);padding:var(--sp-1) 10px;border-radius:var(--radius-l)}
+.topnav a:hover{color:var(--accent);background:var(--accent-hover)}
+#city,#legend,#ask,#buildings{scroll-margin-top:64px}
 #filters{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp-3) 0;align-items:center}
 button{font:inherit;cursor:pointer}
 #filters button,#chips button,#home,#quality,#lens{background:var(--chip-bg);color:var(--text);border:1px solid var(--chip-border);border-radius:var(--radius-l);padding:5px 12px;font-size:var(--fs-s)}
@@ -54,8 +66,17 @@ canvas{width:100%;display:block;cursor:grab;touch-action:none}
 #quality{position:absolute;right:112px;top:10px}
 #lens{position:absolute;right:232px;top:10px}
 .stage-caption{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin:var(--sp-2) 0 0;color:var(--text-2);font-size:var(--fs-caption)}
+.key{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--sp-2);padding:0;margin:var(--sp-3) 0 var(--sp-2)}
+.key li{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-s);color:var(--text-2)}
+.sw{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid rgba(27,36,55,.25)}
+.sw-gold{border:2px solid var(--scene-gold)}
+.sw-grey{background:var(--scene-grey)}
+.sw-glass{background:linear-gradient(135deg,rgba(168,205,238,.9),rgba(124,163,208,.55))}
+.sw-check{background:var(--ok);border-radius:50%}
 .legend{font-size:var(--fs-s);color:var(--text-2);margin:var(--sp-2) 0}
 .legendbox{margin:2px 0 var(--sp-3)}.legendbox summary{cursor:pointer;color:var(--link);font-size:var(--fs-s);padding:2px 0}.legendbox summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#legend-short{margin:10px 0 2px}
+.eyebrow{font-size:var(--fs-caption);letter-spacing:.8px;text-transform:uppercase;color:var(--accent);margin:0 0 2px}
+.section-title{font-size:var(--fs-h);margin:0 0 var(--sp-2)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-top:var(--sp-2)}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
 #panel,.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:var(--sp-4);box-shadow:var(--shadow-1)}
@@ -74,9 +95,21 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 <header>
 <h1>CodexImmortal city</h1>
 <p class="tagline">A 3D map of the ecosystem: ziggurat towers, hanging gardens and terraced villas. Every building carries an honest evidence label.</p>
+<div class="stats">
+ <div class="stat"><strong>9</strong><span>public repositories</span></div>
+ <div class="stat"><strong>73</strong><span>agent registry entries (replayed, not live)</span></div>
+ <div class="stat"><strong>8</strong><span>demo tests, run locally (not CI)</span></div>
+</div>
+<p class="hero-cta"><a class="cta" href="#city">Explore the city</a> <a class="cta ghost" href="#buildings">Browse all buildings</a></p>
 <div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Figures are illustrations of planned roles, not running agents. Traction and revenue are unknown. No customers, certification or government endorsement are claimed.</div>
 </header>
 <main>
+<nav class="topnav" aria-label="Page sections">
+<a href="#city">City</a>
+<a href="#legend">Legend</a>
+<a href="#ask">Ask</a>
+<a href="#buildings">Buildings</a>
+</nav>
 <div id="filters" role="group" aria-label="District filters"></div>
 <div id="stage">
  <canvas id="city" role="img" aria-label="Interactive 3D daylight map of the CodexImmortal ecosystem, drawn as terraced ziggurat towers with hanging gardens. A text list with the same content is below."></canvas>
@@ -86,19 +119,27 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
  <div class="hint">Drag to orbit, scroll to zoom, click a building</div>
 </div>
 <p class="stage-caption">Every building carries an honest evidence label · data snapshot 2026-11-27 · metadata only</p>
+<ul class="key" aria-label="Evidence colors at a glance">
+<li><span class="sw sw-gold"></span>Specified only</li>
+<li><span class="sw sw-grey"></span>Metadata only</li>
+<li><span class="sw sw-glass"></span>Files exist</li>
+<li><span class="sw sw-check"></span>Sandbox tests (not CI)</li>
+</ul>
 <p class="meta" id="legend-short">Colors show evidence, not maturity: gold wireframe is specified only, grey with “?” is repository metadata only, glass and gold caps mean files exist, and a green “✓” beacon means automated tests passed in a sandbox, not CI. The walking figures replay registry orders and are not observed agent activity. Everything unlabeled is decoration. These are concept illustrations: nothing is for sale. If the page runs slowly, switch Quality to Low.</p>
-<details class="legendbox"><summary>Full legend and caveats</summary>
+<details class="legendbox" id="legend"><summary>Full legend and caveats</summary>
 <p class="legend">Gold wireframe: specified only, no code claimed. Weathered grey concrete with “?”: only repository metadata reviewed, so no glass, gold or gardens. Reflective glass, gold caps and hanging gardens: files exist (violet-tinted glass is a simulation). Green beacon with “✓”: automated tests passed in a sandbox, not CI. Building shape shows type, not maturity. Unlabeled background buildings, vehicles and drones are decoration. The walking figures on the roads are the Codex Resource X agent registry entries (73 so far); their walking replays handoff orders written in the registry tables and is not observed activity or evidence that any agent runs. When a catalog chain finishes, the agents build an illustration of that catalog item in the Workshop Yard. These are concept illustrations, not real products: nothing is for sale, and no customers, delivery or revenue are shown. The Geometry lens shows design motifs only, with no claim of any outside affiliation. If the page runs slowly, switch Quality to Low.</p>
 </details>
 <div id="live" class="sr" aria-live="polite"></div>
 <div class="grid">
  <section id="panel" aria-label="Details"></section>
- <section class="box" aria-label="Ask a question"><strong>Ask about the project</strong>
+ <section class="box" id="ask" aria-label="Ask a question">
+  <p class="eyebrow">Q&A</p>
+  <h2 class="section-title" style="margin-bottom:4px">Ask about the project</h2>
   <div id="log" aria-live="polite"></div><div id="chips"></div>
   <form id="f"><input id="q" autocomplete="off" placeholder="Ask about the project" aria-label="Your question"><button>Ask</button></form>
   <p class="meta">Pre-written answers only. Cannot discuss terms, returns or valuation. Questions are not stored.</p></section>
 </div>
-<section class="box" style="margin-top:16px"><h2 style="margin:0 0 4px;font-size:18px">List view</h2><div id="list"></div></section>
+<section class="box" id="buildings" style="margin-top:16px"><p class="eyebrow">Directory</p><h2 class="section-title" style="margin-bottom:4px">List view</h2><div id="list"></div></section>
 </main>
 <footer class="meta">Data: <a href="ecosystem-repos.md" style="color:#1d4ed8">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
 <script>if(/[?&]perf=on\b/.test(location.search)){document.write('<script src="city-perf.js"><\/script>');}</script>
@@ -116,7 +157,7 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 <script>if(!window.__cityBoot){var s=document.createElement("script");s.src="city.js";document.body.appendChild(s);}</script>
 <script src="city-ui.js"></script>
 <script src="city-ledger.js"></script>
-<script>if(/[?&]layers=on\b/.test(location.search)){document.write('<script src="city-events-ui.js"><\/script>');}</script>
+<script>if(/[&]layers=on\b/.test(location.search)){document.write('<script src="city-events-ui.js"><\/script>');}</script>
 <script src="city-pipeline.js"></script>
 <script src="city-labels.js"></script>
 <script src="visual/visual.js"></script>
