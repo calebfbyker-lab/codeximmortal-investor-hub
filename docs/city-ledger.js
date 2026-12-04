@@ -71,17 +71,17 @@ function build(res){
  box.appendChild(t("p",summarize(res),"margin:4px 0"));
  var note=res.fatal?"The ledger could not be read, so nothing is shown. [unknown]":
   (res.hashChecked?"Hash chain re-checked in this browser. Signatures are NOT verified here.":"Hash chain could not be checked in this browser context. Signatures are NOT verified here.");
- box.appendChild(t("p",note,"color:#93a0bd;font-size:13px;margin:4px 0"));
+ box.appendChild(t("p",note,"color:#5c6a82;font-size:13px;margin:4px 0"));
  if(!res.fatal&&res.rows.length){
   var ul=d.createElement("ul");ul.style.cssText="margin:6px 0;padding-left:18px";
   res.rows.slice(-20).forEach(function(r){var ev=r.ev||{},li=d.createElement("li");
    var label=r.problems.length?"INVALID":(ev.city_state==="tested"&&ev.evidence&&ev.evidence.test_kind==="self_run"?"tested (self-run, not independent)":ev.city_state);
    li.appendChild(t("span",String(ev.task_id)+" "+String(ev.agent_id)+" ["+String(ev.model)+"] "+label+" / "+String(ev.result)+" "));
-   if(!r.problems.length&&ev.evidence&&PR.test(ev.evidence.pr_url||"")){var a=d.createElement("a");a.href=ev.evidence.pr_url;a.textContent="PR";a.style.color="#8fb0ff";li.appendChild(a);}
-   if(r.problems.length)li.appendChild(t("span","("+r.problems.join("; ")+")","color:#e0a0a0"));
+   if(!r.problems.length&&ev.evidence&&PR.test(ev.evidence.pr_url||"")){var a=d.createElement("a");a.href=ev.evidence.pr_url;a.textContent="PR";a.style.color="#1d4ed8";li.appendChild(a);}
+   if(r.problems.length)li.appendChild(t("span","("+r.problems.join("; ")+")","color:#b3261e"));
    ul.appendChild(li);});
   box.appendChild(ul);}
- box.appendChild(t("p","A building appears here only after a recorded event with a PR link. Tested means a linked test run; verified means an outside re-run by a named person. The Workshop Yard stays a simulation. No revenue is shown.","color:#93a0bd;font-size:13px;margin:4px 0"));
+ box.appendChild(t("p","A building appears here only after a recorded event with a PR link. Tested means a linked test run; verified means an outside re-run by a named person. The Workshop Yard stays a simulation. No revenue is shown.","color:#5c6a82;font-size:13px;margin:4px 0"));
  list.parentNode.parentNode.insertBefore(box,list.parentNode);
  var live=d.getElementById("live");if(live)live.textContent=summarize(res);}
 function run(){

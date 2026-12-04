@@ -26,7 +26,7 @@ function buttons(tries){tries=tries||0;var box=document.getElementById("city-led
  if(!box){if(tries<30)setTimeout(function(){buttons(tries+1);},300);return;}
  if(!lots.length||document.getElementById("city-ledger-show"))return;
  var w=el("div");w.id="city-ledger-show";w.appendChild(el("p","meta","Show a recorded build in the city:"));
- lots.forEach(function(l){var b=el("button",null,labelFor(l.ev));b.type="button";b.style.cssText="margin:2px 6px 2px 0;background:#141b2e;color:#e8ecf5;border:1px solid #33405f;border-radius:16px;padding:3px 10px;font-size:13px";
+ lots.forEach(function(l){var b=el("button",null,labelFor(l.ev));b.type="button";b.style.cssText="margin:2px 6px 2px 0;background:#fff;color:#1b2437;border:1px solid #c5d0e4;border-radius:16px;padding:3px 10px;font-size:13px";
   b.addEventListener("click",function(){if(ctx&&ctx.fly)ctx.fly(l);});w.appendChild(b);});
  box.appendChild(w);}
 function chip(i){var c=chips[i];if(c)return c;c=chips[i]=el("div","cx-mk");c.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff;border-radius:9px;padding:1px 7px;font:11px system-ui,sans-serif;pointer-events:none;will-change:transform";layer.appendChild(c);return c;}
