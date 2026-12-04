@@ -9,14 +9,19 @@ The city looks like a restrained scale model and behaves like a world you can pl
 1. The city is the page. The 3D scene fills the full width and at least 75% of the window height. Title, stats, legend and notice are small and sit at the edge. If chrome pushes the city down, the chrome loses.
 2. Looks like a model, plays like a world. Restrained diorama look (simple massing, flat color, no glow, no gradients). Rich behavior.
 3. The ground carries the districts. District names are printed on the ground plane, not floating pills. Each district has a subtle ground tint.
-4. Less text on the map. At rest: district names plus at most 6 landmark labels. Building names appear on hover, selection or zoom. Markers use shape or icon, not text pills. A label that would overlap another label hides.
+4. Less text on the map. At rest: district names plus the six landmark labels listed below. Building names appear on hover, selection or zoom. Markers use shape or icon, not text pills. A label that would overlap another label hides.
 5. Color means one thing: evidence. Buildings are neutral paper, stone and clay tones. Each evidence tier gets one flat accent (roof, base band or marker), the same everywhere. Synthetic sandbox content is violet and nothing else is violet.
 6. Form follows role. Towers for core systems, terraces for prototypes, low sheds for tools, six civic shapes for the Civic Quarter. Categories should be readable from silhouette alone.
 7. Honest by design. Simulated or unverified things never look more solid, bright or finished than verified ones. The notice stays reachable.
 8. Quiet interface. One small settings menu (quality, geometry, motion) and one legend rail. One corner radius. Shadow only on things that float. No decorative icons.
 9. Type with a job. Serif for names and titles, monospace for IDs and evidence labels, system sans for the rest. No font downloads. Defined size scale and a minimum readable size.
 
-Defaults pending owner choice: warm paper ground (alternative: cool blueprint grey); the six most-linked repos as landmark labels.
+### Settled decisions
+
+- Ground tone: warm paper. Violet (synthetic) and the evidence accents must contrast with it. Cool blueprint grey is rejected because it resembles the current slab.
+- Landmarks labeled at rest (public only, curated, in this order): Investor hub docs; codeximmortalmaster; codeximmortalagent; codex-local-llm; codeximmortal-homelab-starter; codeximmortal.com.
+- Private-boundary buildings (for example codeximmortal-warlab, codex-revenue-os, codeximmortal-mcp) and any war-lab building are never labeled at rest. This matches the rule in city-sites.json that war-lab buildings are never listed.
+- Landmark list is a human curation, not computed from link counts. Change it by editing this file.
 
 ## 2. Playability principles
 
@@ -57,9 +62,9 @@ Defaults pending owner choice: warm paper ground (alternative: cool blueprint gr
 - Read why things happen from the event log.
 - Reset, or start a new seed, at any time.
 
-### 3.4 Persistence
+### 3.4 Persistence (settled)
 
-Open decision. Default until decided: every visit starts fresh from the seed (simpler, no stale saved state). Option: save sandbox state in the visitor's own browser between visits.
+Every visit starts fresh from the seed. The URL carries the seed and tick so any state can be reproduced and shared. Nothing is saved in the visitor's browser. Reasons: a saved sandbox could look like a real record of progress, and stale saved state is a bug source that cannot be tested without a real browser. Revisit only after the engine has real-browser test coverage.
 
 ## 4. Rules that do not bend
 
