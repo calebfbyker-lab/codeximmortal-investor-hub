@@ -95,13 +95,13 @@ function selfCheck(){var issues=[],proto=NODES.filter(function(n){return n.d==="
  if(proto&&!pd)issues.push("prototypes district fell back into War Lab (layout shim did not apply)");
  var ids={},dup=0;NODES.forEach(function(n){if(ids[n.id])dup++;ids[n.id]=1;});if(dup)issues.push(dup+" duplicate node ids");
  var bad=NODES.filter(function(n){return EVS.indexOf(n.ev)<0;}).length;if(bad)issues.push(bad+" nodes with unknown evidence level");
- var txt="Data check: "+NODES.length+" nodes, "+(pd?"prototypes district placed":(proto?"prototypes district NOT placed":"no prototypes district"))+", upgrade layer "+(up?"applied":"not applied or not detected")+", "+issues.length+" issue"+(issues.length===1?"":"s")+(issues.length?": "+issues.join("; "):""));
+ var txt="Data check: "+NODES.length+" nodes, "+(pd?"prototypes district placed":(proto?"prototypes district NOT placed":"no prototypes district"))+", upgrade layer "+(up?"applied":"not applied or not detected")+", "+issues.length+" issue"+(issues.length===1?"":"s")+(issues.length?": "+issues.join("; "):"")+".";
  badge.textContent=txt;badge.style.borderColor=issues.length?"#c0504d":"#3b6b45";}
 function deepLink(){var m=/[#&]node=([^&]+)/.exec(location.hash||"");if(!m)return;var n=byId(decodeURIComponent(m[1]));
  if(!n){badge.setAttribute("data-note","Unknown node in link: "+m[1]);return;}
  var tries=0,iv=setInterval(function(){tries++;if(listButtons().length&&openNode(n)||tries>40)clearInterval(iv);},250);}
 function build(){
- var st=el("style");st.textContent="cityui placeholder style";
+ var st=el("style");st.textContent="#cityui{margin:10px 0;padding:12px;background:#fff;border:1px solid #dbe2ef;border-radius:12px;font-size:14px;box-shadow:0 1px 3px rgba(16,24,40,.06)}#cityui .uirow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}#cityui input{min-height:40px}.uib{background:#fff;color:#1b2437;border:1px solid #c5d0e4;border-radius:16px;padding:8px 14px;min-height:40px;font-size:14px}.uib[aria-pressed=true]{background:#dce8ff;border-color:#2456b8}.uib:disabled{opacity:.45}.uib:focus-visible,#cityui input:focus-visible,#cityui a:focus-visible{outline:2px solid #2456b8;outline-offset:2px}#ui-results{list-style:none;margin:6px 0;padding:0;max-height:180px;overflow:auto}#ui-results .uib{border-radius:6px;width:100%;text-align:left}#ui-tour{display:none;margin-top:8px;padding:10px;border:1px solid #e6d390;background:#fdf6e3;border-radius:8px}#ui-badge{margin-top:8px;padding:6px 8px;border:1px solid #b7d4bd;border-radius:6px;font-size:12px;color:#5c6a82}#list button,#filters button,#chips button{min-height:36px}@media(max-width:800px){#cityui{font-size:15px}.uib{min-height:44px}#list button{min-height:44px}}";
  document.head.appendChild(st);
  bar=el("section",{id:"cityui","aria-label":"Search, filters and guided tour"});
  var row1=el("div",{"class":"uirow"}),q=el("input",{type:"search",id:"ui-q",placeholder:"Search buildings (name, what it is, what is not true)","aria-label":"Search buildings",style:"flex:1;min-width:200px"});
