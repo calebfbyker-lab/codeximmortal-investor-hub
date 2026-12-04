@@ -2,20 +2,33 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CodexImmortal city</title>
+<meta name="description" content="A 3D map of the CodexImmortal ecosystem: ziggurat towers and hanging gardens, where every building carries an honest evidence label. Concept illustrations; nothing is for sale.">
+<meta name="theme-color" content="#f5f7fb">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:title" content="CodexImmortal city">
+<meta property="og:description" content="A 3D map of the CodexImmortal ecosystem. Every building carries an honest evidence label. Concept illustrations; nothing is for sale.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://calebfbyker-lab.github.io/codeximmortal-investor-hub/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CodexImmortal city">
+<meta name="twitter:description" content="A 3D map of the CodexImmortal ecosystem. Every building carries an honest evidence label.">
 <style>
-:root{color-scheme:dark}
-body{margin:0;background:#0b0f1a;color:#e8ecf5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
-header,main,footer{max-width:1280px;margin:0 auto;padding:10px 16px}
-h1{margin:6px 0 2px;font-size:24px;font-weight:600;letter-spacing:.2px}
-.tagline{color:#a3aec6;margin:0 0 8px;font-size:14px}
-.notice{background:#1a1810;border:1px solid #5f4c1c;padding:8px 10px;border-radius:6px;font-size:13px}
-#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
+:root{color-scheme:light}
+body{margin:0;background:#f5f7fb;color:#1b2437;font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.55}
+header,main,footer{max-width:1280px;margin:0 auto;padding:12px 16px}
+header{background:linear-gradient(180deg,#fff 0%,#eef3fb 100%);border-bottom:1px solid #e3e9f4;padding-top:18px;padding-bottom:14px}
+footer{border-top:1px solid #e3e9f4;margin-top:24px;padding-top:12px}
+h1{margin:6px 0 2px;font-size:28px;font-weight:650;letter-spacing:.2px}
+.tagline{color:#5c6a82;margin:0 0 10px;font-size:15px}
+.notice{background:#fdf6e3;border:1px solid #e6d390;color:#6b5416;padding:8px 10px;border-radius:8px;font-size:13px}
+#filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;align-items:center}
 button{font:inherit;cursor:pointer}
-#filters button,#chips button,#home,#quality,#lens{background:#141b2e;color:#e8ecf5;border:1px solid #33405f;border-radius:16px;padding:5px 12px;font-size:13px}
-#filters button[aria-pressed=true]{background:#24407a;border-color:#7fa2ff}
-#lens[aria-pressed=true]{background:#5a4a14;border-color:#e0b84a}
-button:focus-visible{outline:2px solid #7fa2ff;outline-offset:2px}
-#stage{position:relative;overflow:hidden;border:1px solid #2a3552;border-radius:10px;background:#9fb8d8}
+#filters button,#chips button,#home,#quality,#lens{background:rgba(255,255,255,.88);color:#1b2437;border:1px solid rgba(27,36,55,.25);border-radius:16px;padding:5px 12px;font-size:13px}
+#filters button:hover,#chips button:hover{background:#eef3fc}
+#filters button[aria-pressed=true]{background:#dce8ff;border-color:#2456b8}
+#lens[aria-pressed=true]{background:#f7ecd0;border-color:#a97b1f}
+button:focus-visible{outline:2px solid #2456b8;outline-offset:2px}
+#stage{position:relative;overflow:hidden;border:1px solid #c5d0e4;border-radius:12px;background:#9fb8d8;box-shadow:0 1px 3px rgba(16,24,40,.08)}
 canvas{width:100%;display:block;cursor:grab;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;color:#fff;will-change:transform}
@@ -23,22 +36,23 @@ canvas{width:100%;display:block;cursor:grab;touch-action:none}
 .lb.tw{font-weight:600;border-color:rgba(255,210,130,.7)}
 .lb.ch{background:rgba(80,45,140,.85);border:1px solid rgba(200,170,255,.6);padding:0 6px;border-radius:9px;font-size:10px}
 .lb.dist{font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px;text-shadow:0 0 4px #fff,0 0 8px #fff;filter:brightness(.55) saturate(1.6)}
-.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#e8ecf5;background:rgba(10,14,26,.65);padding:2px 8px;border-radius:8px;pointer-events:none}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#1b2437;background:rgba(255,255,255,.85);border:1px solid rgba(27,36,55,.15);padding:2px 8px;border-radius:8px;pointer-events:none}
 #home{position:absolute;right:10px;top:10px}
 #quality{position:absolute;right:112px;top:10px}
 #lens{position:absolute;right:232px;top:10px}
-.legend{font-size:13px;color:#a3aec6;margin:8px 0}
-.legendbox{margin:2px 0 8px}.legendbox summary{cursor:pointer;color:#8fb0ff;font-size:13px;padding:2px 0}.legendbox summary:focus-visible{outline:2px solid #7fa2ff;outline-offset:2px}#legend-short{margin:8px 0 2px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.legend{font-size:13px;color:#5c6a82;margin:8px 0}
+.legendbox{margin:2px 0 12px}.legendbox summary{cursor:pointer;color:#1d4ed8;font-size:13px;padding:2px 0}.legendbox summary:focus-visible{outline:2px solid #2456b8;outline-offset:2px}#legend-short{margin:10px 0 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
-#panel,.box{background:#10172a;border:1px solid #2a3552;border-radius:10px;padding:12px}
-#panel h2{margin:0 0 4px;font-size:18px}#panel h3,#list h3{font-size:13px;margin:10px 0 2px;color:#8fb0ff;text-transform:uppercase;letter-spacing:.8px}
-.meta{color:#93a0bd;font-size:13px}
-#list ul{list-style:none;padding:0;margin:0}#list li button,#list>button{background:none;border:0;color:#b9ccff;text-decoration:underline;padding:2px 0;text-align:left}
-#log{border:1px solid #2a3552;border-radius:6px;height:170px;overflow:auto;padding:8px;margin:8px 0}
-.m{margin:6px 0;padding:6px 9px;border-radius:6px;max-width:92%;font-size:14px}.u{background:#1c3366;margin-left:auto}.b{background:#18213a}
-form{display:flex;gap:8px}input{flex:1;padding:8px;font-size:15px;background:#0a0f1c;color:#fff;border:1px solid #33405f;border-radius:6px}
-form button{padding:8px 14px;background:#24407a;color:#fff;border:0;border-radius:6px}
+#panel,.box{background:#fff;border:1px solid #dbe2ef;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+#panel h2{margin:0 0 4px;font-size:18px}#panel h3,#list h3{font-size:13px;margin:10px 0 2px;color:#2456b8;text-transform:uppercase;letter-spacing:.8px}
+.meta{color:#5c6a82;font-size:13px}
+#list ul{list-style:none;padding:0;margin:0}#list li button,#list>button{background:none;border:0;color:#1d4ed8;text-decoration:underline;padding:2px 0;text-align:left}#list li button:hover,#list>button:hover{color:#1a3f8f}
+#log{border:1px solid #dbe2ef;background:#f4f7fd;border-radius:8px;height:170px;overflow:auto;padding:8px;margin:8px 0}
+.m{margin:6px 0;padding:6px 9px;border-radius:8px;max-width:92%;font-size:14px}.u{background:#dbe7ff;margin-left:auto}.b{background:#fff;border:1px solid #e3e9f4}
+form{display:flex;gap:8px}input{flex:1;padding:8px;font-size:15px;background:#fff;color:#1b2437;border:1px solid #c5d0e4;border-radius:8px}
+input:focus{outline:2px solid #2456b8;outline-offset:0}
+form button{padding:8px 14px;background:#2456b8;color:#fff;border:0;border-radius:8px}
 .sr{position:absolute;left:-9999px}
 </style>
 <link rel="stylesheet" href="visual/visual.css">
@@ -71,7 +85,7 @@ form button{padding:8px 14px;background:#24407a;color:#fff;border:0;border-radiu
 </div>
 <section class="box" style="margin-top:16px"><h2 style="margin:0 0 4px;font-size:18px">List view</h2><div id="list"></div></section>
 </main>
-<footer class="meta">Data: <a href="ecosystem-repos.md" style="color:#8fb0ff">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
+<footer class="meta">Data: <a href="ecosystem-repos.md" style="color:#1d4ed8">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
 <script>if(/[?&]perf=on\b/.test(location.search)){document.write('<script src="city-perf.js"><\/script>');}</script>
 <script>if(/[?&](diag|autoq)=on\b/.test(location.search)){document.write('<script src="city-diag.js"><\/script>');}</script>
 <script src="faq.js"></script>

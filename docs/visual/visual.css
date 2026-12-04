@@ -1,18 +1,1 @@
-/* visual.css: layout overrides. Loads after inline CSS. Hides nothing. */
-#stage #citydemo{position:absolute;z-index:5;right:10px;top:52px;bottom:40px;width:360px;max-width:calc(100% - 20px);margin:0;overflow:auto;box-sizing:border-box;background:rgba(16,23,42,.96);border:1px solid #3a4a73;border-radius:10px;padding:12px 14px;transition:opacity .2s ease}
-#stage #citydemo .cd-table{display:block;overflow-x:auto}
-#stage #citydemo.cx-collapsed{bottom:auto;overflow:hidden;padding-bottom:8px}
-#stage #citydemo.cx-collapsed>div{display:none}
-#cx-collapse{float:right;background:#141b2e;color:#e8ecf5;border:1px solid #33405f;border-radius:6px;padding:4px 10px;font-size:13px;min-height:32px}
-#cx-collapse:focus-visible,#motion:focus-visible{outline:2px solid #7fa2ff;outline-offset:2px}
-#cx-tools{position:absolute;z-index:6;right:10px;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;pointer-events:none}
-#cx-tools button{position:static!important;pointer-events:auto;background:#141b2e;color:#e8ecf5;border:1px solid #33405f;border-radius:16px;padding:5px 12px;font-size:13px}
-#cx-tools #motion[aria-pressed=true]{background:#24407a;border-color:#7fa2ff}
-#cx-tools #motion:disabled{opacity:.7;cursor:not-allowed}
-.hint{z-index:7}
-@media(max-width:800px){
-#stage #citydemo{left:8px;right:8px;top:auto;bottom:34px;width:auto;max-width:none;max-height:45%}
-#cx-tools{top:8px}
-}
-html[data-motion=reduced] *,html[data-motion=reduced] *::before,html[data-motion=reduced] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+PLACEHOLDER_VISUALCSS

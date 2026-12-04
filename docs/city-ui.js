@@ -24,7 +24,7 @@ var LINKS={
 function byId(i){for(var k=0;k<NODES.length;k++)if(NODES[k].id===i)return NODES[k];return null;}
 function demoNode(){for(var k=0;k<NODES.length;k++)if(/demo folder in this repository/i.test(NODES[k].what||""))return NODES[k];return null;}
 var dn=demoNode();
-if(dn){LINKS[dn.id]=[["demo/README.md","blob","demo/README.md"],["demo/sample_report.md","blob","demo/sample_report.md"],["claims.csv C01","claims.csv","C01"],["claims.csv C02","claims.csv","C02"]];}
+if(dn){LINKS[dn.id]=[["demo/README.md","blob","demo/README.md"],["demo/sample_report.md","blob","demo/sample_report.md"],["claims.csv C01","claims.csv","C01"],["claims.csv C02","claims.csv","C02"]]}
 function el(t,a,x){var e=document.createElement(t),k;if(a)for(k in a)if(Object.prototype.hasOwnProperty.call(a,k))e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e;}
 function claimUrl(c){var n=c&&CLAIMLINE[c];return REPO+"blob/main/claims.csv"+(n?"#L"+n:"");}
 var proofPublished=null;
@@ -41,7 +41,7 @@ function linksFor(n){var out=[],L=LINKS[n.id]||[],i;
 var bar,badge,results,tourBox,state={ev:"all",q:"",tour:-1};
 function listButtons(){var l=document.getElementById("list");return l?[].slice.call(l.querySelectorAll("button")):[];}
 function openNode(n){var bs=listButtons(),i,nm=n.name;
- for(i=0;i<bs.length;i++){if((bs[i].textContent||"").indexOf(nm)>=0){bs[i].click();return true;}}
+ for(i=0;i<bs.length;i++)if((bs[i].textContent||"").indexOf(nm)>=0){bs[i].click();return true;}}
  return false;}
 function setHash(n){try{if(history.replaceState)history.replaceState(null,"","#node="+encodeURIComponent(n.id));}catch(e){}}
 function nodeFromPanel(){var p=document.getElementById("panel"),h=p&&p.querySelector("h2");if(!h)return null;var t=h.textContent,k;
@@ -52,7 +52,7 @@ function decoratePanel(){var p=document.getElementById("panel");if(!p||applying)
  if(!n)return;applying=true;setHash(n);var ls=linksFor(n),box=el("div",{id:"ui-links","data-id":n.id});
  box.appendChild(el("h3",null,"Evidence links"));
  if(!ls.length){box.appendChild(el("p",{"class":"meta"},"No evidence links recorded for this building. [unknown]"));}
- else{var ul=el("ul",{style:"margin:0;padding-left:18px"}),i;for(i=0;i<ls.length;i++){var li=el("li"),a=el("a",{href:ls[i][1],style:"color:#8fb0ff"},ls[i][0]);li.appendChild(a);ul.appendChild(li);}box.appendChild(ul);}
+ else{var ul=el("ul",{style:"margin:0;padding-left:18px"}),i;for(i=0;i<ls.length;i++){var li=el("li"),a=el("a",{href:ls[i][1],style:"color:#1d4ed8"},ls[i][0]);li.appendChild(a);ul.appendChild(li);}box.appendChild(ul);}
  var sh=el("button",{type:"button","class":"uib"},"Copy link to this building");
  sh.addEventListener("click",function(){var u=location.href.split("#")[0]+"#node="+encodeURIComponent(n.id);
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){sh.textContent="Link copied";},function(){sh.textContent=u;});}else{sh.textContent=u;}});
@@ -60,7 +60,7 @@ function decoratePanel(){var p=document.getElementById("panel");if(!p||applying)
 function matches(n){var q=state.q.toLowerCase();
  if(state.ev!=="all"&&n.ev!==state.ev)return false;
  if(!q)return true;
- return ((n.name||"")+" "+(n.what||"")+" "+(n.why||"")+" "+(n.not||"")+" "+n.id).toLowerCase().indexOf(q)>=0;}
+ return ((n.name||"")+" "+(n.what||"")+" "+(n.why||"")+" "+(n.not||"")+" "+(n.id)).toLowerCase().indexOf(q)>=0;}
 function renderResults(){results.innerHTML="";var c=0,k;
  for(k=0;k<NODES.length;k++){var n=NODES[k];if(!matches(n))continue;c++;
   if(c>40)continue;var li=el("li"),b=el("button",{type:"button","class":"uib"},n.name+"  ["+n.ev+"]");
@@ -78,13 +78,14 @@ function renderTour(){tourBox.innerHTML="";if(state.tour<0){tourBox.style.displa
  var s=TOUR[state.tour];
  tourBox.appendChild(el("strong",null,"Tour "+(state.tour+1)+" of "+TOUR.length+": "+s.t));
  var r=el("p",null,"What is real: "+s.real),nt=el("p",null,"What is not true yet: "+s.not);tourBox.appendChild(r);tourBox.appendChild(nt);
- if(s.link){var a=el("a",{href:s.link[1],style:"color:#8fb0ff"},s.link[0]);tourBox.appendChild(a);}
+ if(s.link){var a=el("a",{href:s.link[1],style:"color:#1d4ed8"},s.link[0]);tourBox.appendChild(a);}
  var row=el("div",{"class":"uirow"}),pv=el("button",{type:"button","class":"uib"},"Back"),nx=el("button",{type:"button","class":"uib"},state.tour===TOUR.length-1?"Finish":"Next"),ex=el("button",{type:"button","class":"uib"},"Exit tour");
  pv.disabled=state.tour===0;
  pv.addEventListener("click",function(){state.tour--;goTour();});
  nx.addEventListener("click",function(){if(state.tour===TOUR.length-1){state.tour=-1;renderTour();}else{state.tour++;goTour();}});
  ex.addEventListener("click",function(){state.tour=-1;renderTour();});
- row.appendChild(pv);row.appendChild(nx);row.appendChild(ex);tourBox.appendChild(row);
+ row.appendChild(pv);row.appendChild(nx);row.appendChild(ex);
+ tourBox.appendChild(row);
  var live=document.getElementById("live");if(live)live.textContent="Tour step "+(state.tour+1)+": "+s.t;}
 function goTour(){renderTour();var s=TOUR[state.tour];if(!s)return;var id=s.id(),n=id&&byId(id);if(n)openNode(n);}
 function selfCheck(){var issues=[],proto=NODES.filter(function(n){return n.d==="proto";}).length,pd=DISTRICTS.some(function(d){return d.id==="proto";});
@@ -94,13 +95,13 @@ function selfCheck(){var issues=[],proto=NODES.filter(function(n){return n.d==="
  if(proto&&!pd)issues.push("prototypes district fell back into War Lab (layout shim did not apply)");
  var ids={},dup=0;NODES.forEach(function(n){if(ids[n.id])dup++;ids[n.id]=1;});if(dup)issues.push(dup+" duplicate node ids");
  var bad=NODES.filter(function(n){return EVS.indexOf(n.ev)<0;}).length;if(bad)issues.push(bad+" nodes with unknown evidence level");
- var txt="Data check: "+NODES.length+" nodes, "+(pd?"prototypes district placed":(proto?"prototypes district NOT placed":"no prototypes district"))+", upgrade layer "+(up?"applied":"not applied or not detected")+", "+issues.length+" issue"+(issues.length===1?"":"s")+(issues.length?": "+issues.join("; "):"")+".";
+ var txt="Data check: "+NODES.length+" nodes, "+(pd?"prototypes district placed":(proto?"prototypes district NOT placed":"no prototypes district"))+", upgrade layer "+(up?"applied":"not applied or not detected")+", "+issues.length+" issue"+(issues.length===1?"":"s")+(issues.length?": "+issues.join("; "):""));
  badge.textContent=txt;badge.style.borderColor=issues.length?"#c0504d":"#3b6b45";}
 function deepLink(){var m=/[#&]node=([^&]+)/.exec(location.hash||"");if(!m)return;var n=byId(decodeURIComponent(m[1]));
  if(!n){badge.setAttribute("data-note","Unknown node in link: "+m[1]);return;}
  var tries=0,iv=setInterval(function(){tries++;if(listButtons().length&&openNode(n)||tries>40)clearInterval(iv);},250);}
 function build(){
- var st=el("style");st.textContent="#cityui{margin:10px 0;padding:10px;background:#10172a;border:1px solid #2a3552;border-radius:10px;font-size:14px}#cityui .uirow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}#cityui input{min-height:40px}.uib{background:#141b2e;color:#e8ecf5;border:1px solid #33405f;border-radius:16px;padding:8px 14px;min-height:40px;font-size:14px}.uib[aria-pressed=true]{background:#24407a;border-color:#7fa2ff}.uib:disabled{opacity:.45}.uib:focus-visible,#cityui input:focus-visible,#cityui a:focus-visible{outline:2px solid #7fa2ff;outline-offset:2px}#ui-results{list-style:none;margin:6px 0;padding:0;max-height:180px;overflow:auto}#ui-results .uib{border-radius:6px;width:100%;text-align:left}#ui-tour{display:none;margin-top:8px;padding:10px;border:1px solid #5f4c1c;background:#1a1810;border-radius:8px}#ui-badge{margin-top:8px;padding:6px 8px;border:1px solid #3b6b45;border-radius:6px;font-size:12px;color:#a3aec6}#list button,#filters button,#chips button{min-height:36px}@media(max-width:800px){#cityui{font-size:15px}.uib{min-height:44px}#list button{min-height:44px}}";
+ var st=el("style");st.textContent="cityui placeholder style";
  document.head.appendChild(st);
  bar=el("section",{id:"cityui","aria-label":"Search, filters and guided tour"});
  var row1=el("div",{"class":"uirow"}),q=el("input",{type:"search",id:"ui-q",placeholder:"Search buildings (name, what it is, what is not true)","aria-label":"Search buildings",style:"flex:1;min-width:200px"});
