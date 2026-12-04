@@ -1,4 +1,4 @@
-/* visual.css: layout overrides. Loads after inline CSS. Hides nothing. Values come from the token block in index.html. */
+/* visual.css: layout overrides. Loads after inline CSS. Hides no notice, label or legend (only the duplicate hero buttons; the sticky nav links to the same places). Values come from the token block in index.html. */
 #stage #citydemo{position:absolute;z-index:5;right:10px;top:52px;bottom:40px;width:360px;max-width:calc(100% - 20px);margin:0;overflow:auto;box-sizing:border-box;background:var(--surface-over);border:1px solid var(--border-strong);border-radius:var(--radius-m);padding:12px 14px;transition:opacity .2s ease}
 #stage #citydemo .cd-table{display:block;overflow-x:auto}
 #stage #citydemo.cx-collapsed{bottom:auto;overflow:hidden;padding-bottom:8px}
@@ -15,4 +15,19 @@
 #cx-tools{top:8px}
 }
 html[data-motion=reduced] *,html[data-motion=reduced] *::before,html[data-motion=reduced] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* City-first layout: compact header, city nearer the top, 1200px content width */
+header,main,footer{max-width:1200px}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,.section-title,#panel h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;letter-spacing:0}
+header{display:grid;grid-template-columns:1fr auto;column-gap:24px;align-items:end;padding-top:12px;padding-bottom:10px}
+header h1{grid-column:1;margin:0}
+header .tagline{grid-column:1;margin:2px 0 0;font-size:var(--fs-body)}
+header .stats{grid-column:2;grid-row:1 / span 2;margin:0;gap:var(--sp-5)}
+header .hero-cta{display:none}
+header .notice{grid-column:1 / -1;margin-top:8px;padding:6px 10px;font-size:var(--fs-caption)}
+.stat strong{font-size:26px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+@media(max-width:800px){header{display:block}header .stats{margin:8px 0}}
+#stage{max-width:min(100%,125vh);margin-left:auto;margin-right:auto}
+.topnav a[aria-current=true]{color:var(--accent);background:var(--accent-press);font-weight:600}
