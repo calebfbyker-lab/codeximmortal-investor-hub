@@ -52,7 +52,7 @@ function decoratePanel(){var p=document.getElementById("panel");if(!p||applying)
  if(!n)return;applying=true;setHash(n);var ls=linksFor(n),box=el("div",{id:"ui-links","data-id":n.id});
  box.appendChild(el("h3",null,"Evidence links"));
  if(!ls.length){box.appendChild(el("p",{"class":"meta"},"No evidence links recorded for this building. [unknown]"));}
- else{var ul=el("ul",{style:"margin:0;padding-left:18px"}),i;for(i=0;i<ls.length;i++){var li=el("li"),a=el("a",{href:ls[i][1],style:"color:#1d4ed8"},ls[i][0]);li.appendChild(a);ul.appendChild(li);}box.appendChild(ul);}
+ else{var ul=el("ul",{style:"margin:0;padding-left:18px"}),i;for(i=0;i<ls.length;i++){var li=el("li"),a=el("a",{href:ls[i][1],style:"color:var(--link)"},ls[i][0]);li.appendChild(a);ul.appendChild(li);}box.appendChild(ul);}
  var sh=el("button",{type:"button","class":"uib"},"Copy link to this building");
  sh.addEventListener("click",function(){var u=location.href.split("#")[0]+"#node="+encodeURIComponent(n.id);
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){sh.textContent="Link copied";},function(){sh.textContent=u;});}else{sh.textContent=u;}});
@@ -78,7 +78,7 @@ function renderTour(){tourBox.innerHTML="";if(state.tour<0){tourBox.style.displa
  var s=TOUR[state.tour];
  tourBox.appendChild(el("strong",null,"Tour "+(state.tour+1)+" of "+TOUR.length+": "+s.t));
  var r=el("p",null,"What is real: "+s.real),nt=el("p",null,"What is not true yet: "+s.not);tourBox.appendChild(r);tourBox.appendChild(nt);
- if(s.link){var a=el("a",{href:s.link[1],style:"color:#1d4ed8"},s.link[0]);tourBox.appendChild(a);}
+ if(s.link){var a=el("a",{href:s.link[1],style:"color:var(--link)"},s.link[0]);tourBox.appendChild(a);}
  var row=el("div",{"class":"uirow"}),pv=el("button",{type:"button","class":"uib"},"Back"),nx=el("button",{type:"button","class":"uib"},state.tour===TOUR.length-1?"Finish":"Next"),ex=el("button",{type:"button","class":"uib"},"Exit tour");
  pv.disabled=state.tour===0;
  pv.addEventListener("click",function(){state.tour--;goTour();});
@@ -96,12 +96,12 @@ function selfCheck(){var issues=[],proto=NODES.filter(function(n){return n.d==="
  var ids={},dup=0;NODES.forEach(function(n){if(ids[n.id])dup++;ids[n.id]=1;});if(dup)issues.push(dup+" duplicate node ids");
  var bad=NODES.filter(function(n){return EVS.indexOf(n.ev)<0;}).length;if(bad)issues.push(bad+" nodes with unknown evidence level");
  var txt="Data check: "+NODES.length+" nodes, "+(pd?"prototypes district placed":(proto?"prototypes district NOT placed":"no prototypes district"))+", upgrade layer "+(up?"applied":"not applied or not detected")+", "+issues.length+" issue"+(issues.length===1?"":"s")+(issues.length?": "+issues.join("; "):"")+".";
- badge.textContent=txt;badge.style.borderColor=issues.length?"#c0504d":"#3b6b45";}
+ badge.textContent=txt;badge.style.borderColor=issues.length?"var(--danger-strong)":"var(--ok)";}
 function deepLink(){var m=/[#&]node=([^&]+)/.exec(location.hash||"");if(!m)return;var n=byId(decodeURIComponent(m[1]));
  if(!n){badge.setAttribute("data-note","Unknown node in link: "+m[1]);return;}
  var tries=0,iv=setInterval(function(){tries++;if(listButtons().length&&openNode(n)||tries>40)clearInterval(iv);},250);}
 function build(){
- var st=el("style");st.textContent="#cityui{margin:10px 0;padding:12px;background:#fff;border:1px solid #dbe2ef;border-radius:12px;font-size:14px;box-shadow:0 1px 3px rgba(16,24,40,.06)}#cityui .uirow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}#cityui input{min-height:40px}.uib{background:#fff;color:#1b2437;border:1px solid #c5d0e4;border-radius:16px;padding:8px 14px;min-height:40px;font-size:14px}.uib[aria-pressed=true]{background:#dce8ff;border-color:#2456b8}.uib:disabled{opacity:.45}.uib:focus-visible,#cityui input:focus-visible,#cityui a:focus-visible{outline:2px solid #2456b8;outline-offset:2px}#ui-results{list-style:none;margin:6px 0;padding:0;max-height:180px;overflow:auto}#ui-results .uib{border-radius:6px;width:100%;text-align:left}#ui-tour{display:none;margin-top:8px;padding:10px;border:1px solid #e6d390;background:#fdf6e3;border-radius:8px}#ui-badge{margin-top:8px;padding:6px 8px;border:1px solid #b7d4bd;border-radius:6px;font-size:12px;color:#5c6a82}#list button,#filters button,#chips button{min-height:36px}@media(max-width:800px){#cityui{font-size:15px}.uib{min-height:44px}#list button{min-height:44px}}";
+ var st=el("style");st.textContent="#cityui{margin:10px 0;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);font-size:var(--fs-body);box-shadow:var(--shadow-1)}#cityui .uirow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}#cityui input{min-height:40px}.uib{background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius-l);padding:8px 14px;min-height:40px;font-size:var(--fs-body)}.uib[aria-pressed=true]{background:var(--accent-press);border-color:var(--accent)}.uib:disabled{opacity:.45}.uib:focus-visible,#cityui input:focus-visible,#cityui a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#ui-results{list-style:none;margin:6px 0;padding:0;max-height:180px;overflow:auto}#ui-results .uib{border-radius:6px;width:100%;text-align:left}#ui-tour{display:none;margin-top:8px;padding:10px;border:1px solid var(--gold-border);background:var(--gold-bg);border-radius:var(--radius-s)}#ui-badge{margin-top:8px;padding:6px 8px;border:1px solid var(--ok-border);border-radius:6px;font-size:var(--fs-caption);color:var(--text-2)}#list button,#filters button,#chips button{min-height:36px}@media(max-width:800px){#cityui{font-size:var(--fs-m)}.uib{min-height:44px}#list button{min-height:44px}}";
  document.head.appendChild(st);
  bar=el("section",{id:"cityui","aria-label":"Search, filters and guided tour"});
  var row1=el("div",{"class":"uirow"}),q=el("input",{type:"search",id:"ui-q",placeholder:"Search buildings (name, what it is, what is not true)","aria-label":"Search buildings",style:"flex:1;min-width:200px"});
