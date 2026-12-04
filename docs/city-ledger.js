@@ -9,7 +9,7 @@ var SHA40=/^[0-9a-f]{40}$/,SHA64=/^[0-9a-f]{64}$/;
 var STATES=["construction","built","tested","verified"],RESULTS=["completed","failed","canceled","rejected"];
 var subtle=null;
 try{if(typeof crypto!=="undefined"&&crypto.subtle)subtle=crypto.subtle;else if(typeof require!=="undefined")subtle=require("crypto").webcrypto.subtle;}catch(e){}
-function esc(s){return s.replace(/[\u0080-\uffff]/g,function(c){return "\u"+("0000"+c.charCodeAt(0).toString(16)).slice(-4);});}
+function esc(s){return s.replace(/[\u0080-\uffff]/g,function(c){return "\\u"+("0000"+c.charCodeAt(0).toString(16)).slice(-4);});}
 function canon(v){
  if(v===null)return "null";
  if(typeof v==="string")return esc(JSON.stringify(v));
