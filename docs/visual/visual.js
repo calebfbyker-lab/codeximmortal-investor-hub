@@ -1,4 +1,4 @@
-/* visual.js: moves the guided demo into the city stage, groups the toolbar, adds a Motion toggle.
+/* visual.js: moves the guided demo into the city stage, groups the toolbar, adds a Motion toggle, and highlights the current section in the sticky nav.
    Motion starts Reduced if the system asks for reduced motion and Full otherwise. The button overrides that, and the choice
    is saved in this browser. city-motion-fix.js passes the setting on to the city, which animates only when it is Full.
    Hides no notice, label or legend. No network, eval or innerHTML. Fails quietly if elements are missing. */
@@ -40,8 +40,21 @@ function gather(){
   done.demo=true;
  }
 }
+function navHighlight(){
+ var links=document.querySelectorAll('.topnav a[href^="#"]');if(!links.length||!window.IntersectionObserver)return;
+ var map={},vis={},i,id,t;
+ for(i=0;i<links.length;i++){id=links[i].getAttribute("href").slice(1);t=document.getElementById(id);if(t)map[id]={a:links[i],t:t};}
+ var keys=Object.keys(map);if(!keys.length)return;
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){vis[e.target.id]=e.isIntersecting;});
+  var cur=null;keys.forEach(function(k){if(vis[k]&&!cur)cur=k;});
+  keys.forEach(function(k){if(k===cur)map[k].a.setAttribute("aria-current","true");else map[k].a.removeAttribute("aria-current");});
+ },{rootMargin:"-20% 0px -55% 0px"});
+ keys.forEach(function(k){io.observe(map[k].t);});
+}
 function start(){
  gather();
+ try{navHighlight();}catch(e){}
  if(window.MutationObserver){
   var n=0,mo=new MutationObserver(function(){gather();if(++n>400)mo.disconnect();});
   mo.observe(document.body,{childList:true,subtree:true});
