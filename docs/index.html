@@ -165,5 +165,6 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 <script src="city-dock.js"></script>
 <script src="city-console.js"></script>
 <script src="city-sim3d.js"></script>
+<script>if(/[?&]world=on\b/.test(location.search)){["primitives","math","shaders","layout","model","camera","recipes","renderer","boot"].forEach(function(n){document.write('<script src="world/'+n+'.js"><\/script>');});}</script>
 <script src="visual/visual.js"></script>
 </body></html>
