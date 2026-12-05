@@ -3,6 +3,7 @@
    The page starts paused at tick 0 (or at the seed and tick in the address). While you play or scrub, the address is updated so a state can be shared. Nothing is saved in the browser.
    Everything here is a simulation: it is marked violet and says so. It shows numbers and text only; it does not draw buildings in the 3D scene yet and does not edit city.js.
    Canon names come from NODES; the engine skips any entry whose vis is "private". If the engine or NODES is missing, nothing is added and the page is unchanged.
+   window.__dock.api (play, pause, setSpeed, getSpeed, reset, newSeed, setPolicy, go) is the control surface used by the city console (city-console.js).
    Pure helpers are exported for tests (node --test tools/city_engine/). The DOM wiring has not been checked in a real browser. */
 (function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else{root.CityDock=api;api.boot(root);}})(typeof self!=="undefined"?self:this,function(){
 "use strict";
@@ -79,6 +80,15 @@ function build(root,doc,E,nodes){
  anchor.parentNode.insertBefore(box,anchor);
  doc.addEventListener("visibilitychange",function(){if(doc.hidden&&playing)setPlaying(false);});
  render();
- root.__dock={state:function(){return s;},playing:function(){return playing;},go:function(t){rebuild(t);}};}
+ var api={
+  play:function(){setPlaying(true);},
+  pause:function(){setPlaying(false);},
+  getSpeed:function(){return speed;},
+  setSpeed:function(v){if(SPEEDS.indexOf(v)<0)return false;speed=v;acc=0;touched=true;render();return true;},
+  reset:function(){setPlaying(false);touched=true;rebuild(0);syncUrl();say("Simulation reset to tick 0.");},
+  newSeed:function(n){setPlaying(false);touched=true;opts.seed=(typeof n==="number"&&isFinite(n))?Math.max(0,Math.min(2147483647,Math.floor(n))):Math.floor(Math.random()*1000000);rebuild(0);syncUrl();say("New seed "+opts.seed+".");},
+  setPolicy:function(k,v){if(k!=="growth"&&k!=="caution")return false;touched=true;opts.policy[k]=Math.round(Math.max(0,Math.min(1,Number(v)||0))*100)/100;rebuild(s.tick);syncUrl();return true;},
+  go:function(t){setPlaying(false);touched=true;rebuild(Math.max(0,Math.min(E.LIMITS.maxTick,Math.floor(Number(t)||0))));syncUrl();}};
+ root.__dock={state:function(){return s;},playing:function(){return playing;},go:function(t){rebuild(t);},api:api};}
 return {SPEEDS:SPEEDS,mergeQuery:mergeQuery,stepCount:stepCount,scrubMax:scrubMax,logRows:logRows,rowText:rowText,canonFrom:canonFrom,readout:readout,boot:boot};
 });
