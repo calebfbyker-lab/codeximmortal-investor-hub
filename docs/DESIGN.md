@@ -19,9 +19,10 @@ The city looks like a restrained scale model and behaves like a world you can pl
 ### Settled decisions
 
 - Ground tone: warm paper. Violet (synthetic) and the evidence accents must contrast with it. Cool blueprint grey is rejected because it resembles the current slab.
-- Landmarks labeled at rest (public only, curated, in this order): Investor hub docs; codeximmortalmaster; codeximmortalagent; codex-local-llm; codeximmortal-homelab-starter; codeximmortal.com.
-- Private-boundary buildings (for example codeximmortal-warlab, codex-revenue-os, codeximmortal-mcp) and any war-lab building are never labeled at rest. This matches the rule in city-sites.json that war-lab buildings are never listed.
-- Landmark list is a human curation, not computed from link counts. Change it by editing this file.
+- Landmarks labeled at rest (public only, curated, in this order), with their node ids in docs/graph-data.js: Investor hub docs (wb-hub); codeximmortalmaster (wl-master); codeximmortalagent (rs-agent); codex-local-llm (rs-local); codeximmortal-homelab-starter (in-start); codeximmortal.com (wb-main).
+- Visibility rule: a building whose vis field in docs/graph-data.js is "private" is never labeled at rest. Today that includes, for example, codeximmortal-warlab, codex-revenue-os and codexresourceos. A public building in the War Lab district, such as codeximmortalmaster, may carry a landmark label. Visibility is read from graph-data.js, which was rechecked against the GitHub account on 2026-11-30, and not from older prose files such as repos.md.
+- docs/city-sites.json applies its own stricter rule to its own mapping (war-lab buildings are never listed). That rule is separate and is not changed by this file.
+- Landmark list is a human curation, not computed from link counts. Change it by editing this file and the LM list in docs/city-labels.js together.
 
 ## 2. Playability principles
 
