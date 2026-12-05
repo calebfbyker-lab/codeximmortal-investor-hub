@@ -1,12 +1,13 @@
 /* world/layout.js: where each canon building stands. This is the placement code from docs/city.js (the LAY table and the grid loop), moved out and made pure.
    Given the nodes of graph-data.js it returns the same x, z, seed, height and footprint city.js gives them today, and it does not touch the nodes it is given.
+   LAY includes the proto and civic districts that docs/graph-data.js and docs/city-growth.js add to city.js at run time by patching its text.
    A node whose district has no entry in LAY is not placed; it is listed in "skipped" instead of crashing the page.
    Loads as window.WorldLayout in the browser and with require() in Node. city.js does not use this file yet. */
 (function(root,factory){
  var geo=(typeof module==="object"&&module.exports)?require("./primitives.js"):root.WorldGeo;
  var api=factory(geo);if(typeof module==="object"&&module.exports)module.exports=api;else root.WorldLayout=api;})(typeof self!=="undefined"?self:this,function(geo){
 "use strict";
-var LAY={warlab:{c:[0,-34],cols:4,sp:10.5},commercial:{c:[40,-2],cols:3,sp:13.5},research:{c:[27,34],cols:3,sp:11},infra:{c:[-17,33],cols:2,sp:11},web:{c:[-38,-3],cols:3,sp:10}};
+var LAY={warlab:{c:[0,-34],cols:4,sp:10.5},commercial:{c:[40,-2],cols:3,sp:13.5},research:{c:[27,34],cols:3,sp:11},infra:{c:[-17,33],cols:2,sp:11},web:{c:[-38,-3],cols:3,sp:10},proto:{c:[-50,-36],cols:3,sp:10},civic:{c:[66,40],cols:3,sp:10}};
 function footprint(n,seed){
  var t=n.type,H=12+seed%7,o={w:7,d3:7,H:H,top:13};
  if(t==="repo"){o.w=7.5;o.d3=7.5;o.top=H+8;}
