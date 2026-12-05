@@ -166,5 +166,6 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 <script src="city-console.js"></script>
 <script src="city-sim3d.js"></script>
 <script>if(/[?&]world=on\b/.test(location.search)){["primitives","math","shaders","layout","model","camera","recipes","renderer","boot"].forEach(function(n){document.write('<script src="world/'+n+'.js"><\/script>');});}</script>
+<script>if(!/[?&]world=on\b/.test(location.search)){document.addEventListener("DOMContentLoaded",function(){var st=document.getElementById("stage");if(!st)return;var a=document.createElement("a");a.id="world-try";a.href=location.pathname+(location.search?location.search+"&":"?")+"world=on"+location.hash;a.textContent="Try World v2 preview";a.setAttribute("aria-label","Reload this page with the World v2 preview. It is unfinished: no figures, cars or click-to-select yet.");a.style.cssText="position:absolute;right:10px;bottom:8px;z-index:9;font-size:12px;padding:3px 10px;border-radius:3px;background:rgba(246,241,231,.96);border:1px solid #5b3fa0;color:#241f18;text-decoration:none";st.appendChild(a);});}</script>
 <script src="visual/visual.js"></script>
 </body></html>
