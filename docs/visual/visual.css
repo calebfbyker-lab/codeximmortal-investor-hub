@@ -41,3 +41,23 @@ main{padding-top:var(--sp-2)}
 
 /* Stage sizing: city-stage.js adds .cx-stage-fit only when it patched city.js, so the full-width stage is used only with the matching height. */
 .cx-stage-fit #stage{max-width:none}
+
+/* Design pass 1: paper and ink palette, one corner radius, quieter labels. Hides no notice, label or legend. */
+:root{--paper:#f6f1e7;--ink:#241f18;--ink2:#6b6254;--rule:#d8cfbd;--sim:#5b3fa0;--r:3px}
+body{background:var(--paper);color:var(--ink)}
+header{background:none;border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule)}
+.topnav{background:rgba(246,241,231,.96);border-bottom:1px solid var(--rule)}
+.topnav a{color:var(--ink2);border-radius:var(--r);font-size:13px;padding:6px 12px}
+.topnav a:hover{color:var(--ink);background:#ece4d3}
+#stage{border:1px solid var(--rule);border-radius:var(--r);box-shadow:none}
+#filters button,#cx-tools button,#cx-collapse,#home,#quality,#lens,#motion{border-radius:var(--r);background:var(--paper);border:1px solid var(--rule);color:var(--ink)}
+#filters button[aria-pressed=true]{background:#ece4d3;border-color:var(--ink2)}
+.lb{font:500 11px/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em}
+.lb.nd{background:rgba(246,241,231,.94);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r);padding:2px 7px}
+.lb.tw{font-weight:650;border-color:var(--ink2)}
+.lb.ch{background:var(--sim);color:#fff;border:0;border-radius:var(--r);padding:1px 6px}
+.lb.dist{color:var(--ink)!important;filter:none;text-shadow:0 0 4px var(--paper),0 0 8px var(--paper);letter-spacing:.14em;font-size:11px;font-weight:650}
+.lb[data-cx-hide]{visibility:hidden!important}
+.hint{background:rgba(246,241,231,.94);border:1px solid var(--rule);border-radius:var(--r);color:var(--ink2)}
+main p a,footer a,.legendbox summary{color:var(--ink);text-decoration-color:var(--ink2)}
