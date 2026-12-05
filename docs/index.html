@@ -12,8 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="CodexImmortal city">
 <meta name="twitter:description" content="A 3D map of the CodexImmortal ecosystem. Every building carries an honest evidence label.">
-<style>
-:root{
+<style>:root{
 color-scheme:light;
 --bg:#f5f7fb;--bg-2:#eef3fb;--surface:#fff;--surface-2:#f4f7fd;--surface-over:rgba(255,255,255,.97);
 --border:#dbe2ef;--border-strong:#c5d0e4;--border-soft:#e3e9f4;
@@ -30,22 +29,9 @@ color-scheme:light;
 }
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.55}
 header,main,footer{max-width:1280px;margin:0 auto;padding:var(--sp-3) var(--sp-4)}
-header{background:linear-gradient(180deg,var(--surface) 0%,var(--bg-2) 100%);border-bottom:1px solid var(--border-soft);padding-top:18px;padding-bottom:14px}
 footer{border-top:1px solid var(--border-soft);margin-top:var(--sp-5);padding-top:var(--sp-3)}
 h1{margin:6px 0 2px;font-size:var(--fs-title);font-weight:650;letter-spacing:.2px}
-.tagline{color:var(--text-2);margin:0 0 10px;font-size:var(--fs-m)}
 .notice{background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold-text);padding:var(--sp-2) 10px;border-radius:var(--radius-s);font-size:var(--fs-s)}
-.stats{display:flex;flex-wrap:wrap;gap:var(--sp-4);margin:var(--sp-3) 0 var(--sp-2)}
-.stat strong{display:block;font-size:var(--fs-h);color:var(--accent);font-weight:650}
-.stat span{font-size:var(--fs-s);color:var(--text-2)}
-.hero-cta{margin:0 0 var(--sp-3);display:flex;gap:var(--sp-2);flex-wrap:wrap}
-.cta{display:inline-block;background:var(--accent);color:#fff;border-radius:var(--radius-s);padding:var(--sp-2) 14px;text-decoration:none;font-size:var(--fs-body)}
-a.cta:hover{filter:brightness(1.06)}
-.cta.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--border-strong)}
-.topnav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:var(--sp-1);background:var(--surface-over);border-bottom:1px solid var(--border-soft);padding:var(--sp-2) 0;margin-bottom:var(--sp-3);backdrop-filter:blur(6px)}
-.topnav a{color:var(--text-2);text-decoration:none;font-size:var(--fs-s);padding:var(--sp-1) 10px;border-radius:var(--radius-l)}
-.topnav a:hover{color:var(--accent);background:var(--accent-hover)}
-#city,#legend,#ask,#buildings{scroll-margin-top:64px}
 #filters{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp-3) 0;align-items:center}
 button{font:inherit;cursor:pointer}
 #filters button,#chips button,#home,#quality,#lens{background:var(--chip-bg);color:var(--text);border:1px solid var(--chip-border);border-radius:var(--radius-l);padding:5px 12px;font-size:var(--fs-s)}
@@ -92,26 +78,26 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 </style>
 <link rel="stylesheet" href="visual/visual.css">
 <link rel="stylesheet" href="visual/palette.css">
+<link rel="stylesheet" href="visual/layout.css">
 <link rel="stylesheet" href="visual/dock.css">
 </head><body>
-<header>
-<h1>CodexImmortal city</h1>
-<p class="tagline">A 3D map of the ecosystem: ziggurat towers, hanging gardens and terraced villas. Every building carries an honest evidence label.</p>
-<div class="stats">
- <div class="stat"><strong>9</strong><span>public repositories</span></div>
- <div class="stat"><strong>73</strong><span>agent registry entries (replayed, not live)</span></div>
- <div class="stat"><strong>8</strong><span>demo tests, run locally (not CI)</span></div>
-</div>
+<a class="skip" href="#city-section">Skip to the city</a>
+<header class="sitebar"><div class="inner">
+<a class="brand" href="#top">CodexImmortal</a><span class="crumb">Ecosystem / City</span>
+<nav aria-label="Page sections"><a href="#city-section">City</a><a href="#read">Read</a><a href="#ask">Ask</a><a href="#buildings">Buildings</a></nav>
+</div></header>
+<div class="titleblock">
+<div class="head"><h1>CodexImmortal city</h1><p class="lede">A 3D map of the ecosystem: ziggurat towers, hanging gardens and terraced villas. Every building carries an honest evidence label.</p></div>
+<ul class="facts">
+ <li><strong>9</strong><span>public repositories</span></li>
+ <li><strong>73</strong><span>agent registry entries (replayed, not live)</span></li>
+ <li><strong>8</strong><span>demo tests, run locally (not CI)</span></li>
+</ul>
 <div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Figures are illustrations of planned roles, not running agents. Traction and revenue are unknown. No customers, certification or government endorsement are claimed.</div>
-</header>
+</div>
 <main>
 <noscript><p class="notice">This page needs JavaScript to draw the 3D city and its building list. The repository metadata behind it is in <a href="ecosystem-repos.md">ecosystem-repos.md</a>. The notice above applies: nothing here is an offer, and nothing is claimed as running.</p></noscript>
-<nav class="topnav" aria-label="Page sections">
-<a href="#city">City</a>
-<a href="#legend">Legend</a>
-<a href="#ask">Ask</a>
-<a href="#buildings">Buildings</a>
-</nav>
+<section class="hero" id="city-section" aria-label="Interactive city">
 <div id="filters" role="group" aria-label="District filters"></div>
 <div id="stage">
  <canvas id="city" role="img" aria-label="Interactive 3D daylight map of the CodexImmortal ecosystem, drawn as terraced ziggurat towers with hanging gardens. A text list with the same content is below."></canvas>
@@ -127,10 +113,16 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 <li><span class="sw sw-glass"></span>Files exist</li>
 <li><span class="sw sw-check"></span>Sandbox tests (not CI)</li>
 </ul>
+</section>
+<div class="doc">
+<article>
+<section id="read" aria-labelledby="read-h">
+<h2 class="section-title" id="read-h">How to read the city</h2>
 <p class="meta" id="legend-short">Colors show evidence, not maturity: gold wireframe is specified only, grey with “?” is repository metadata only, glass and gold caps mean files exist, and a green “✓” beacon means automated tests passed in a sandbox, not CI. The walking figures replay registry orders and are not observed agent activity. Everything unlabeled is decoration. These are concept illustrations: nothing is for sale. If the page runs slowly, switch Quality to Low.</p>
 <details class="legendbox" id="legend"><summary>Full legend and caveats</summary>
 <p class="legend">Gold wireframe: specified only, no code claimed. Weathered grey concrete with “?”: only repository metadata reviewed, so no glass, gold or gardens. Reflective glass, gold caps and hanging gardens: files exist (violet-tinted glass is a simulation). Green beacon with “✓”: automated tests passed in a sandbox, not CI. Building shape shows type, not maturity. Unlabeled background buildings, vehicles and drones are decoration. The walking figures on the roads are the Codex Resource X agent registry entries (73 so far); their walking replays handoff orders written in the registry tables and is not observed activity or evidence that any agent runs. When a catalog chain finishes, the agents build an illustration of that catalog item in the Workshop Yard. These are concept illustrations, not real products: nothing is for sale, and no customers, delivery or revenue are shown. The Geometry lens shows design motifs only, with no claim of any outside affiliation. If the page runs slowly, switch Quality to Low.</p>
 </details>
+</section>
 <div id="live" class="sr" aria-live="polite"></div>
 <div class="grid">
  <section id="panel" aria-label="Details"></section>
@@ -142,6 +134,10 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
   <p class="meta">Pre-written answers only. Cannot discuss terms, returns or valuation. Questions are not stored.</p></section>
 </div>
 <section class="box" id="buildings"><p class="eyebrow">Directory</p><h2 class="section-title">List view</h2><div id="list"></div></section>
+</article>
+<aside class="rail"><nav aria-label="On this page"><h2>On this page</h2>
+<a href="#city-section">City</a><a href="#read">How to read the city</a><a href="#ask">Ask</a><a href="#buildings">Buildings</a></nav></aside>
+</div>
 </main>
 <footer class="meta">Data: <a href="ecosystem-repos.md">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
 <script>if(/[?&]perf=on\b/.test(location.search)){document.write('<script src="city-perf.js"><\/script>');}</script>
