@@ -1,0 +1,64 @@
+/* layout.css: the page shell. Site bar, title block, hero (the 3D city), caption row, text column, and the "On this page" rail.
+   Loads after palette.css and uses its colors (--paper, --ink, --ink2, --rule) and the type, radius and spacing variables from index.html.
+   The 3D city is the hero: the title block is one slim row plus the notice, and the stage starts near the top of the screen.
+   The notice text and the full legend are never hidden; only moved. Element IDs used by the city scripts are not styled away or renamed here.
+   Wide screens (1101px and up) show the rail; narrower screens show the same links in the site bar instead.
+   Not yet checked against the real 3D canvas in a real browser. The stage height itself is set by city-stage.js. */
+:root{--shell-w:1320px;--rail-w:220px;--bar-h:48px;--gutter:clamp(12px,3vw,24px)}
+html{scroll-padding-top:calc(var(--bar-h) + 12px)}
+.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--surface);color:var(--ink);padding:8px 12px;border:1px solid var(--rule)}
+.skip:focus{left:8px;top:8px}
+
+/* Site bar */
+header.sitebar{position:sticky;top:0;z-index:60;max-width:none;margin:0;padding:0;background:var(--paper);border-bottom:1px solid var(--rule)}
+.sitebar .inner{max-width:var(--shell-w);margin:0 auto;padding:0 var(--gutter);min-height:var(--bar-h);display:flex;align-items:center;gap:var(--sp-4)}
+.sitebar .brand{font:600 17px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.sitebar .crumb{color:var(--ink2);font-size:var(--fs-s);white-space:nowrap}
+.sitebar nav{margin-left:auto;display:none;gap:2px}
+.sitebar nav a{color:var(--ink2);text-decoration:none;font-size:var(--fs-s);padding:6px 10px;border-radius:var(--r)}
+.sitebar nav a:hover,.sitebar nav a[aria-current=true]{color:var(--ink);background:#ece4d3}
+
+/* Title block: one slim row, then the notice */
+.titleblock{max-width:var(--shell-w);margin:0 auto;padding:10px var(--gutter) 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--sp-5);row-gap:6px;align-items:end}
+.titleblock .head{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--sp-4);row-gap:2px}
+.titleblock h1{margin:0;font-size:26px;line-height:1.15}
+.titleblock .lede{margin:0;flex:1 1 280px;min-width:0;color:var(--ink2);font-size:var(--fs-s);line-height:1.4}
+.titleblock .facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px var(--sp-4);align-items:baseline}
+.titleblock .facts li{display:flex;align-items:baseline;gap:6px}
+.titleblock .facts strong{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.titleblock .facts span{font-size:var(--fs-caption);color:var(--ink2)}
+.titleblock .notice{grid-column:1 / -1;margin:0;padding:4px 10px;font-size:var(--fs-caption);line-height:1.4}
+
+/* Hero: the city */
+.hero{max-width:var(--shell-w);margin:0 auto;padding:0 var(--gutter)}
+.hero #stage{max-width:none;margin:0}
+#stage>#filters{position:absolute;z-index:6;left:10px;top:10px;margin:0;padding:0 0 2px;max-width:calc(100% - 500px);overflow-x:auto;scrollbar-width:none}
+#stage>#filters::-webkit-scrollbar{display:none}
+#stage>#filters button{background:rgba(246,241,231,.94)}
+#cx-tools{left:auto}
+.hero .stage-caption{margin:var(--sp-2) 0 0}
+.hero .key{margin:var(--sp-2) 0 0}
+
+/* Text column and rail */
+.doc{max-width:var(--shell-w);margin:var(--sp-5) auto 0;padding:0 var(--gutter);display:block}
+.doc article{min-width:0}
+.doc article>*+*{margin-top:var(--sp-4)}
+.doc article p{max-width:76ch}
+.rail{display:none}
+.rail h2{margin:0 0 var(--sp-2);font:600 var(--fs-caption)/1.2 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.rail a{display:block;padding:4px 0 4px 12px;border-left:2px solid var(--rule);color:var(--ink2);text-decoration:none;font-size:var(--fs-s)}
+.rail a:hover{color:var(--ink);border-left-color:var(--ink2)}
+.rail a[aria-current=true]{color:var(--ink);border-left-color:var(--ink);font-weight:600}
+
+@media(min-width:1101px){
+ .sitebar nav{display:none}
+ .doc{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-w);column-gap:48px;align-items:start}
+ .rail{display:block;position:sticky;top:calc(var(--bar-h) + 16px)}
+}
+@media(max-width:1100px){.sitebar nav{display:flex}}
+@media(max-width:800px){
+ .titleblock{grid-template-columns:1fr}
+ .titleblock h1{font-size:22px}
+ .sitebar .crumb{display:none}
+}
+@media(max-width:640px){.sitebar nav a{padding:10px 8px}}
