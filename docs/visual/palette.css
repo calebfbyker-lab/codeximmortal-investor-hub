@@ -21,3 +21,11 @@ footer a{color:var(--text)}
 #legend-short{font-size:var(--fs-caption);max-width:90ch}
 .sw{border-radius:2px}
 noscript .notice{margin:var(--sp-3) 0}
+
+/* Concept pipeline box: city-pipeline.js injects a dark navy style after this file loads, so these rules use higher specificity.
+   Without them the item titles inherit the ink text color and are unreadable on navy. Text and wording are not changed. */
+html body #cx-pipeline{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);color:var(--text)}
+html body #cx-pipeline h2{color:var(--text);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600}
+html body #cx-pipeline p,html body #cx-pipeline small{color:var(--text-2)}
+html body #cx-pipeline li{color:var(--text);border-bottom:1px solid var(--border-soft)}
+html body #cx-pipeline a{color:var(--text)}
