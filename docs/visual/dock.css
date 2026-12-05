@@ -1,0 +1,17 @@
+/* dock.css: the simulation time dock under the city. Loads after palette.css. Violet marks simulated content (DESIGN.md principle 5). Hides no notice, label or legend. */
+#cx-dock{margin:var(--sp-3) 0;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-left:4px solid #5b3fa0;border-radius:var(--radius-s);font-size:var(--fs-s);color:var(--text)}
+#cx-dock .cx-dock-note{margin:0 0 8px;color:var(--text-2)}
+#cx-dock .cx-tag{display:inline-block;background:#5b3fa0;color:#fff;border-radius:var(--radius-s);padding:1px 6px;margin-right:8px;font-size:11px;font-weight:600;letter-spacing:.06em}
+#cx-dock .cx-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#cx-dock button{background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--radius-s);padding:6px 14px;min-height:36px;font-size:var(--fs-s)}
+#cx-dock button:hover{background:var(--accent-hover)}
+#cx-dock button[aria-pressed=true]{background:var(--accent-press);border-color:#5b3fa0}
+#cx-dock button:focus-visible,#cx-dock input:focus-visible{outline:2px solid #5b3fa0;outline-offset:2px}
+#cx-dock input[type=range]{flex:1;min-width:140px;max-width:420px;accent-color:#5b3fa0}
+#cx-dock label{color:var(--text-2)}
+#cx-dock .cx-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-width:5.5ch}
+#cx-dock .cx-read{margin:8px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#5b3fa0}
+#cx-dock h3{margin:10px 0 4px;font-size:var(--fs-s);color:var(--text-2);text-transform:uppercase;letter-spacing:.8px}
+#cx-dock .cx-log{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto}
+#cx-dock .cx-log li{padding:3px 0;border-bottom:1px solid var(--border-soft);color:var(--text)}
+@media(max-width:800px){#cx-dock button{min-height:44px}}
