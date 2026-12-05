@@ -84,3 +84,16 @@ Every visit starts fresh from the seed. The URL carries the seed and tick so any
 5. Animated epoch replay and export-as-proposal.
 
 Each step ships as its own small pull request, is checked by screenshot, and can be reverted on its own.
+
+## 6. Page layout
+
+Status: implemented on branch agents/doc-layout. Not yet checked with the real 3D scene in a browser.
+
+The page follows the pattern of a documentation page built around a 3D scene: a compact top bar, the scene as the first thing you see, then explanation below it. This section applies principle 1 to the page frame.
+
+1. Order, top to bottom: site bar, one-row title block (title, one-line lede, three facts, the notice), the city with its district filters and view controls on the stage, the stage caption and evidence key, then a text column with the legend, details, Q&A and directory. On screens 1101px and wider, a sticky "On this page" rail sits to the right of the text column. On narrower screens the site bar carries the same links.
+2. Size: city-stage.js sizes the stage to the room left under the title block, between 360px and 75% of its width, and never more than 90% of the window height. On phones the cap is 1.15 times the width. Adding ?stage=classic to the address turns this off.
+3. The notice stays in the title block, above the city, with its wording unchanged. The short legend and the full-legend control stay on the page. Nothing that was visible before is hidden.
+4. Filters sit on the stage at 901px and wider and above it on narrower screens. View controls (geometry lens, quality, reset view, motion) are one group at the top right of the stage. The simulation dock and console stay below the stage for now. A later step may fold them into a bar on the stage.
+5. Files: docs/visual/layout.css owns the page frame. docs/visual/visual.css owns the toolbar, demo panel, motion rules and palette. docs/city-stage.js owns stage height. tools/city_engine/page_contract.test.js checks that the IDs, script order, notice text and loader the city scripts depend on are still in docs/index.html.
+6. Known gap: the motion toggle saves its setting in the visitor's browser, which section 3.4 says nothing does. It stores one preference, not simulation state. It should either be documented as an exception to 3.4 or removed.
