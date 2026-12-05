@@ -38,3 +38,6 @@ header .notice{grid-column:1 / -1;margin-top:8px;padding:6px 10px;font-size:var(
 .topnav{margin-bottom:var(--sp-2)}
 main{padding-top:var(--sp-2)}
 #stage{border-color:#d8cfbd}
+
+/* Stage sizing: city-stage.js adds .cx-stage-fit only when it patched city.js, so the full-width stage is used only with the matching height. */
+.cx-stage-fit #stage{max-width:none}
