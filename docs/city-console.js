@@ -1,13 +1,13 @@
 /* city-console.js: the city console, a rules-based chat panel for the sandbox simulation. It loads after city-dock.js and adds one small panel under the dock.
    It is NOT an AI. It matches typed text against a fixed list of commands (see HELP), runs them through window.__dock.api, and answers from the page's own data
    (the engine state and NODES). No network call is made, nothing is stored, and the public page never calls a model. Private buildings (vis "private") are never named.
-   Commands: play, pause, faster, slower, speed N, go to tick N, new seed [N], reset, growth X, caution X, status, what happened, why was sim-N rejected, explain sim-N, fly to <building>.
+   Commands: play, pause, faster, slower, speed N, go to tick N, new seed [N], reset, growth X, caution X, status, what happened, why was sim-N rejected, explain sim-N, fly to <building>, fly to sim-N (needs ?sim3d=on).
    If the dock is missing the panel is not added and the page is unchanged. parse() and run() are pure enough to test in Node (node --test tools/city_engine/).
    The panel's look has not been checked in a real browser. */
 (function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else{root.CityConsole=api;api.boot(root);}})(typeof self!=="undefined"?self:this,function(){
 "use strict";
 var SPEEDS=[1,4,16],MAXMSG=40,
- HELP="I understand a fixed set of commands, not free text. Try: play, pause, faster, slower, speed 4, go to tick 300, new seed 42, reset, growth 0.8, caution 20%, status, what happened, why was sim-5 rejected, explain sim-5, fly to codeximmortalmaster.",
+ HELP="I understand a fixed set of commands, not free text. Try: play, pause, faster, slower, speed 4, go to tick 300, new seed 42, reset, growth 0.8, caution 20%, status, what happened, why was sim-5 rejected, explain sim-5, fly to codeximmortalmaster. To fly to a simulated building, say fly to sim-5 (it needs ?sim3d=on in the address).",
  EXAMPLES=["help","play","pause","faster","status","what happened"];
 function norm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9.%\-\s?']/g," ").replace(/\s+/g," ").trim();}
 function toInt(s){return parseInt(s,10);}
@@ -69,7 +69,11 @@ function run(text,env){var p=parse(text),E=env.E,a=env.api,s;
   case "status":return status(cur(),E);
   case "recent":return recent(cur());
   case "explain":return explain(cur(),p.id,p.why);
-  case "fly":{var c=findNodes(env.nodes,p.q);
+  case "fly":{var qn=norm(p.q);
+   if(/^sim-\d{1,6}$/.test(qn)){var sm=env.sim3d;
+    if(!sm||!sm.active())return "Simulated buildings are drawn in 3D only when the address has ?sim3d=on. Say explain "+qn+" to read about it here.";
+    return sm.flyTo(qn)?"Flying to "+qn+" in the simulated plot.":"I have no building "+qn+" in the city right now. Say status to see what exists.";}
+   var c=findNodes(env.nodes,p.q);
    if(!c.length)return "No building matches \""+p.q+"\". Try part of a name, such as the repository name.";
    if(c.length>1)return c.length+" buildings match: "+c.slice(0,5).map(function(n){return n.name;}).join(", ")+(c.length>5?", and more":"")+". Be more specific.";
    return env.select(c[0])?"Opened "+c[0].name+" in the details panel.":"I found "+c[0].name+" but could not open it from here. Use the list view below the city.";}
@@ -92,7 +96,7 @@ function build(root,doc){
   while(count>MAXMSG&&logEl.firstChild){logEl.removeChild(logEl.firstChild);count--;}if(logEl.scrollHeight!==undefined)logEl.scrollTop=logEl.scrollHeight;}
  function select(n){var l=doc.getElementById("list");if(!l||!l.querySelectorAll)return false;var bs=[].slice.call(l.querySelectorAll("button")),i;
   for(i=0;i<bs.length;i++)if((bs[i].textContent||"").indexOf(n.name)>=0){bs[i].click();return true;}return false;}
- var env={E:E,api:D.api,state:function(){return D.state();},nodes:nodes,select:select};
+ var env={E:E,api:D.api,state:function(){return D.state();},nodes:nodes,select:select,get sim3d(){return root.__sim3d||null;}};
  function submit(text){text=String(text||"").slice(0,200);if(!text.trim())return;add("You",text);var r;try{r=run(text,env);}catch(e){r="Something went wrong running that command.";}add("City",r);}
  var form=el("form",{"class":"cx-console-form"}),lab=el("label",{"for":"cx-console-input","class":"cx-sr"},"Console command"),inp=el("input",{type:"text",id:"cx-console-input",autocomplete:"off",maxlength:"200",placeholder:"Try: play, status, go to tick 300"}),go=el("button",{type:"submit"},"Send");
  form.appendChild(lab);form.appendChild(inp);form.appendChild(go);
