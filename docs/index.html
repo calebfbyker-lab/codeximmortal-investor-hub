@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CodexImmortal city</title>
 <meta name="description" content="A 3D map of the CodexImmortal ecosystem: ziggurat towers and hanging gardens, where every building carries an honest evidence label. Concept illustrations; nothing is for sale.">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#f6f1e7">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta property="og:title" content="CodexImmortal city">
 <meta property="og:description" content="A 3D map of the CodexImmortal ecosystem. Every building carries an honest evidence label. Concept illustrations; nothing is for sale.">
@@ -91,6 +91,7 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 .sr{position:absolute;left:-9999px}
 </style>
 <link rel="stylesheet" href="visual/visual.css">
+<link rel="stylesheet" href="visual/palette.css">
 </head><body>
 <header>
 <h1>CodexImmortal city</h1>
@@ -100,10 +101,10 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
  <div class="stat"><strong>73</strong><span>agent registry entries (replayed, not live)</span></div>
  <div class="stat"><strong>8</strong><span>demo tests, run locally (not CI)</span></div>
 </div>
-<p class="hero-cta"><a class="cta" href="#city">Explore the city</a> <a class="cta ghost" href="#buildings">Browse all buildings</a></p>
 <div class="notice"><strong>Notice:</strong> This page is informational. It is not an offer to sell or a solicitation to buy securities, and it is not investment advice. Figures are illustrations of planned roles, not running agents. Traction and revenue are unknown. No customers, certification or government endorsement are claimed.</div>
 </header>
 <main>
+<noscript><p class="notice">This page needs JavaScript to draw the 3D city and its building list. The repository metadata behind it is in <a href="ecosystem-repos.md">ecosystem-repos.md</a>. The notice above applies: nothing here is an offer, and nothing is claimed as running.</p></noscript>
 <nav class="topnav" aria-label="Page sections">
 <a href="#city">City</a>
 <a href="#legend">Legend</a>
@@ -134,14 +135,14 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
  <section id="panel" aria-label="Details"></section>
  <section class="box" id="ask" aria-label="Ask a question">
   <p class="eyebrow">Q&A</p>
-  <h2 class="section-title" style="margin-bottom:4px">Ask about the project</h2>
+  <h2 class="section-title">Ask about the project</h2>
   <div id="log" aria-live="polite"></div><div id="chips"></div>
   <form id="f"><input id="q" autocomplete="off" placeholder="Ask about the project" aria-label="Your question"><button>Ask</button></form>
   <p class="meta">Pre-written answers only. Cannot discuss terms, returns or valuation. Questions are not stored.</p></section>
 </div>
-<section class="box" id="buildings" style="margin-top:16px"><p class="eyebrow">Directory</p><h2 class="section-title" style="margin-bottom:4px">List view</h2><div id="list"></div></section>
+<section class="box" id="buildings"><p class="eyebrow">Directory</p><h2 class="section-title">List view</h2><div id="list"></div></section>
 </main>
-<footer class="meta">Data: <a href="ecosystem-repos.md" style="color:#1d4ed8">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
+<footer class="meta">Data: <a href="ecosystem-repos.md">ecosystem-repos.md</a> (snapshot 2026-11-27, metadata only). See the README for risks and unknowns.</footer>
 <script>if(/[?&]perf=on\b/.test(location.search)){document.write('<script src="city-perf.js"><\/script>');}</script>
 <script>if(/[?&](diag|autoq)=on\b/.test(location.search)){document.write('<script src="city-diag.js"><\/script>');}</script>
 <script src="faq.js"></script>
