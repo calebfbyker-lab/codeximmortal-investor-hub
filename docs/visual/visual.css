@@ -31,3 +31,10 @@ header .notice{grid-column:1 / -1;margin-top:8px;padding:6px 10px;font-size:var(
 @media(max-width:800px){header{display:block}header .stats{margin:8px 0}}
 #stage{max-width:min(100%,125vh);margin-left:auto;margin-right:auto}
 .topnav a[aria-current=true]{color:var(--accent);background:var(--accent-press);font-weight:600}
+
+/* 1a: slim one-row district filter, tighter spacing above the city, warm frame. Hides nothing. */
+#filters{flex-wrap:nowrap;overflow-x:auto;margin:var(--sp-2) 0;padding-bottom:2px;scrollbar-width:thin}
+#filters button{flex:none;white-space:nowrap}
+.topnav{margin-bottom:var(--sp-2)}
+main{padding-top:var(--sp-2)}
+#stage{border-color:#d8cfbd}
