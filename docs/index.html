@@ -155,6 +155,7 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 <script src="city-motion-fix.js"></script>
 <script src="city-growth.js"></script>
 <script>if(/[?&]layers=on\b/.test(location.search)){document.write('<script src="city-api.js"><\/script>');document.write('<script src="city-style.js"><\/script>');document.write('<script src="city-talk.js"><\/script>');}</script>
+<script>if(/[?&]sim3d=on\b/.test(location.search)&&!/[?&]layers=on\b/.test(location.search)){document.write('<script src="city-api.js"><\/script>');}</script>
 <script src="city-dpr.js"></script>
 <script src="city-stage.js"></script>
 <script src="city-upgrade.js"></script>
@@ -167,5 +168,6 @@ form button{padding:var(--sp-2) 14px;background:var(--accent);color:#fff;border:
 <script src="city-engine.js"></script>
 <script src="city-dock.js"></script>
 <script src="city-console.js"></script>
+<script src="city-sim3d.js"></script>
 <script src="visual/visual.js"></script>
 </body></html>
