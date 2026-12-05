@@ -1,6 +1,8 @@
-/* visual.js: moves the guided demo into the city stage, groups the toolbar, adds a Motion toggle, and highlights the current section in the sticky nav.
+/* visual.js: moves the guided demo into the city stage, groups the toolbar, adds a Motion toggle, moves the district filters onto the stage
+   on wide screens (901px and up; on narrower screens they stay in a row above it), and highlights the current section in the "On this page" rail and the site bar links.
    Motion starts Reduced if the system asks for reduced motion and Full otherwise. The button overrides that, and the choice
    is saved in this browser. city-motion-fix.js passes the setting on to the city, which animates only when it is Full.
+   After the filters move it sends one resize event so city-stage.js recomputes the stage height from the stage's final top edge; it sends one more when the page has loaded.
    Hides no notice, label or legend. No network, eval or innerHTML. Fails quietly if elements are missing. */
 (function(){
 "use strict";
@@ -40,20 +42,32 @@ function gather(){
   done.demo=true;
  }
 }
+var mqF=window.matchMedia?window.matchMedia("(min-width:901px)"):null;
+function resized(){try{window.dispatchEvent(new Event("resize"));}catch(e){}}
+function placeFilters(){
+ var f=document.getElementById("filters"),st=document.getElementById("stage");if(!f||!st)return;
+ var want=!mqF||mqF.matches;
+ if(want&&f.parentNode!==st){st.appendChild(f);resized();}
+ else if(!want&&f.parentNode===st&&st.parentNode){st.parentNode.insertBefore(f,st);resized();}
+}
 function navHighlight(){
- var links=document.querySelectorAll('.topnav a[href^="#"]');if(!links.length||!window.IntersectionObserver)return;
- var map={},vis={},i,id,t;
- for(i=0;i<links.length;i++){id=links[i].getAttribute("href").slice(1);t=document.getElementById(id);if(t)map[id]={a:links[i],t:t};}
- var keys=Object.keys(map);if(!keys.length)return;
+ var links=document.querySelectorAll('.rail a[href^="#"], .sitebar nav a[href^="#"]');if(!links.length||!window.IntersectionObserver)return;
+ var map={},vis={},keys=[],i,id,t;
+ for(i=0;i<links.length;i++){id=links[i].getAttribute("href").slice(1);t=document.getElementById(id);
+  if(!t)continue;if(!map[id]){map[id]={a:[],t:t};keys.push(id);}map[id].a.push(links[i]);}
+ if(!keys.length)return;
  var io=new IntersectionObserver(function(es){
   es.forEach(function(e){vis[e.target.id]=e.isIntersecting;});
   var cur=null;keys.forEach(function(k){if(vis[k]&&!cur)cur=k;});
-  keys.forEach(function(k){if(k===cur)map[k].a.setAttribute("aria-current","true");else map[k].a.removeAttribute("aria-current");});
+  keys.forEach(function(k){map[k].a.forEach(function(a){if(k===cur)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});});
  },{rootMargin:"-20% 0px -55% 0px"});
  keys.forEach(function(k){io.observe(map[k].t);});
 }
 function start(){
  gather();
+ placeFilters();
+ if(mqF&&mqF.addEventListener)mqF.addEventListener("change",placeFilters);
+ window.addEventListener("load",resized);
  try{navHighlight();}catch(e){}
  if(window.MutationObserver){
   var n=0,mo=new MutationObserver(function(){gather();if(++n>400)mo.disconnect();});

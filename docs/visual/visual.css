@@ -1,4 +1,5 @@
-/* visual.css: layout overrides. Loads after inline CSS. Hides no notice, label or legend (only the duplicate hero buttons; the sticky nav links to the same places). Values come from the token block in index.html. */
+/* visual.css: toolbar, guided-demo panel, motion rules and the paper-and-ink palette for the city page. Loads after the inline CSS in index.html.
+   The page shell (site bar, title block, hero, text column, rail) is in layout.css. Hides no notice, label or legend. Values come from the token block in index.html. */
 #stage #citydemo{position:absolute;z-index:5;right:10px;top:52px;bottom:40px;width:360px;max-width:calc(100% - 20px);margin:0;overflow:auto;box-sizing:border-box;background:var(--surface-over);border:1px solid var(--border-strong);border-radius:var(--radius-m);padding:12px 14px;transition:opacity .2s ease}
 #stage #citydemo .cd-table{display:block;overflow-x:auto}
 #stage #citydemo.cx-collapsed{bottom:auto;overflow:hidden;padding-bottom:8px}
@@ -17,39 +18,22 @@
 html[data-motion=reduced] *,html[data-motion=reduced] *::before,html[data-motion=reduced] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* City-first layout: compact header, city nearer the top, 1200px content width */
-header,main,footer{max-width:1200px}
+/* Page frame: the shell in layout.css sets its own widths, so main has none; the footer keeps one. */
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 h1,.section-title,#panel h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;letter-spacing:0}
-header{display:grid;grid-template-columns:1fr auto;column-gap:24px;align-items:end;padding-top:12px;padding-bottom:10px}
-header h1{grid-column:1;margin:0}
-header .tagline{grid-column:1;margin:2px 0 0;font-size:var(--fs-body)}
-header .stats{grid-column:2;grid-row:1 / span 2;margin:0;gap:var(--sp-5)}
-header .hero-cta{display:none}
-header .notice{grid-column:1 / -1;margin-top:8px;padding:6px 10px;font-size:var(--fs-caption)}
-.stat strong{font-size:26px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
-@media(max-width:800px){header{display:block}header .stats{margin:8px 0}}
-#stage{max-width:min(100%,125vh);margin-left:auto;margin-right:auto}
-.topnav a[aria-current=true]{color:var(--accent);background:var(--accent-press);font-weight:600}
+main{max-width:none;margin:0;padding:0 0 var(--sp-4)}
+footer{max-width:1320px}
+/* If city-stage.js is off (?stage=classic) or skipped, the stage keeps its old width cap so a 16:9 stage never grows taller than the window. */
+html:not(.cx-stage-fit) .hero #stage{max-width:min(100%,125vh);margin-left:auto;margin-right:auto}
 
-/* 1a: slim one-row district filter, tighter spacing above the city, warm frame. Hides nothing. */
+/* District filter row: one row that scrolls sideways. Hides nothing. */
 #filters{flex-wrap:nowrap;overflow-x:auto;margin:var(--sp-2) 0;padding-bottom:2px;scrollbar-width:thin}
 #filters button{flex:none;white-space:nowrap}
-.topnav{margin-bottom:var(--sp-2)}
-main{padding-top:var(--sp-2)}
-#stage{border-color:#d8cfbd}
-
-/* Stage sizing: city-stage.js adds .cx-stage-fit only when it patched city.js, so the full-width stage is used only with the matching height. */
-.cx-stage-fit #stage{max-width:none}
 
 /* Design pass 1: paper and ink palette, one corner radius, quieter labels. Hides no notice, label or legend. */
 :root{--paper:#f6f1e7;--ink:#241f18;--ink2:#6b6254;--rule:#d8cfbd;--sim:#5b3fa0;--r:3px}
 body{background:var(--paper);color:var(--ink)}
-header{background:none;border-bottom:1px solid var(--rule)}
 footer{border-top:1px solid var(--rule)}
-.topnav{background:rgba(246,241,231,.96);border-bottom:1px solid var(--rule)}
-.topnav a{color:var(--ink2);border-radius:var(--r);font-size:13px;padding:6px 12px}
-.topnav a:hover{color:var(--ink);background:#ece4d3}
 #stage{border:1px solid var(--rule);border-radius:var(--r);box-shadow:none}
 #filters button,#cx-tools button,#cx-collapse,#home,#quality,#lens,#motion{border-radius:var(--r);background:var(--paper);border:1px solid var(--rule);color:var(--ink)}
 #filters button[aria-pressed=true]{background:#ece4d3;border-color:var(--ink2)}
