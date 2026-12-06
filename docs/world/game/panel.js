@@ -1,0 +1,72 @@
+/* world/game/panel.js: the text-only steward panel for the game kernel (docs/GAME-DESIGN.md). It does nothing unless the address has ?game=on.
+   It loads docs/crx-agents.json from the same site (one static file, the only request it makes), creates a WorldGame from it, and shows the seven houses,
+   the steward's choices (certify or refuse items, answer escalation cards, grant or revoke war permission, freeze trade, war or the lab) and the log.
+   With ?world=on it also loads world/game/city3d.js, which draws the houses in the 3D city. It is not part of the classic city; ?game=on works with or without ?world=on.
+   Everything it shows is simulation: violet badges, a banner, and "Codex cash" is labeled a simulation score, not money. Registry figures are labeled illustrations.
+   Address options: gseed=N (seed), tune=key:value,... (see world/game/tuning.js). Nothing is stored; a restart or reload starts a fresh game from the seed.
+   No AI calls, no eval, no innerHTML, no storage. NOT yet run in a real browser. Tests: node --test tools/world_game/ */
+(function(){
+"use strict";
+if(!/[?&]game=on\b/.test(location.search))return;
+var W=window,doc=document;
+function warn(m){try{console.warn("game panel: "+m);}catch(e){}}
+function ready(fn){if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",fn);else fn();}
+ready(function(){
+ var G=W.WorldGame,T=W.WorldGameTuning,host=doc.getElementById("city-section");
+ if(!G||!T||!host||typeof W.fetch!=="function"){warn("skipped: kernel, tuning, host or fetch missing");return;}
+ W.fetch("crx-agents.json").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(reg){start(G,T,host,reg);}).catch(function(e){warn("skipped: "+e.message);});
+});
+function start(G,T,host,reg){
+ var m=/[?&]gseed=(\d{1,10})/.exec(location.search),seed=m?Number(m[1]):1,tune=T.parse(location.search),s=G.create({seed:seed,registry:reg,tune:tune}),playing=false,timer=null,lastSeason=0,failed="";
+ function el(tag,text,css){var e=doc.createElement(tag);if(text!==null&&text!==undefined)e.textContent=text;if(css)e.style.cssText=css;return e;}
+ function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
+ function badge(){return el("span","simulation","background:#5b3fa0;color:#fff;border-radius:3px;padding:0 5px;margin-left:6px;font-size:11px");}
+ function btn(text,fn,title){var b=el("button",text,"font-size:12px;padding:2px 9px;margin:2px 4px 2px 0");b.type="button";if(title)b.title=title;
+  b.addEventListener("click",function(){try{fn();}catch(e){warn("action failed: "+e.message);}render();});return b;}
+ function houseName(v,id){var i;for(i=0;i<v.houses.length;i++)if(v.houses[i].id===id)return v.houses[i].name;return String(id);}
+ function leaderText(id){var i;for(i=0;i<s.agents.length;i++)if(s.agents[i].id===id)return s.agents[i].name+" ("+id+", illustration)";return String(id);}
+ function stop(){playing=false;if(timer){W.clearInterval(timer);timer=null;}}
+ function advance(n){var i;for(i=0;i<n;i++)G.step(s);}
+ function act(a){var r=G.act(s,a);if(r&&r.ok===false)warn(r.reason);return r;}
+ var sec=el("section",null,"margin-top:12px;padding:12px;border:1px solid #5b3fa0;border-radius:8px;background:#faf8ff;color:#241f18");
+ sec.id="game-panel";sec.setAttribute("aria-label","Game preview, simulation");
+ var h2=el("h2","Game preview",null);h2.style.cssText="margin:0 0 4px;font-size:16px";h2.appendChild(badge());sec.appendChild(h2);
+ sec.appendChild(el("p",G.BANNER+" Codex cash is a simulation score, not money. Registry figures are illustrations, not running agents. With ?world=on the houses are also drawn in the violet game quarter at the north edge of the 3D city.","margin:0 0 8px;font-size:13px"));
+ var ctl=el("div",null,"margin-bottom:6px"),status=el("p",null,"margin:4px 0;font-size:13px"),live=el("div",null,"position:absolute;left:-9999px"),errBox=el("p",null,"margin:4px 0;font-size:13px;color:#b3261e"),
+  houses=el("div",null,"overflow-x:auto"),stew=el("div",null,"margin-top:8px"),logBox=el("div",null,"margin-top:8px;font-size:12px");
+ live.setAttribute("aria-live","polite");
+ var playBtn=btn("Play",function(){if(playing){stop();return;}playing=true;timer=W.setInterval(function(){if(!playing||doc.hidden)return;try{advance(2);render();}catch(e){warn("stopped: "+e.message);stop();}},250);},"Run the simulation");
+ ctl.appendChild(playBtn);
+ ctl.appendChild(btn("Step 10 ticks",function(){advance(10);}));
+ ctl.appendChild(btn("Step 1 season",function(){advance(s.tune.seasonTicks);}));
+ ctl.appendChild(btn("Restart",function(){stop();s=G.create({seed:seed,registry:reg,tune:tune});lastSeason=0;failed="";},"Start a fresh game from the same seed"));
+ [ctl,status,errBox,live,houses,stew,logBox].forEach(function(n){sec.appendChild(n);});
+ function render(){var v=G.view(s),i,t,r,td,c,it,p,row,k;
+  playBtn.textContent=playing?"Pause":"Play";
+  status.textContent="Seed "+seed+", tick "+v.tick+", season "+v.season+", crown: "+(v.king?houseName(v,v.king):"not yet awarded");
+  if(v.season!==lastSeason){lastSeason=v.season;live.textContent="Season "+v.season+" began. Crown: "+(v.king?houseName(v,v.king):"none yet")+".";
+   p=G.problems(s);if(p.length){failed="Rule check failed: "+p[0];stop();}}
+  errBox.textContent=failed;
+  clear(houses);t=el("table",null,"border-collapse:collapse;font-size:12px;width:100%");r=el("tr");
+  ["House","Leader (game choice)","Score","Codex cash","Arsenal","Lab","Mesh","Wins-losses","Crowns"].forEach(function(h){r.appendChild(el("th",h,"text-align:left;padding:2px 8px;border-bottom:1px solid #c9bfe6"));});t.appendChild(r);
+  for(i=0;i<v.houses.length;i++){c=v.houses[i];r=el("tr");
+   [(v.king===c.id?"\u2605 ":"")+c.name,leaderText(c.leader),String(c.K),String(c.treasury),String(c.arsenal),"L"+c.lab+(c.fault?" fault":""),c.mesh?"yes":"no",c.wins+"-"+c.losses,String(c.crowned)].forEach(function(x){r.appendChild(el("td",x,"padding:2px 8px;border-bottom:1px solid #eee8f7"));});t.appendChild(r);}
+  houses.appendChild(t);
+  clear(stew);stew.appendChild(el("h3","Steward","margin:0 0 4px;font-size:14px"));
+  p=el("p",v.delegation?"War permission "+v.delegation.id+": "+v.delegation.left+" of "+v.delegation.wars+" wars left, until season "+v.delegation.expires+", "+v.delegation.profile+" rules.":"No war permission: no house can declare war.","margin:2px 0;font-size:13px");
+  p.appendChild(btn("Grant 2 wars, 1 season, restrictive",function(){act({type:"grantWar",wars:2,seasons:1,profile:"restrictive"});}));
+  p.appendChild(btn("Revoke",function(){act({type:"revokeWar"});}));stew.appendChild(p);
+  p=el("p",null,"margin:2px 0;font-size:13px");
+  ["trade","war","lab"].forEach(function(w){p.appendChild(btn(w+": "+(v.freeze[w]?"frozen, click to resume":"running, click to freeze"),function(){act({type:"freeze",what:w,on:!v.freeze[w]});}));});stew.appendChild(p);
+  for(i=0;i<v.houses.length;i++)if(v.houses[i].fault){k=v.houses[i];(function(h){p=el("p","Containment fault in the Weapon Lab of "+h.name+". ","margin:2px 0;font-size:13px");p.appendChild(btn("Clear fault",function(){act({type:"clearFault",house:h.id});}));stew.appendChild(p);})(k);}
+  for(i=0;i<v.cards.length&&i<5;i++){(function(cd){p=el("p","Escalation card "+cd.id+" ("+cd.kind+"): stage "+cd.stage+", confidence "+cd.c+(cd.tag?", tag "+cd.tag:"")+". Suggested: watch more. Nothing acts unless you choose. ","margin:2px 0;font-size:13px");p.appendChild(badge());
+   ["approve","hold","standdown"].forEach(function(ch){p.appendChild(btn(ch==="standdown"?"Stand down":ch.charAt(0).toUpperCase()+ch.slice(1),function(){act({type:"resolveCard",id:cd.id,choice:ch});}));});stew.appendChild(p);})(v.cards[i]);}
+  k=0;for(i=0;i<s.items.length&&k<6;i++){it=s.items[i];if(it.status!=="tested")continue;k++;(function(x){
+   p=el("p",x.name+", "+G.CLASS[x.cls].label+" of "+houseName(v,x.house)+": strike "+x.st.strike+", shield "+x.st.shield+", speed "+x.st.speed+", upkeep "+x.st.upkeep+", test "+x.test.wins+"/"+x.test.eps+". ","margin:2px 0;font-size:13px");p.appendChild(badge());
+   p.appendChild(btn("Certify",function(){act({type:"certify",id:x.id});}));p.appendChild(btn("Refuse",function(){act({type:"refuse",id:x.id});}));stew.appendChild(p);})(it);}
+  clear(logBox);logBox.appendChild(el("h3","Log (latest first)","margin:0 0 4px;font-size:14px"));
+  for(i=v.log.length-1;i>=0&&i>=v.log.length-12;i--)logBox.appendChild(el("div","t"+v.log[i].tick+" "+v.log[i].cause,null));}
+ host.appendChild(sec);render();
+ W.__game={state:function(){return s;},render:render};
+ if(/[?&]world=on\b/.test(location.search)&&doc.body){var sc=doc.createElement("script");sc.src="world/game/city3d.js";doc.body.appendChild(sc);}}
+})();
