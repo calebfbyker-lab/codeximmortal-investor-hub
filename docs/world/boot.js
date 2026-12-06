@@ -1,8 +1,9 @@
 /* world/boot.js: the v2 preview switch. It does nothing unless the address has ?world=on. With the flag on it draws the city with the world modules (scene model, recipes, renderer, camera)
    on a second canvas over the stage, from the page's own NODES and DISTRICTS, and hides the classic canvas. A button on the stage switches back to the classic view at any time.
    The classic city.js keeps running underneath, so every other layer (list view, panels, dock, console, Q&A) works as before.
-   Preview only, and it says so on the stage: it draws the static city, the district filters, and the simulated buildings from window.__dock; it does not draw the walking figures, the cars,
-   the Workshop Yard builds or the special civic shapes, and clicking a building does not select it yet. Labels: the six landmarks at rest, and the three newest simulated buildings.
+   Extra layers attach through the CityAPI of world/cityapi.js, not through this file: with ?sim3d=on added, city-sim3d.js draws the simulated buildings in violet and its labels ("Sim N . simulation") through it.
+   Preview only, and it says so on the stage: it draws the static city, the district filters and whatever CityAPI layers draw; it does not draw the walking figures, the cars, the Workshop Yard builds or the special civic shapes,
+   and clicking a building does not select it yet. Labels: the six landmarks at rest, plus the labels CityAPI layers add.
    Controls: drag to orbit, shift-drag or right-drag to pan, wheel or pinch to zoom, arrow keys and +/- on the focused canvas, double-click or Reset view to go home.
    Choosing a district filter flies the camera to that district (instant under reduced motion). Draw settings are inferred (see world/renderer.js).
    If WebGL, the world modules, NODES or DISTRICTS are missing it does nothing and the classic city stays. No network, eval or innerHTML; nothing is stored. */
@@ -24,19 +25,16 @@ function start(){
  stage.insertBefore(cv,oldLabels||null);
  var R=W.WorldRenderer.create(cv);
  if(!R.ok){warn("skipped, "+R.reason);if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
- var C=W.WorldCamera,Mx=W.WorldMath,Rc=W.WorldRecipes,E=W.CityEngine;
+ var C=W.WorldCamera,Mx=W.WorldMath,Rc=W.WorldRecipes,E=W.CityEngine,CA=W.WorldCityAPI&&W.WorldCityAPI.instance;
  var M=W.WorldModel.create({nodes:nodes,buildTicks:(E&&E.LIMITS&&E.LIMITS.buildTicks)||30});
  if(M.skipped().length)warn("not placed (district unknown to the layout): "+M.skipped().join(", "));
  var dd=dists.map(function(d){return {id:d.id,name:String(d.name||d.id),rgb:W.WorldGeo.hex(d.color)};});
- var cam=C.create(),filter="all",dirty=true,on=true,tween=null,lastT=0,simKey="",cssW=0,cssH=0,vp=null;
+ var cam=C.create(),filter="all",dirty=true,on=true,tween=null,lastT=0,prevTs=0,cssW=0,cssH=0,vp=null;
  function reduced(){return !!(W.__cityMotion&&W.__cityMotion.reduced);}
  function buildStatic(){R.setStatic(Rc.buildStatic(M,{districts:dd,filter:filter}));dirty=true;}
- function buildSandbox(){var arr=[];M.objects().forEach(function(o){if(o.layer==="sandbox")Rc.buildSandbox(o,arr);});R.setSandbox(new Float32Array(arr));dirty=true;}
- function syncSim(){
-  var D=W.__dock,s=D&&typeof D.state==="function"?D.state():null;if(!s||!Array.isArray(s.b))return;
-  var key=s.tick+"|"+s.b.map(function(b){return b.id+b.phase;}).join(",");if(key===simKey)return;simKey=key;
-  var d=M.update(s);if(d.added.length||d.removed.length||d.changed.length)buildSandbox();}
+ function proj(x,y,z){if(!vp)return null;var p=Mx.xf(vp,x,y,z,1);return p[3]>0?[(p[0]/p[3]*.5+.5)*cssW,(1-(p[1]/p[3]*.5+.5))*cssH]:null;}
  function fly(to){if(reduced()){cam=C.clamp(to);tween=null;dirty=true;return;}tween={from:cam,to:C.clamp(to),t0:performance.now(),ms:650};}
+ function flyTarget(o){if(!o||typeof o.x!=="number"||typeof o.z!=="number")return;fly(C.views.building({x:o.x,z:o.z,w:o.w||5,d:o.d3||5,topY:o.top||10}));}
  function size(){cssW=Math.max(320,stage.clientWidth);cssH=Math.max(200,stage.clientHeight);R.resize(cssW,cssH,W.devicePixelRatio||1);dirty=true;}
  var bt=doc.createElement("button");bt.type="button";bt.id="world-toggle";bt.setAttribute("aria-pressed","true");
  bt.style.cssText="position:absolute;left:10px;bottom:34px;z-index:9;max-width:70%;text-align:left;font-size:12px;padding:3px 10px;border-radius:3px;background:rgba(246,241,231,.96);border:1px solid #5b3fa0;color:#241f18";
@@ -66,22 +64,25 @@ function start(){
    for(i=0;i<dd.length;i++)if(dd[i].name.toLowerCase()===nm||dd[i].id===nm){id=dd[i].id;break;}
    if(id!==filter){filter=id;buildStatic();var lot=M.lots()[id];fly(id==="all"||!lot?C.views.city():C.views.district(lot));}},0);}});
  var labs={};
- function newestSim(list){return list.filter(function(l){return l.layer==="sandbox";}).sort(function(a,b){return parseInt(String(b.id).slice(4),10)-parseInt(String(a.id).slice(4),10);}).slice(0,3);}
- function drawLabels(){
-  if(!vp)return;var want=M.labels({}).filter(function(l){return l.layer==="canon";}).concat(newestSim(M.labels({sandbox:true}))),keep={};
-  want.forEach(function(l){var o=M.byId(l.id);if(!o)return;keep[l.id]=1;var el=labs[l.id];
-   if(!el){el=doc.createElement("div");el.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;font:500 11px system-ui,sans-serif;padding:1px 7px;border-radius:3px;will-change:transform;"+(l.layer==="sandbox"?"background:#5b3fa0;color:#fff;border:0":"background:rgba(246,241,231,.94);color:#241f18;border:1px solid #d8cfbd");layer.appendChild(el);labs[l.id]=el;}
+ function drawLabels(api){
+  var want=[],keep={};
+  M.labels({}).forEach(function(l){var o=M.byId(l.id);if(!o||l.layer!=="canon"||o.vis==="private")return;var p=proj(o.x,o.topY+1.5,o.z);want.push({k:"c:"+l.id,text:l.text,x:p&&p[0],y:p&&p[1],sim:false});});
+  (api||[]).forEach(function(l){want.push({k:"a:"+l.id,text:l.text,x:l.x,y:l.y,sim:/simulation$/.test(l.text)});});
+  want.forEach(function(l){keep[l.k]=1;var el=labs[l.k];
+   if(!el){el=doc.createElement("div");el.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;font:500 11px system-ui,sans-serif;padding:1px 7px;border-radius:3px;will-change:transform;"+(l.sim?"background:#5b3fa0;color:#fff;border:0":(l.k.charAt(0)==="a"?"background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff":"background:rgba(246,241,231,.94);color:#241f18;border:1px solid #d8cfbd"));layer.appendChild(el);labs[l.k]=el;}
    if(el.textContent!==l.text)el.textContent=l.text;
-   var p=Mx.xf(vp,o.x,o.topY+1.5,o.z,1);if(p[3]<=0){el.style.display="none";return;}
-   var x=(p[0]/p[3]*.5+.5)*cssW,y=(1-(p[1]/p[3]*.5+.5))*cssH;el.style.display="block";el.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) translate(-50%,-120%)";});
-  Object.keys(labs).forEach(function(id){if(!keep[id]){if(labs[id].parentNode)labs[id].parentNode.removeChild(labs[id]);delete labs[id];}});}
+   if(typeof l.x!=="number"||typeof l.y!=="number"){el.style.display="none";return;}
+   var x=Math.max(60,Math.min(cssW-60,l.x));el.style.display="block";el.style.transform="translate("+x.toFixed(1)+"px,"+l.y.toFixed(1)+"px) translate(-50%,-120%)";});
+  Object.keys(labs).forEach(function(k){if(!keep[k]){if(labs[k].parentNode)labs[k].parentNode.removeChild(labs[k]);delete labs[k];}});}
  function frame(ts){
   W.requestAnimationFrame(frame);if(!on)return;
   if(tween){var t=(performance.now()-tween.t0)/tween.ms;cam=C.tween(tween.from,tween.to,t);dirty=true;if(t>=1){cam=tween.to;tween=null;}}
-  syncSim();
-  var anim=!reduced()&&ts-lastT>60;
-  if(dirty||anim){lastT=ts;dirty=false;R.draw(cam,reduced()?0:ts/1000);vp=C.matrices(cam,cv.width/cv.height).vp;drawLabels();}}
+  var live=!!(CA&&CA.hasHooks()),anim=(!reduced()&&ts-lastT>60)||(live&&ts-lastT>500);
+  if(dirty||anim){var dt=prevTs?Math.min(.25,(ts-prevTs)/1000):0;prevTs=ts;lastT=ts;dirty=false;
+   vp=C.matrices(cam,cv.width/cv.height).vp;
+   var out=CA?CA.frame({tm:reduced()?0:ts/1000,dt:dt,proj:proj,W:cssW,reduced:reduced(),fly:flyTarget}):null;
+   R.setDynamic(out?out.T:null,out?out.L:null);R.draw(cam,reduced()?0:ts/1000);drawLabels(out?out.labels:[]);}}
  if(W.ResizeObserver)new W.ResizeObserver(size).observe(stage);W.addEventListener("resize",size);
- size();buildStatic();syncSim();setOn(true);W.requestAnimationFrame(frame);
- W.__world={model:M,renderer:R,camera:function(){return cam;},filter:function(){return filter;},stats:function(){return R.stats();},on:function(){return on;}};}
+ size();buildStatic();setOn(true);W.requestAnimationFrame(frame);
+ W.__world={model:M,renderer:R,camera:function(){return cam;},filter:function(){return filter;},stats:function(){return R.stats();},on:function(){return on;},api:function(){return CA?CA.api:null;}};}
 })();
