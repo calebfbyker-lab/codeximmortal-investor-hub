@@ -3,7 +3,7 @@
    The classic city.js keeps running underneath, so every other layer (list view, panels, dock, console, Q&A) works as before.
    Extra layers attach through the CityAPI of world/cityapi.js, not through this file: with ?sim3d=on added, city-sim3d.js draws the simulated buildings in violet and its labels ("Sim N . simulation") through it.
    Preview only, and it says so on the stage: it draws the static city, the district filters and whatever CityAPI layers draw; it does not draw the walking figures, the cars, the Workshop Yard builds or the special civic shapes,
-   and clicking a building does not select it yet. Labels: the six landmarks at rest, plus the labels CityAPI layers add.
+   and clicking a building does not select it yet. Labels: the six landmarks at rest, plus the labels CityAPI layers add. Every canon label carries its evidence word ("name . unverified", "name . specified", ...).
    Controls: drag to orbit, shift-drag or right-drag to pan, wheel or pinch to zoom, arrow keys and +/- on the focused canvas, double-click or Reset view to go home.
    Choosing a district filter flies the camera to that district (instant under reduced motion). Draw settings are inferred (see world/renderer.js).
    If WebGL, the world modules, NODES or DISTRICTS are missing it does nothing and the classic city stays. No network, eval or innerHTML; nothing is stored. */
@@ -37,7 +37,7 @@ function start(){
  function flyTarget(o){if(!o||typeof o.x!=="number"||typeof o.z!=="number")return;fly(C.views.building({x:o.x,z:o.z,w:o.w||5,d:o.d3||5,topY:o.top||10}));}
  function size(){cssW=Math.max(320,stage.clientWidth);cssH=Math.max(200,stage.clientHeight);R.resize(cssW,cssH,W.devicePixelRatio||1);dirty=true;}
  var bt=doc.createElement("button");bt.type="button";bt.id="world-toggle";bt.setAttribute("aria-pressed","true");
- bt.style.cssText="position:absolute;left:10px;bottom:34px;z-index:9;max-width:70%;text-align:left;font-size:12px;padding:3px 10px;border-radius:3px;background:rgba(246,241,231,.96);border:1px solid #5b3fa0;color:#241f18";
+ bt.style.cssText="position:absolute;left:10px;top:8px;z-index:9;max-width:70%;text-align:left;font-size:12px;padding:3px 10px;border-radius:3px;background:rgba(246,241,231,.96);border:1px solid #5b3fa0;color:#241f18";
  function label(){bt.textContent=on?"World v2 preview: on. Click for the classic view. Not drawn yet: figures, cars, builds; click-select.":"Classic view. Click to turn the World v2 preview back on.";}
  stage.appendChild(bt);
  var layer=doc.createElement("div");layer.id="world-labels";layer.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:2";stage.insertBefore(layer,oldLabels||null);
@@ -66,7 +66,7 @@ function start(){
  var labs={};
  function drawLabels(api){
   var want=[],keep={};
-  M.labels({}).forEach(function(l){var o=M.byId(l.id);if(!o||l.layer!=="canon"||o.vis==="private")return;var p=proj(o.x,o.topY+1.5,o.z);want.push({k:"c:"+l.id,text:l.text,x:p&&p[0],y:p&&p[1],sim:false});});
+  M.labels({}).forEach(function(l){var o=M.byId(l.id);if(!o||l.layer!=="canon"||o.vis==="private")return;var p=proj(o.x,o.topY+1.5,o.z);want.push({k:"c:"+l.id,text:l.text+" \u00b7 "+o.evidence,x:p&&p[0],y:p&&p[1],sim:false});});
   (api||[]).forEach(function(l){want.push({k:"a:"+l.id,text:l.text,x:l.x,y:l.y,sim:/simulation$/.test(l.text)});});
   want.forEach(function(l){keep[l.k]=1;var el=labs[l.k];
    if(!el){el=doc.createElement("div");el.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;font:500 11px system-ui,sans-serif;padding:1px 7px;border-radius:3px;will-change:transform;"+(l.sim?"background:#5b3fa0;color:#fff;border:0":(l.k.charAt(0)==="a"?"background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff":"background:rgba(246,241,231,.94);color:#241f18;border:1px solid #d8cfbd"));layer.appendChild(el);labs[l.k]=el;}
