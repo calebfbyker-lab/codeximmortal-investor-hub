@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert"),fs=require("fs"),path=require("path");
 const PANEL=path.join(__dirname,"../../docs/world/game/panel.js");
 const G=require("../../docs/world/game/kernel.js"),T=require("../../docs/world/game/tuning.js"),REG=require("../../docs/crx-agents.json");
-function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title:"",type:"",
+function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title:"",type":"",
  get firstChild(){return n.children[0]||null;},appendChild(c){n.children.push(c);c.parent=n;return c;},removeChild(c){n.children.splice(n.children.indexOf(c),1);return c;},
  setAttribute(k,v){n.attrs[k]=v;},addEventListener(t,f){(n.handlers[t]=n.handlers[t]||[]).push(f);},
  set textContent(v){n._text=String(v);},get textContent(){return n._text+n.children.map(c=>c.textContent).join("");}};return n;}
@@ -10,14 +10,14 @@ function all(n,out){out=out||[];out.push(n);n.children.forEach(c=>all(c,out));re
 function button(root,text){return all(root).find(n=>n.tag==="button"&&n.textContent===text);}
 function click(b){assert.ok(b,"button exists");b.handlers.click.forEach(f=>f({}));}
 async function boot(search,fetchImpl){
-  const host=node("section"),timers=[],fetched=[];
+  const host=node("section"),timers=[],fetched=[],body=node("body");
   global.window=global;global.location={search:search};
-  global.document={readyState:"complete",hidden:false,createElement:node,getElementById:id=>id==="city-section"?host:null,addEventListener(){}};
+  global.document={readyState:"complete",hidden:false,body:body,createElement:node,getElementById:id=>id==="city-section"?host:null,addEventListener(){}};
   global.fetch=fetchImpl||function(u){fetched.push(u);return Promise.resolve({ok:true,json:()=>Promise.resolve(REG)});};
   global.setInterval=function(f){timers.push(f);return timers.length;};global.clearInterval=function(){};
   global.WorldGame=G;global.WorldGameTuning=T;delete global.__game;
   delete require.cache[PANEL];require(PANEL);await new Promise(r=>setImmediate(r));
-  return {host:host,timers:timers,fetched:fetched};}
+  return {host:host,timers:timers,fetched:fetched,body:body};}
 
 test("the panel does nothing without ?game=on",async function(){const e=await boot("?world=on");assert.equal(e.host.children.length,0);assert.equal(e.fetched.length,0);});
 test("with ?game=on it adds one labeled panel with the banner and the simulation-score note",async function(){
@@ -43,6 +43,9 @@ test("the steward can certify a tested item, answer a card, grant and revoke war
   click(button(sec,"Revoke"));assert.equal(s.delegation,null);
   click(button(sec,"trade: running, click to freeze"));assert.equal(s.freeze.trade,true);
   click(button(sec,"Clear fault"));assert.equal(s.houses[2].fault,false);});
+test("with ?world=on it loads the 3D drawing script once, and not otherwise",async function(){
+  const on=await boot("?game=on&world=on");assert.equal(on.body.children.length,1);assert.equal(on.body.children[0].tag,"script");assert.equal(on.body.children[0].src,"world/game/city3d.js");
+  const off=await boot("?game=on");assert.equal(off.body.children.length,0);});
 test("restart builds a fresh game from the same seed",async function(){
   const e=await boot("?game=on&gseed=5");const sec=e.host.children[0];click(button(sec,"Step 10 ticks"));click(button(sec,"Restart"));assert.equal(global.__game.state().tick,0);assert.equal(global.__game.state().seed,5);});
 test("the panel source uses no innerHTML, eval, storage or other network calls",function(){

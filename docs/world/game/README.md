@@ -1,14 +1,17 @@
 # World game kernel (draft)
 
 Pure-logic game kernel for the v2 city, written from docs/GAME-DESIGN.md. It is standalone: it does not use city-agents.js, window.__crx or the classic
-city, and it does not change CityEngine. It reaches the page only as a text panel behind ?game=on (panel.js, loaded by one line in index.html). It draws nothing in
-the 3D city. Nothing here has been run in a browser.
+city, and it does not change CityEngine. It reaches the page as a text panel behind ?game=on (panel.js, loaded by one line in index.html). With ?world=on as well,
+panel.js loads city3d.js, which draws the seven houses in the 3D city through CityAPI. Nothing here has been run in a browser.
 
 Files
 - tuning.js: every number the game uses, with allowed ranges. Overrides come from the address as ?tune=key:value,key:value.
 - kernel.js: houses, agents, Codex cash, Weapon Lab, market, war, kingship and votes, Space-Kinetic Mesh, steward actions, rule checks, view().
 - panel.js: the text-only steward panel. Open the page with ?game=on (add gseed=N for another seed). It fetches crx-agents.json from the same site, the only request it makes.
-- ../../../tools/world_game/kernel.test.js and panel.test.js: node --test tools/world_game/
+- city3d.js: draws the houses in the 3D city (needs ?game=on and ?world=on). Violet blocks in a row at the north edge, default centre x=0, z=-72 (a guess; move it with ?gameplot=X,Z).
+  Height follows Codex cash; small blocks show lab level, a spire shows a Space-Kinetic Mesh, cubes show certified items, a bar shows trust, a pale tower marks the crown, a blinking beam
+  shows a declared war, and every label ends with "simulation". It never changes the game state and uses no gold (gold means "files exist" in the city legend).
+- ../../../tools/world_game/kernel.test.js, panel.test.js and city3d.test.js: node --test tools/world_game/
 - ../../../tools/world_game/harness.js: balance runs over many seeds. node tools/world_game/harness.js 30 30 [tune]
 
 Use
@@ -27,5 +30,5 @@ Decisions made while building (change them in tuning.js or here): a king keeps t
 challengeSeasons seasons before a no-confidence vote; the vote weighs every house equally. Kingship score uses per-member earnings so large houses are not favored.
 Items retire after itemLife ticks so the Weapon Lab keeps turning over.
 
-Not done: drawing houses, items or wars in the 3D city, click-select, the generative AI layer, the engine rule change for Codex cash (this kernel keeps its own state),
-services trading (only items trade), and any balance tuning beyond the first harness runs. The values in tuning.js are untested starting guesses.
+Not done: drawing individual items, agents or wars in more detail, click-select, shadows for the game blocks, the generative AI layer, the engine rule change for Codex cash
+(this kernel keeps its own state), services trading (only items trade), and any balance tuning beyond the first harness runs. The values in tuning.js are untested starting guesses.
