@@ -1,0 +1,40 @@
+name: game-tests
+
+# Runs the world game tests (kernel, panel, 3D layer, v1api hook).
+# Node 22 is used because the quoted glob below needs Node 21 or later.
+# A change to city.js or graph-data.js also runs these tests, because city3d.test.js checks that
+# the district table in docs/world/game/city3d.js still matches those files.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/world/**"
+      - "docs/city.js"
+      - "docs/graph-data.js"
+      - "docs/crx-agents.json"
+      - "tools/world_game/**"
+      - ".github/workflows/game-tests.yml"
+  pull_request:
+    paths:
+      - "docs/world/**"
+      - "docs/city.js"
+      - "docs/graph-data.js"
+      - "docs/crx-agents.json"
+      - "tools/world_game/**"
+      - ".github/workflows/game-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run world game tests
+        run: node --test "tools/world_game/*.test.js"
