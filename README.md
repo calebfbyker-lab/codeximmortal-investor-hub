@@ -33,7 +33,7 @@ Defense-adjacent research prototypes support the credibility of the platform. Th
 ---
 
 ## What CodexImmortal does
-CodexImmortal builds AI systems that organizations can audit and trust, and sells them in five ways. The common thread is that every system keeps a human accountable and leaves a tamper-evident record.
+CodexImmortal builds AI systems that organizations can audit and trust, and sells them in four ways. It also builds defense-adjacent research prototypes, which are not a revenue line today. The common thread is that every system keeps a human accountable and leaves a tamper-evident record.
 
 | Line | What we do | Evidence level today |
 |---|---|---|
@@ -54,6 +54,11 @@ We are one founder, so we lead with consulting and workflow development and trea
 | **Offers listed for sale** | Yes, at [codeximmortal.com](https://codeximmortal.com). 
 | **Planned raise** | $500,000 (low) to $1,500,000 (high); $750,000 base case. Instrument and legal route to be set with counsel. See [Funding](#funding-and-unit-economics) |
 | **Non-dilutive options** | Federal and state grant programs being evaluated; eligibility unconfirmed. See [grants strategy](docs/grants-and-funding.md) |
+
+## Try the city
+The repository's GitHub Pages site is an interactive 3D map of the ecosystem: [calebfbyker-lab.github.io/codeximmortal-investor-hub](https://calebfbyker-lab.github.io/codeximmortal-investor-hub/). Every building carries an evidence label, and the walking figures replay registry entries; they are not observed agent activity.
+
+Adding `?game=on` to the address opens a **simulation** preview of a game with seven houses, drawn in violet in the city. Codex cash in the game is a simulation score, not money, and nothing in it is a claim about real revenue or running agents. The preview is unfinished. The design is in [GAME-DESIGN.md](docs/GAME-DESIGN.md) and the code notes are in [docs/world/game/README.md](docs/world/game/README.md). Its tests run locally with `node --test "tools/world_game/*.test.js"` (Node 21 or later needs the quoted glob); they are not yet part of CI.
 
 ## The proof: run it in 30 seconds
 A governed-agent demo you can run yourself (Python 3.10+, no dependencies, synthetic data only):
@@ -311,6 +316,8 @@ See [Risks and unknowns](docs/risks-and-unknowns.md) for the full list.
 | Plan | [Roadmap](docs/roadmap.md) |
 | Team plan | [Hiring plan](docs/hiring-plan.md) |
 | Non-dilutive funding | [Government grants strategy](docs/grants-and-funding.md) |
+| City and game design (simulation) | [Game design](docs/GAME-DESIGN.md) |
+| City engine notes | [City engine](docs/city-engine.md) |
 
 ## Contact
 Caleb Fedor Byker | [codeximmortal.com](https://codeximmortal.com) | [github.com/calebfbyker-lab](https://github.com/calebfbyker-lab)
