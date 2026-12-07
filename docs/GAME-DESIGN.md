@@ -1,8 +1,23 @@
-# CodexImmortal City v2: game design
+# CodexImmortal city: game design (v1 city)
 
-Status: draft for human review. This file records a plan. Nothing in it is implemented, and it does not change the live page, the engine or canon.
+Status: design for human review, partly implemented. This file is the plan; where the code differs, the code and its tests win. It does not change the engine or canon. See "Implementation status" below for what exists.
 
 Basis: written from docs/city-agents.js, docs/city-engine.js, docs/city-engine.md, docs/crx-agents.json, docs/ARCHITECTURE-V2.md and the blueprints for CI-035, CI-036, CI-042, CI-051, CI-052, CI-058, CI-059, CI-061, CI-066, CI-068 and CI-070. Not read: the draw loop in docs/city.js, docs/city-ui.js, docs/city-labels.js, the definitions of authority levels L0 to L5, the end of the CI-070 v2 blueprint (truncated in my read), and most other CI blueprints (known by file name only). Statements about those are marked unknown. The existing docs/DESIGN.md is the engine design and is not changed by this file.
+
+Direction change (2026-12-07): the game is built on the classic (v1) city, not on the separate v2 renderer. The v2 renderer is no longer loaded by the page. Its files stay in the repo until they are deleted in a later change.
+
+## Implementation status (as of 2026-12-07)
+
+Built, behind ?game=on only:
+
+- Game kernel (docs/world/game/kernel.js, tuning.js): seven houses, Codex cash, Weapon Lab items, market, war under a steward delegation, kingship and votes, Space-Kinetic Mesh cards, steward actions and rule checks.
+- Text steward panel (panel.js).
+- Seven houses drawn in the classic 3D city, with violet labels ending in "simulation" (city3d.js through CityAPI, with v1api.js installing the frame hook).
+- Tests: the kernel, panel, 3D drawing and v1 adapter suites passed on the owner's machine on 2026-12-07 (42 tests, run locally, not in CI).
+
+Seen in a browser: the violet chips and the "Game quarter" label rendered in the classic city (owner screenshot, 2026-12-07). Not yet verified: a played season in the browser, the crown and log, and the console check of the frame hook.
+
+Not built: the building catalog in Appendix A as separate buildings (0 of 41; the Space-Kinetic Mesh and Weapon Lab exist only as house features), drawing of items, agents and wars, click-select of houses, walkers connected to the kernel, the engine rule change for Codex cash (the kernel keeps its own state), the generative AI layer, services trading, and any balance tuning beyond first harness runs. All tuning values are starting guesses.
 
 ## 1. Goal and rules
 
@@ -60,9 +75,9 @@ The houses are the seven groups in docs/crx-agents.json, with 73 registry agents
 
 ## 4. Agents and verbs
 
-Population A: the 73 registry figures. They walk a road graph, hand off along the 19 documented chains (10 microproducts, 7 service units, 2 pipelines) and finish concept items in the Workshop Yard. The pipeline always ends at CRX-080 and waits for a human.
+Population A: the 73 registry figures. They walk a road graph, hand off along the 19 documented chains (10 microproducts, 7 service units, 2 pipelines) and finish concept items in the Workshop Yard. The pipeline always ends at CRX-080 and waits for a human. These are the walkers already in the classic city; the kernel does not use them yet.
 
-Population B: simulation agents. The engine only counts agents per building, so v2 derives named individuals from the building id. They are violet.
+Population B: simulation agents. The engine only counts agents per building, so the game derives named individuals from the building id. They are violet.
 
 Verbs: Plan, Review, Build, Open, Live, Maintain, Evolve, Retire (each tied to an engine event), plus Trade, Buy, Vote, Challenge and Fight.
 
@@ -77,7 +92,7 @@ Not allowed: any verb that touches real systems, real data or real money.
 - Sinks: upkeep for buildings, item decay, market fees, repair after war, and a bleed on hoarded cash above what the economy supports. Without sinks, cash inflates and loses meaning.
 - Prices: sellers set an 'ask', buyers see asks across the city and the steward can compare them. A compliance referee can block a sale.
 - Arsenal: drones, robots, AI swords and weapons are abstract items made in the Weapon Lab (section 8.2). They carry no real-world detail and matter only in the simulated war.
-- Engine changes needed (they need owner review, because the engine's tests protect its limits): allow a clearly labeled codexCash field and an ask field; keep the FORBIDDEN list (payment, wallet, money movement, customer messaging and so on) unchanged; keep the banned-key check for revenue, customer, payment, wallet, salary and profit; add a check that no real currency symbol or link appears.
+- Engine changes needed (they need owner review, because the engine's tests protect its limits): allow a clearly labeled codexCash field and an ask field; keep the FORBIDDEN list (payment, wallet, money movement, customer messaging and so on) unchanged; keep the banned-key check for revenue, customer, payment, wallet, salary and profit; add a check that no real currency symbol or link appears. Until this is approved, the kernel keeps its own state and the engine is untouched.
 
 ## 6. Scores, votes and kingship
 
@@ -230,25 +245,33 @@ All numbers live in one config with allowed ranges. Address parameters can overr
 | Arsenal cap per house | 6 items |
 | Containment fault chance per season | 5% |
 
-## 12. Architecture
+## 12. Architecture (v1 city)
 
-- Game kernel: a pure-logic module (no DOM, WebGL, network or storage), tested in Node, separate from rendering. It reads the engine state and the registry data and produces agents, market, votes and war events.
-- Determinism: seeded random from the engine's generator, not Math.random.
-- Rendering: v2 draws agents and items through its own primitives. It uses no v1 code and no classic __crx state.
-- Registry data: the page loads docs/crx-agents.json and hands it to v2, so the world modules keep their no-network rule.
-- Known dependency: classic city.js still runs under v2 for panels, the list view and click-select until v2 has its own.
-- Prerequisites on the base: match the classic look (needs the fog and exposure values from city.js) and add click-select.
+- Game kernel: a pure-logic module (docs/world/game/kernel.js, tuning.js) with no DOM, WebGL, network or storage, tested in Node and separate from rendering. It is given the registry data and produces houses, items, market, votes and war events. The same seed gives the same game (tested).
+- Rendering: the houses are drawn inside the classic city through window.CityAPI (docs/city-api.js). docs/world/game/city3d.js registers a per-frame hook and draws violet blocks and violet DOM label chips. It never changes the game state.
+- Frame hook: the classic city.js has no frame hook, so docs/world/game/v1api.js wraps fetch when the address has ?game=on, and inserts one statement after the camera line in the text of city.js before it runs. The file on disk is not changed. If the camera line is not found exactly once, or the patched text does not parse, city.js runs unchanged and a warning is logged (window.__v1api.why). Everything is skipped without ?game=on.
+- Registry data: panel.js fetches docs/crx-agents.json (its only request) and hands it to the kernel, so the kernel keeps its no-network rule.
+- Page loading: index.html loads v1api.js and city-api.js only for game mode, and panel.js loads city3d.js. Nothing changes for visitors without ?game=on.
+- Dependencies and risks: the game depends on classic city.js, city-api.js and the camera line anchor. A change to city.js can silently disable the 3D drawing (the text panel still works). The kernel does not use the registry walkers, the engine buildings or window.__crx yet.
+- Not used: the v2 renderer (docs/world/boot.js, camera.js, renderer.js, shaders.js and others). It is no longer loaded and is scheduled for deletion. docs/world/primitives.js is still used by city3d.js and its test.
+- Still missing on the base: click-select of houses and camera presets.
 
-## 13. Build plan
+## 13. Build plan (v1 city)
 
-1. Fix the base: look parity and click-select, verified in your browser.
-2. Kernel and harness: the game kernel plus a headless balance harness, with no drawing.
-3. Vertical slice: two houses with their leaders, a handful of agents, three building types, one season and one small war, played end to end. Exit test: you watch a house win the crown and read why.
-4. Widen one step at a time: more houses, buildings and verbs, each its own pull request with a screenshot from you.
-5. Generative layer: backend, guardrails and red-team tests, behind a fallback to pre-written text.
+Steps 1 to 3 are the original plan, updated. Status words: done, partly, not started.
+
+1. Base: use the classic v1 city and remove v2 from the page. Done (merged 2026-12-07). The look-parity fix in the old plan is no longer needed.
+2. Kernel and harness, no drawing. Done for the kernel and its tests; the balance harness has had only first runs and the values are untuned.
+3. Vertical slice: houses, leaders, buildings, one season and one small war, played end to end, exit test: you watch a house win the crown and read why. Partly: the pieces exist; the played season in a real browser has not been verified.
+4. Integrate with the v1 city, one step per pull request with a screenshot from you: declutter labels and add a fly-to button; anchor each house to a v1 district; click-select; connect the registry walkers (cosmetic tint first, then seeded score input); show Appendix A buildings by tier on the existing canon buildings, keeping their evidence labels; hash-chained season journal and approval flow like the governed-agent demo; a separate read-only real-status panel from claims.csv. Not started.
+5. Widen: more verbs, buildings and tiers, each its own pull request. Not started.
+6. Generative layer: backend, guardrails and red-team tests, behind a fallback to pre-written text. Not started, and it needs owner approval before any work.
+
+The engine rule change for Codex cash (section 5) is a separate reviewed pull request and is not part of any step above.
 
 ## 14. Testing
 
+- Tests run locally with Node (not in CI): node --test "tools/world_game/*.test.js" for the game, and node --test "tools/city_engine/*.test.js" for the engine. On Windows with Node 21 or newer, use the quoted glob; the bare directory form fails.
 - Node harness: thousands of seasons across many seeds. Check that no house wins too often, the king rotates sensibly and cash supply stays bounded.
 - Rule tests: no agent state holds a banned key, no real currency symbol, no unlabeled simulation object, no figure targets CRX-081, every pipeline ends at CRX-080.
 - Space-Kinetic Mesh: it exposes no attack, target or command action, and every escalation card reaches the steward before anything changes.
@@ -260,7 +283,7 @@ All numbers live in one config with allowed ranges. Address parameters can overr
 
 ## 15. Not verified
 
-Nothing here has run. The look-parity fix is blocked on the fog and exposure lines from city.js. The L0 to L5 definitions are unread. The end of the CI-070 v2 blueprint was truncated in my read. House names, leader titles and compliance-referee ids need checking against crx-agents.json. Pacing, tuning values and mobile performance are untested. The mesh values 0.55 and stage 3 come from a blueprint written for a different purpose and may need heavy retuning. CI modules known by name only may not match their names.
+A played season in a real browser, the console check of the frame hook, the real city.js after city-upgrade.js patches it, and the labels at mobile sizes have not been verified. The L0 to L5 definitions are unread. The end of the CI-070 v2 blueprint was truncated in my read. House names, leader titles and compliance-referee ids need checking against crx-agents.json. Pacing, tuning values and mobile performance are untested. The mesh values 0.55 and stage 3 come from a blueprint written for a different purpose and may need heavy retuning. CI modules known by name only may not match their names. The registry ledger ends at CI-053, so any catalog row sourced from a higher CI number is provisional.
 
 ## 16. Open decisions and later list
 
