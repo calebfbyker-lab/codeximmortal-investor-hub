@@ -1,7 +1,7 @@
 /* world/game/panel.js: the text-only steward panel for the game kernel (docs/GAME-DESIGN.md). It does nothing unless the address has ?game=on.
    It loads docs/crx-agents.json from the same site (one static file, the only request it makes), creates a WorldGame from it, and shows the seven houses,
    the steward's choices (certify or refuse items, answer escalation cards, grant or revoke war permission, freeze trade, war or the lab) and the log.
-   With ?world=on it also loads world/game/city3d.js, which draws the houses in the 3D city. It is not part of the classic city; ?game=on works with or without ?world=on.
+   It also loads world/game/city3d.js, which draws the houses in the classic 3D city above through CityAPI (installed by v1api.js).
    Everything it shows is simulation: violet badges, a banner, and "Codex cash" is labeled a simulation score, not money. Registry figures are labeled illustrations.
    Address options: gseed=N (seed), tune=key:value,... (see world/game/tuning.js). Nothing is stored; a restart or reload starts a fresh game from the seed.
    No AI calls, no eval, no innerHTML, no storage. NOT yet run in a real browser. Tests: node --test tools/world_game/ */
@@ -31,7 +31,7 @@ function start(G,T,host,reg){
  var sec=el("section",null,"margin-top:12px;padding:12px;border:1px solid #5b3fa0;border-radius:8px;background:#faf8ff;color:#241f18");
  sec.id="game-panel";sec.setAttribute("aria-label","Game preview, simulation");
  var h2=el("h2","Game preview",null);h2.style.cssText="margin:0 0 4px;font-size:16px";h2.appendChild(badge());sec.appendChild(h2);
- sec.appendChild(el("p",G.BANNER+" Codex cash is a simulation score, not money. Registry figures are illustrations, not running agents. With ?world=on the houses are also drawn in the violet game quarter at the north edge of the 3D city.","margin:0 0 8px;font-size:13px"));
+ sec.appendChild(el("p",G.BANNER+" Codex cash is a simulation score, not money. Registry figures are illustrations, not running agents. The houses are also drawn in the violet game quarter in the 3D city above.","margin:0 0 8px;font-size:13px"));
  var ctl=el("div",null,"margin-bottom:6px"),status=el("p",null,"margin:4px 0;font-size:13px"),live=el("div",null,"position:absolute;left:-9999px"),errBox=el("p",null,"margin:4px 0;font-size:13px;color:#b3261e"),
   houses=el("div",null,"overflow-x:auto"),stew=el("div",null,"margin-top:8px"),logBox=el("div",null,"margin-top:8px;font-size:12px");
  live.setAttribute("aria-live","polite");
@@ -68,5 +68,5 @@ function start(G,T,host,reg){
   for(i=v.log.length-1;i>=0&&i>=v.log.length-12;i--)logBox.appendChild(el("div","t"+v.log[i].tick+" "+v.log[i].cause,null));}
  host.appendChild(sec);render();
  W.__game={state:function(){return s;},render:render};
- if(/[?&]world=on\b/.test(location.search)&&doc.body){var sc=doc.createElement("script");sc.src="world/game/city3d.js";doc.body.appendChild(sc);}}
+ if(doc.body){var sc=doc.createElement("script");sc.src="world/game/city3d.js";doc.body.appendChild(sc);}}
 })();

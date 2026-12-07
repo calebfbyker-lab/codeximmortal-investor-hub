@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert"),fs=require("fs"),path=require("path");
 const PANEL=path.join(__dirname,"../../docs/world/game/panel.js");
 const G=require("../../docs/world/game/kernel.js"),T=require("../../docs/world/game/tuning.js"),REG=require("../../docs/crx-agents.json");
-function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title:"",type":"",
+function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title:"",type:"",
  get firstChild(){return n.children[0]||null;},appendChild(c){n.children.push(c);c.parent=n;return c;},removeChild(c){n.children.splice(n.children.indexOf(c),1);return c;},
  setAttribute(k,v){n.attrs[k]=v;},addEventListener(t,f){(n.handlers[t]=n.handlers[t]||[]).push(f);},
  set textContent(v){n._text=String(v);},get textContent(){return n._text+n.children.map(c=>c.textContent).join("");}};return n;}
@@ -43,9 +43,8 @@ test("the steward can certify a tested item, answer a card, grant and revoke war
   click(button(sec,"Revoke"));assert.equal(s.delegation,null);
   click(button(sec,"trade: running, click to freeze"));assert.equal(s.freeze.trade,true);
   click(button(sec,"Clear fault"));assert.equal(s.houses[2].fault,false);});
-test("with ?world=on it loads the 3D drawing script once, and not otherwise",async function(){
-  const on=await boot("?game=on&world=on");assert.equal(on.body.children.length,1);assert.equal(on.body.children[0].tag,"script");assert.equal(on.body.children[0].src,"world/game/city3d.js");
-  const off=await boot("?game=on");assert.equal(off.body.children.length,0);});
+test("it loads the 3D drawing script whenever the panel starts",async function(){
+  const on=await boot("?game=on");assert.equal(on.body.children.length,1);assert.equal(on.body.children[0].tag,"script");assert.equal(on.body.children[0].src,"world/game/city3d.js");});
 test("restart builds a fresh game from the same seed",async function(){
   const e=await boot("?game=on&gseed=5");const sec=e.host.children[0];click(button(sec,"Step 10 ticks"));click(button(sec,"Restart"));assert.equal(global.__game.state().tick,0);assert.equal(global.__game.state().seed,5);});
 test("the panel source uses no innerHTML, eval, storage or other network calls",function(){
