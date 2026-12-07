@@ -28,7 +28,7 @@
 
 ## Tests
 
-`node --test tools/city_engine/` (Node 20 or newer, no packages): the engine tests, plus `city_dock.test.js`, which checks the dock's helper functions and runs the dock against a small fake page (no real browser) to exercise play, pause, speed, scrub, reset, new seed, sliders and fallbacks.
+`node --test "tools/city_engine/*.test.js"` (no packages). Use the quoted glob on Windows with Node 21 or newer, because the bare directory form `node --test tools/city_engine/` fails there with MODULE_NOT_FOUND. On Node 20 the bare directory form works. It runs the engine tests, plus `city_dock.test.js`, which checks the dock's helper functions and runs the dock against a small fake page (no real browser) to exercise play, pause, speed, scrub, reset, new seed, sliders and fallbacks.
 
 ## Not verified
 
