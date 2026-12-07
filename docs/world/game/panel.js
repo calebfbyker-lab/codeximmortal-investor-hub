@@ -1,10 +1,11 @@
 /* world/game/panel.js: the text-only steward panel for the game kernel (docs/GAME-DESIGN.md). It does nothing unless the address has ?game=on.
    It loads docs/crx-agents.json from the same site (one static file, the only request it makes), creates a WorldGame from it, and shows the seven houses,
    the steward's choices (certify or refuse items, answer escalation cards, grant or revoke war permission, freeze trade, war or the lab) and the log.
-   It also loads world/game/city3d.js, which draws the houses in the classic 3D city above through CityAPI (installed by v1api.js).
+   It also loads world/game/city3d.js, which draws the houses in the classic 3D city above through CityAPI (installed by v1api.js). Each house row has a Fly button
+   that moves the camera to that house through window.__game3d.flyTo (it warns and does nothing if the 3D layer is not ready).
    Everything it shows is simulation: violet badges, a banner, and "Codex cash" is labeled a simulation score, not money. Registry figures are labeled illustrations.
    Address options: gseed=N (seed), tune=key:value,... (see world/game/tuning.js). Nothing is stored; a restart or reload starts a fresh game from the seed.
-   No AI calls, no eval, no innerHTML, no storage. NOT yet run in a real browser. Tests: node --test tools/world_game/ */
+   No AI calls, no eval, no innerHTML, no storage. The panel was seen rendering in Chrome (owner screenshot, 2026-12-07); a played season has not been verified. Tests: node --test "tools/world_game/*.test.js" */
 (function(){
 "use strict";
 if(!/[?&]game=on\b/.test(location.search))return;
@@ -25,13 +26,15 @@ function start(G,T,host,reg){
   b.addEventListener("click",function(){try{fn();}catch(e){warn("action failed: "+e.message);}render();});return b;}
  function houseName(v,id){var i;for(i=0;i<v.houses.length;i++)if(v.houses[i].id===id)return v.houses[i].name;return String(id);}
  function leaderText(id){var i;for(i=0;i<s.agents.length;i++)if(s.agents[i].id===id)return s.agents[i].name+" ("+id+", illustration)";return String(id);}
+ function flyCell(h){var td=el("td",null,"padding:2px 8px;border-bottom:1px solid #eee8f7");
+  td.appendChild(btn("Fly",function(){var g3=W.__game3d;if(!g3||typeof g3.flyTo!=="function"||!g3.flyTo(h.id))warn("3D view not ready");},"Move the camera to "+h.name));return td;}
  function stop(){playing=false;if(timer){W.clearInterval(timer);timer=null;}}
  function advance(n){var i;for(i=0;i<n;i++)G.step(s);}
  function act(a){var r=G.act(s,a);if(r&&r.ok===false)warn(r.reason);return r;}
  var sec=el("section",null,"margin-top:12px;padding:12px;border:1px solid #5b3fa0;border-radius:8px;background:#faf8ff;color:#241f18");
  sec.id="game-panel";sec.setAttribute("aria-label","Game preview, simulation");
  var h2=el("h2","Game preview",null);h2.style.cssText="margin:0 0 4px;font-size:16px";h2.appendChild(badge());sec.appendChild(h2);
- sec.appendChild(el("p",G.BANNER+" Codex cash is a simulation score, not money. Registry figures are illustrations, not running agents. The houses are also drawn in the violet game quarter in the 3D city above.","margin:0 0 8px;font-size:13px"));
+ sec.appendChild(el("p",G.BANNER+" Codex cash is a simulation score, not money. Registry figures are illustrations, not running agents. The houses are also drawn in violet beside their districts in the 3D city above; use Fly to move the camera to one.","margin:0 0 8px;font-size:13px"));
  var ctl=el("div",null,"margin-bottom:6px"),status=el("p",null,"margin:4px 0;font-size:13px"),live=el("div",null,"position:absolute;left:-9999px"),errBox=el("p",null,"margin:4px 0;font-size:13px;color:#b3261e"),
   houses=el("div",null,"overflow-x:auto"),stew=el("div",null,"margin-top:8px"),logBox=el("div",null,"margin-top:8px;font-size:12px");
  live.setAttribute("aria-live","polite");
@@ -48,9 +51,10 @@ function start(G,T,host,reg){
    p=G.problems(s);if(p.length){failed="Rule check failed: "+p[0];stop();}}
   errBox.textContent=failed;
   clear(houses);t=el("table",null,"border-collapse:collapse;font-size:12px;width:100%");r=el("tr");
-  ["House","Leader (game choice)","Score","Codex cash","Arsenal","Lab","Mesh","Wins-losses","Crowns"].forEach(function(h){r.appendChild(el("th",h,"text-align:left;padding:2px 8px;border-bottom:1px solid #c9bfe6"));});t.appendChild(r);
+  ["House","Leader (game choice)","Score","Codex cash","Arsenal","Lab","Mesh","Wins-losses","Crowns","View"].forEach(function(h){r.appendChild(el("th",h,"text-align:left;padding:2px 8px;border-bottom:1px solid #c9bfe6"));});t.appendChild(r);
   for(i=0;i<v.houses.length;i++){c=v.houses[i];r=el("tr");
-   [(v.king===c.id?"\u2605 ":"")+c.name,leaderText(c.leader),String(c.K),String(c.treasury),String(c.arsenal),"L"+c.lab+(c.fault?" fault":""),c.mesh?"yes":"no",c.wins+"-"+c.losses,String(c.crowned)].forEach(function(x){r.appendChild(el("td",x,"padding:2px 8px;border-bottom:1px solid #eee8f7"));});t.appendChild(r);}
+   [(v.king===c.id?"\u2605 ":"")+c.name,leaderText(c.leader),String(c.K),String(c.treasury),String(c.arsenal),"L"+c.lab+(c.fault?" fault":""),c.mesh?"yes":"no",c.wins+"-"+c.losses,String(c.crowned)].forEach(function(x){r.appendChild(el("td",x,"padding:2px 8px;border-bottom:1px solid #eee8f7"));});
+   r.appendChild(flyCell(c));t.appendChild(r);}
   houses.appendChild(t);
   clear(stew);stew.appendChild(el("h3","Steward","margin:0 0 4px;font-size:14px"));
   p=el("p",v.delegation?"War permission "+v.delegation.id+": "+v.delegation.left+" of "+v.delegation.wars+" wars left, until season "+v.delegation.expires+", "+v.delegation.profile+" rules.":"No war permission: no house can declare war.","margin:2px 0;font-size:13px");
