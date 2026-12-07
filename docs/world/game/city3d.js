@@ -1,16 +1,17 @@
-/* world/game/city3d.js: draws the game kernel's seven houses in the World v2 3D city, through the CityAPI of world/cityapi.js. It is loaded by panel.js and only when the address
-   has both ?game=on and ?world=on. With either missing it does nothing. It reads the game state from window.__game.state() every frame and never changes it.
-   Each house is a violet block on a plot in a row at the north edge of the city (default centre x=0, z=-72, north of the War Lab; move it with ?gameplot=X,Z if it overlaps something).
+/* world/game/city3d.js: draws the game kernel's seven houses in the classic 3D city (v1), through window.CityAPI (city-api.js). The frame hook that CityAPI needs
+   in the classic city is installed by v1api.js; this file only registers a frame hook and draws.
+   It is loaded by panel.js and only does something when the address has ?game=on. It reads the game state from window.__game.state() every frame and never changes it.
+   Each house is a violet block on a plot in a row (default centre x=0, z=-72, north of the War Lab district; move it with ?gameplot=X,Z if it overlaps something).
    Height grows with the house's Codex cash (a simulation score, not money). Lab levels stack small blocks beside the house, a Space-Kinetic Mesh adds a thin spire, certified items
-   are small cubes in front, a bar shows trust, a lab fault adds a red-orange block, and the crown is a bright pale tower with a star in the label. A declared war draws a blinking violet beam
-   between the two houses; a war that just ended stays visible for 12 ticks. Labels read "House name . K score . simulation" and take the violet label style.
-   Violet and the word "simulation" mark everything here (docs/DESIGN.md principle 5). Gold is not used: gold means "files exist" in the city's evidence legend.
-   NOT yet run in a real browser: CityAPI has never run on the live page, the plot position is a guess and nothing here casts shadows. Pure helpers are exported for tests (node --test tools/world_game/). */
+   are small cubes in front, a bar shows trust, a lab fault adds a red-orange block, and the crown is a bright pale tower. A declared war draws a blinking violet beam
+   between the two houses; a war that just ended stays visible for 12 ticks. Labels are this file's own violet DOM chips reading "House name . K score . simulation".
+   Violet and the word "simulation" mark everything here. Gold is not used: gold means "files exist" in the city's evidence legend.
+   Works with any CityAPI 1.1. NOT yet run in a real browser. Pure helpers are exported for tests (node --test tools/world_game/). */
 (function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else{root.WorldGame3D=api;api.boot(root);}})(typeof self!=="undefined"?self:this,function(){
 "use strict";
 var DEFAULT_PLOT={x:0,z:-72,sp:12},W_=6,D_=6,
  VIO=[.42,.3,.62],CAP=[.3,.2,.5],BEACON=[.65,.45,1],PAD=[.74,.62,.46],LABC=[.5,.38,.72],FAULT=[.85,.35,.3],BEAM=[.78,.6,1],CROWN=[.85,.78,1],BAR=[.6,.5,.85],RECENT=12;
-function enabled(search){search=String(search||"");return /[?&]game=on\b/.test(search)&&/[?&]world=on\b/.test(search);}
+function enabled(search){return /[?&]game=on\b/.test(String(search||""));}
 function plotFrom(search){var p={x:DEFAULT_PLOT.x,z:DEFAULT_PLOT.z,sp:DEFAULT_PLOT.sp},m=/[?&]gameplot=(-?\d{1,3}),(-?\d{1,3})(?:&|$)/.exec(String(search||""));
  if(m){var x=parseInt(m[1],10),z=parseInt(m[2],10);if(Math.abs(x)<=120&&Math.abs(z)<=120){p.x=x;p.z=z;}}return p;}
 function slot(i,n,plot){return {x:plot.x+(i-(n-1)/2)*plot.sp,z:plot.z};}
@@ -34,19 +35,32 @@ function draw(c,s,plot){var D=c.D,n=s.houses.length,i,h,xz,H,seed,k,cnt,box=c.bo
  pw=s.pending;if(pw&&blink){a=houseIndex(s,pw.att);b=houseIndex(s,pw.def);if(a>=0&&b>=0)beam(c,slot(a,n,plot),slot(b,n,plot),height(s.houses[a])+3,BEAM);}
  if(s.wars&&s.wars.length){w=s.wars[s.wars.length-1];if(s.tick-w.tick<=RECENT){a=houseIndex(s,w.att);b=houseIndex(s,w.def);if(a>=0&&b>=0)beam(c,slot(a,n,plot),slot(b,n,plot),height(s.houses[a])+1.5,CAP);}}
 }
-function syncLabels(API,s,plot,shown){var n=s.houses.length,keep={},i,h,xz,id;
- for(i=0;i<n;i++){h=s.houses[i];xz=slot(i,n,plot);id="game3d-"+h.id;keep[id]=1;API.addLabel(id,labelText(s,h),xz.x,height(h)+5,xz.z);}
- keep["game3d-plot"]=1;API.addLabel("game3d-plot","Game quarter \u00b7 simulation",plot.x,2.5,plot.z+10);
- Object.keys(shown||{}).forEach(function(k){if(!keep[k])API.removeLabel(k);});return keep;}
+function labelCss(){return "position:absolute;left:0;top:0;white-space:nowrap;background:rgba(80,45,140,.85);border:1px solid rgba(200,170,255,.6);border-radius:9px;padding:0 6px;font:10px system-ui,sans-serif;color:#fff;pointer-events:none;will-change:transform";}
+function makeLayer(doc,stage){var l=doc.createElement("div");l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
+function place(e,p){if(p){e.style.display="block";e.style.transform="translate("+p[0].toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,-100%)";}else e.style.display="none";}
+function syncLabels(doc,layer,s,plot,shown,proj){var n=s.houses.length,keep={},i,h,xz,id,e,p;
+ for(i=0;i<n;i++){h=s.houses[i];xz=slot(i,n,plot);id="game3d-"+h.id;keep[id]=1;e=shown[id];
+  if(!e){e=doc.createElement("div");e.style.cssText=labelCss();layer.appendChild(e);shown[id]=e;}
+  if(e.textContent!==labelText(s,h))e.textContent=labelText(s,h);
+  place(e,proj?proj(xz.x,height(h)+5,xz.z):null);}
+ keep["game3d-plot"]=1;e=shown["game3d-plot"];
+ if(!e){e=doc.createElement("div");e.style.cssText=labelCss();layer.appendChild(e);shown["game3d-plot"]=e;}
+ if(e.textContent!=="Game quarter \u00b7 simulation")e.textContent="Game quarter \u00b7 simulation";
+ place(e,proj?proj(plot.x,2.5,plot.z+10):null);
+ Object.keys(shown).forEach(function(k){if(!keep[k]){if(shown[k].parentNode)shown[k].parentNode.removeChild(shown[k]);delete shown[k];}});
+ return shown;}
 function boot(root){var search=(root.location&&root.location.search)||"";
- if(!enabled(search)){root.__game3d={active:function(){return false;},reason:"needs ?game=on and ?world=on"};return;}
- var API=root.CityAPI,plot=plotFrom(search),shown={};
- if(!API||typeof API.onFrame!=="function"){try{console.warn("game 3d: skipped (needs CityAPI from ?world=on)");}catch(e){}
+ if(!enabled(search)){root.__game3d={active:function(){return false;},reason:"needs ?game=on"};return;}
+ var API=root.CityAPI,doc=root.document,plot=plotFrom(search),shown={},layer=null;
+ if(!API||typeof API.onFrame!=="function"||!doc){try{console.warn("game 3d: skipped (needs CityAPI)");}catch(e){}
   root.__game3d={active:function(){return false;},reason:"missing CityAPI"};return;}
+ var stage=doc.getElementById&&doc.getElementById("stage");
+ if(stage)layer=makeLayer(doc,stage);
  root.__game3d={active:function(){return true;},plot:function(){return plot;},
   flyTo:function(id){var g=root.__game&&root.__game.state(),i;if(!g)return false;i=houseIndex(g,id);if(i<0||typeof API.flyTo!=="function")return false;
    var xz=slot(i,g.houses.length,plot);API.flyTo({id:"game3d-"+id,x:xz.x,z:xz.z,w:W_,d3:D_,top:height(g.houses[i])+6,name:g.houses[i].name});return true;}};
  API.onFrame("game3d",function(c){var g=root.__game&&typeof root.__game.state==="function"?root.__game.state():null;
-  if(!g||!Array.isArray(g.houses)||!g.houses.length)return;draw(c,g,plot);shown=syncLabels(API,g,plot,shown);});}
-return {DEFAULT_PLOT:DEFAULT_PLOT,enabled:enabled,plotFrom:plotFrom,slot:slot,height:height,labelText:labelText,draw:draw,syncLabels:syncLabels,boot:boot};
+  if(!g||!Array.isArray(g.houses)||!g.houses.length)return;draw(c,g,plot);
+  if(layer)shown=syncLabels(doc,layer,g,plot,shown,typeof c.proj==="function"?c.proj:null);});}
+return {DEFAULT_PLOT:DEFAULT_PLOT,enabled:enabled,plotFrom:plotFrom,slot:slot,height:height,labelText:labelText,draw:draw,syncLabels:syncLabels,makeLayer:makeLayer,labelCss:labelCss,boot:boot};
 });
