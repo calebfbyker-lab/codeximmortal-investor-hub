@@ -3,6 +3,7 @@
    The page starts paused at tick 0 (or at the seed and tick in the address). While you play or scrub, the address is updated so a state can be shared. Nothing is saved in the browser.
    Everything here is a simulation: it is marked violet and says so. It shows numbers and text only; it does not draw buildings in the 3D scene yet and does not edit city.js.
    Canon names come from NODES; the engine skips any entry whose vis is "private". If the engine or NODES is missing, nothing is added and the page is unchanged.
+   With ?game=on in the address the dock is not built at all: the game preview (world/game/panel.js) replaces it, so the page never shows two simulations at once.
    window.__dock.api (play, pause, setSpeed, getSpeed, reset, newSeed, setPolicy, go) is the control surface used by the city console (city-console.js).
    Pure helpers are exported for tests (node --test tools/city_engine/). The DOM wiring has not been checked in a real browser. */
 (function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else{root.CityDock=api;api.boot(root);}})(typeof self!=="undefined"?self:this,function(){
@@ -18,7 +19,9 @@ function canonFrom(nodes){var out=[],i,n;if(!Array.isArray(nodes))return out;
  for(i=0;i<nodes.length;i++){n=nodes[i];if(!n||n.type==="civic"||n.d==="civic"||typeof n.id!=="string"||typeof n.name!=="string")continue;out.push({id:n.id,name:n.name,d:n.d,vis:n.vis});}
  return out;}
 function readout(s,E){var m=E.summary(s);return "Seed "+s.seed+" \u00b7 tick "+s.tick+" \u00b7 "+m.total+" of "+E.LIMITS.maxActive+" simulated buildings \u00b7 "+m.agents+" simulated agents \u00b7 "+m.archived+" retired";}
+function gameOn(root){return !!(root&&root.location&&/[?&]game=on\b/.test(String(root.location.search||"")));}
 function boot(root){
+ if(gameOn(root))return;
  var doc=root.document,E=root.CityEngine,nodes=null;
  try{nodes=typeof NODES!=="undefined"?NODES:null;}catch(e){nodes=null;}
  if(!doc||!E||!nodes)return;
