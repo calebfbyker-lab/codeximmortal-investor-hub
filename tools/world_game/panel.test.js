@@ -15,7 +15,7 @@ async function boot(search,fetchImpl){
   global.document={readyState:"complete",hidden:false,body:body,createElement:node,getElementById:id=>id==="city-section"?host:null,addEventListener(){}};
   global.fetch=fetchImpl||function(u){fetched.push(u);return Promise.resolve({ok:true,json:()=>Promise.resolve(REG)});};
   global.setInterval=function(f){timers.push(f);return timers.length;};global.clearInterval=function(){};
-  global.WorldGame=G;global.WorldGameTuning=T;delete global.__game;
+  global.WorldGame=G;global.WorldGameTuning=T;delete global.__game;delete global.__game3d;
   delete require.cache[PANEL];require(PANEL);await new Promise(r=>setImmediate(r));
   return {host:host,timers:timers,fetched:fetched,body:body};}
 
@@ -43,6 +43,15 @@ test("the steward can certify a tested item, answer a card, grant and revoke war
   click(button(sec,"Revoke"));assert.equal(s.delegation,null);
   click(button(sec,"trade: running, click to freeze"));assert.equal(s.freeze.trade,true);
   click(button(sec,"Clear fault"));assert.equal(s.houses[2].fault,false);});
+test("each house row has a Fly button that asks the 3D layer to fly to that house",async function(){
+  const e=await boot("?game=on");const sec=e.host.children[0];let got=null;global.__game3d={flyTo:function(id){got=id;return true;}};
+  const fly=all(sec).filter(n=>n.tag==="button"&&n.textContent==="Fly");assert.equal(fly.length,7);
+  click(fly[2]);assert.equal(got,global.__game.state().houses[2].id);
+  const again=all(sec).filter(n=>n.tag==="button"&&n.textContent==="Fly");click(again[5]);assert.equal(got,global.__game.state().houses[5].id);
+  delete global.__game3d;});
+test("the Fly button does nothing harmful when the 3D layer is missing",async function(){
+  const e=await boot("?game=on");const sec=e.host.children[0];const fly=all(sec).filter(n=>n.tag==="button"&&n.textContent==="Fly");assert.equal(fly.length,7);
+  click(fly[0]);assert.equal(all(sec).filter(n=>n.tag==="tr").length,8);});
 test("it loads the 3D drawing script whenever the panel starts",async function(){
   const on=await boot("?game=on");assert.equal(on.body.children.length,1);assert.equal(on.body.children[0].tag,"script");assert.equal(on.body.children[0].src,"world/game/city3d.js");});
 test("restart builds a fresh game from the same seed",async function(){
