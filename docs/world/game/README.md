@@ -12,7 +12,7 @@ Files
 - city3d.js: draws the houses in the classic 3D city. Violet blocks in a row at the north edge, default centre x=0, z=-72 (a guess; move it with ?gameplot=X,Z).
   Height follows Codex cash; small blocks show lab level, a spire shows a Space-Kinetic Mesh, cubes show certified items, a bar shows trust, a pale tower marks the crown, a blinking beam
   shows a declared war, and every label ends with "simulation". It never changes the game state and uses no gold (gold means "files exist" in the city legend).
-- ../../../tools/world_game/kernel.test.js, panel.test.js, city3d.test.js and v1api.test.js: node --test tools/world_game/
+- ../../../tools/world_game/kernel.test.js, panel.test.js, city3d.test.js and v1api.test.js: node --test "tools/world_game/*.test.js" (use the quoted glob; on Node 21 and later the bare directory form fails with MODULE_NOT_FOUND)
 - ../../../tools/world_game/harness.js: balance runs over many seeds. node tools/world_game/harness.js 30 30 [tune]
 
 Use
