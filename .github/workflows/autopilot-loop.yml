@@ -1,0 +1,40 @@
+name: autopilot-loop
+
+# Self-improvement run for the game's automatic steward (docs/world/game/autopilot.js).
+# MANUAL-ONLY for now: the weekly schedule is off until a first manual run has been checked. Re-add a schedule trigger after that.
+# It starts from the policy saved in docs/world/game/learned.json (or the defaults), searches new policies offline with tools/world_game/loop.js,
+# adopts a change only if it passes the hard gates and beats the current policy on separate validation seeds, rolls back if it is worse on fresh seeds,
+# re-runs all game tests on the result, and commits only docs/world/game/learned.json. Simulation only.
+# If branch protection stops the push, the step fails and the file is still attached to the run as an artifact.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Tests before
+        run: node --test "tools/world_game/*.test.js"
+      - name: Run the loop
+        run: node tools/world_game/loop.js --gens 8 --pop 8 --train 12 --val 12 --seasons 20 --seed ${{ github.run_number }} --from docs/world/game/learned.json --out docs/world/game/learned.json
+      - name: Tests after
+        run: node --test "tools/world_game/*.test.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learned
+          path: docs/world/game/learned.json
+      - name: Commit the result
+        run: |
+          git config user.name "autopilot-loop"
+          git config user.email "autopilot-loop@users.noreply.github.com"
+          git add docs/world/game/learned.json
+          git diff --cached --quiet || (git commit -m "autopilot: learned policy from run ${{ github.run_number }}" && git push)
