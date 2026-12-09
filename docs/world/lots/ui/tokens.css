@@ -1,0 +1,40 @@
+:root{
+/* Lots game UI design tokens (spec: design/GAME-UI-SPEC.md). One source of truth: components read these, never raw values. */
+--c-surface-1:#141826;--c-surface-2:#1d2236;--c-surface-3:#2a3050;--c-line:#3a4268;
+--c-text:#f2f4fa;--c-text-2:#aab3c8;--c-text-on-accent:#ffffff;
+--c-accent:#6b4fd6;--c-accent-hi:#8a73ea;--c-sim:#9a82f0;
+--c-good:#3fb37f;--c-warn:#e6a23c;--c-bad:#e0605c;--c-info:#4da3ff;
+--font-ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--t-caption-size:11px;--t-caption-line:14px;--t-caption-weight:500;
+--t-body-size:13px;--t-body-line:18px;--t-body-weight:400;
+--t-label-size:12px;--t-label-line:16px;--t-label-weight:600;--t-label-track:.04em;
+--t-title-size:16px;--t-title-line:22px;--t-title-weight:650;
+--t-display-size:22px;--t-display-line:28px;--t-display-weight:700;
+--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+--r-sm:6px;--r-md:10px;--r-pill:999px;
+--tap-min:40px;--radial-radius:84px;--radial-item:44px;--grid-tile:64px;--hud-margin:12px;
+--icon-1:24px;--icon-2:16px;--icon-3:12px;--icon-stroke:2px;
+--dur-instant:80ms;--dur-fast:120ms;--dur-base:200ms;--dur-slow:320ms;--dur-shake:240ms;
+--ease-out:cubic-bezier(.2,.8,.2,1);--ease-in-out:cubic-bezier(.4,0,.2,1);--ease-spring:cubic-bezier(.34,1.56,.64,1);
+--shadow-1:0 1px 3px rgba(0,0,0,.35);--shadow-2:0 6px 20px rgba(0,0,0,.45);
+--z-world-ui:10;--z-hud:20;--z-menu:30;--z-toast:40;--z-modal:50;
+}
+.lots-ui{font-family:var(--font-ui);font-size:var(--t-body-size);line-height:var(--t-body-line);color:var(--c-text);font-variant-numeric:tabular-nums}
+.lots-ui .t-caption{font-size:var(--t-caption-size);line-height:var(--t-caption-line);font-weight:var(--t-caption-weight);color:var(--c-text-2)}
+.lots-ui .t-label{font-size:var(--t-label-size);line-height:var(--t-label-line);font-weight:var(--t-label-weight);letter-spacing:var(--t-label-track);text-transform:uppercase}
+.lots-ui .t-title{font-size:var(--t-title-size);line-height:var(--t-title-line);font-weight:var(--t-title-weight)}
+.lots-ui .t-display{font-size:var(--t-display-size);line-height:var(--t-display-line);font-weight:var(--t-display-weight)}
+.lots-ui [data-fb="hover"]{transform:translateY(-1px);filter:brightness(1.12);transition:transform var(--dur-fast) var(--ease-out),filter var(--dur-fast) var(--ease-out)}
+.lots-ui [data-fb="pressed"]{transform:scale(.96);transition:transform var(--dur-instant) var(--ease-out)}
+.lots-ui [data-fb="pending"]{opacity:.8;cursor:progress}
+.lots-ui [data-fb="success"]{animation:lots-pulse var(--dur-base) var(--ease-spring)}
+.lots-ui [data-fb="rejected"]{animation:lots-shake var(--dur-shake) var(--ease-in-out);outline:2px solid var(--c-bad)}
+.lots-ui [data-fb="disabled"]{opacity:.45;cursor:not-allowed}
+@keyframes lots-pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes lots-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){
+.lots-ui [data-fb]{animation:none!important;transition:none!important;transform:none!important}
+.lots-ui [data-fb="hover"],.lots-ui [data-fb="pressed"]{filter:brightness(1.25)}
+.lots-ui [data-fb="success"]{background:var(--c-good)}
+.lots-ui [data-fb="rejected"]{background:var(--c-bad)}
+}
