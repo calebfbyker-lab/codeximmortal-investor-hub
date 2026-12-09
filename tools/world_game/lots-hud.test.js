@@ -91,6 +91,13 @@ test("fullscreen: the stage fills the window while the HUD is mounted, F toggles
  b.ctl.openMenu("x",[{id:"a",label:"A",icon:"more",reason:null,run:()=>({ok:true})}],300,300);key(b.doc,"Escape");assert.equal(b.ctl.menu(),null);assert.ok(b.ctl.isFull(),"first Escape only closed the menu");
  key(b.doc,"Escape");assert.ok(!b.ctl.isFull());assert.ok(!/position:fixed/.test(b.doc.stage.style.cssText||""));key(b.doc,"f");assert.ok(b.ctl.isFull());key(b.doc,"F");assert.ok(!b.ctl.isFull());
  const p=boot({mount:{fullscreen:false}});assert.ok(!p.ctl.isFull());assert.ok(!/position:fixed/.test(p.doc.stage.style.cssText||""));b.ctl.stop();p.ctl.stop();b.restore();p.restore();});
+test("layout hardening: the stage sits above the site header, every HUD button resets the page's minimum size, camera chips are icon-only, and the context bar content fits its 400 px",()=>{
+ const b=boot();assert.ok(/z-index:100000/.test(b.doc.stage.style.cssText),"stage z-index");
+ const buttons=all(b.ctl.root).filter(e=>e.tag==="button");assert.ok(buttons.length>20,"buttons "+buttons.length);
+ buttons.forEach(e=>assert.ok(/min-width:/.test(e.style.cssText)&&/min-height:/.test(e.style.cssText),(e.attrs["data-id"]||"?")+" has no minimum size reset"));
+ ["cam:quarter","cam:follow"].forEach(id=>{const n=byId(b.ctl,id);assert.ok(n.children.every(c=>c.tag==="svg"),id+" shows text");assert.ok(n.attrs.title,id+" has no tooltip");});
+ const tiles=b.ctl.nodes.tiles.children,w=t=>Number(/width:(\d+)px/.exec(t.style.cssText)[1]),sum=tiles.reduce((a,t)=>a+w(t),0)+8*(tiles.length-1),fw=byId(b.ctl,"ctx:freewill");
+ assert.equal(w(fw),36);assert.ok(sum+8+36<=400-16-2,"context bar content is "+(sum+44)+" px");b.ctl.stop();b.restore();});
 test("the icon family: every id the game uses has a drawing, all paths are well-formed, and svg() builds a 24 grid stroke icon",()=>{
  assert.ok(IC.names().length>=44,"icons "+IC.names().length);IC.names().forEach(n=>assert.ok(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\- ]+$/.test(IC.PATHS[n]),n+" path"));
  ["eat","sleep","nap","shower","toilet","tv","game","logic","paint","workout","read","relax","cafe","work"].forEach(a=>assert.ok(IC.PATHS[IC.forAct(a)]&&IC.forAct(a)!=="more",a));
