@@ -82,6 +82,7 @@ function mount(root,opts){
    if(!r){n.style.display="none";return;}n.style.display=p[0]==="clock"||p[0]==="score"||p[0]==="ctxbar"||p[0]==="simcard"||p[0]==="build"||p[0]==="toasts"?"block":"flex";
    if(p[0]==="rail")n.style.display="grid";if(p[0]==="ctxbar"||p[0]==="camera"||p[0]==="badge")n.style.display="flex";
    n.style.left=Math.round(r.x)+"px";n.style.top=Math.round(r.y)+"px";n.style.width=Math.round(r.w)+"px";n.style.height=Math.round(r.h)+"px";});
+  var rr=L.rects.rail,cr=L.rects.simcard;if(rr&&cr&&rr.y+rr.h>cr.y-8){N.rail.style.height=Math.max(48,Math.round(cr.y-8-rr.y))+"px";N.rail.style.overflowY="auto";}else N.rail.style.overflowY="hidden";
   N.needs.style.display=L.mode==="compact"?"none":"block";N.cardRole.style.display=L.mode==="compact"?"none":"block";N.cardAct.style.display=L.mode==="compact"?"none":"block";return L;}
  function choose(id){hudSel=id;layer.select(id);suggestKey="";closeMenu();relayout();refresh();return {ok:true};}
  function nearestObj(s,aid){var best=null,bd=1e9,why=null;Sim.state().objs.forEach(function(o){if(o.h!==null&&o.h!==s.h)return;if(Sim.OBJ[o.type].acts.indexOf(aid)<0)return;var r=Sim.reason(s,aid,o);if(r){why=why||r;return;}
