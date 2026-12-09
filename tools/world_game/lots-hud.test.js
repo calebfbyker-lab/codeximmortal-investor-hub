@@ -21,6 +21,7 @@ function boot(o){o=o||{};const doc=mkDoc(o.width,o.height),layer=Layer.create({a
  const root={LotsCity:layer,document:doc,CityAPI:null,setInterval:null};const ctl=Hud.mount(root,Object.assign({now:clk.now,reducedMotion:false},o.mount||{}));return {doc,layer,old,ctl,clk,calls,root,restore:()=>{Sim.queueAct=orig;}};}
 function worldProj(layer){return (x,y,z)=>[x*20+640,z*20+360];}
 function clickAt(b,layer,wx,wz){const px=wx*20+640,py=wz*20+360;fire(b.doc.canvas,"pointerdown",{clientX:px,clientY:py});fire(b.doc.canvas,"pointerup",{clientX:px,clientY:py});b.ctl.frame({proj:worldProj(layer)});}
+function away(){Sim.state().sims.forEach((s,i)=>{if(i>0){s.px=30.5+i;s.py=36.5;}});}
 test("mount adds the HUD over the stage, hides the old panel and takes over layer.hud",()=>{
  const b=boot();assert.ok(b.ctl);assert.ok(b.doc.stage.children.includes(b.ctl.root));assert.equal(b.old.panel.style.display,"none");assert.notEqual(b.layer.hud,b.old);assert.equal(typeof b.layer.hud.refresh,"function");
  assert.equal(Hud.mount({},{}),null);assert.equal(Hud.mount({LotsCity:b.layer,document:{getElementById:()=>null}},{}),null);b.ctl.stop();assert.equal(b.layer.hud,b.old);assert.ok(!b.doc.stage.children.includes(b.ctl.root));b.restore();});
@@ -44,7 +45,7 @@ test("clicking an object in the city opens a radial menu of that object's action
  const s=byId(b.ctl,"slice:eat");assert.equal(s.getAttribute("aria-label"),"Cook a meal");press(s);
  assert.deepEqual(b.calls.pop(),{id:"S0",spec:{id:"eat",obj:fr.id}});assert.equal(b.ctl.menu(),null,"menu closes after a choice");b.restore();});
 test("a slice that cannot run is dimmed, shows the reason in the centre and as a toast, and does nothing",()=>{
- const b=boot(),S=Sim.state(),co=S.objs.find(o=>o.type==="couch"&&o.h===0);co.user="S9";const w=b.layer.toWorld(co.x+.5,co.y+.5);clickAt(b,b.layer,w[0],w[1]);
+ const b=boot(),S=Sim.state(),co=S.objs.find(o=>o.type==="couch"&&o.h===0);co.user="S9";away();const w=b.layer.toWorld(co.x+.5,co.y+.5);clickAt(b,b.layer,w[0],w[1]);
  const relax=byId(b.ctl,"slice:relax");assert.equal(relax.getAttribute("data-fb"),"disabled");const n0=b.calls.length;press(relax);
  assert.equal(b.calls.length,n0);assert.ok(b.ctl.menu(),"menu stays open");assert.ok(/In use/.test(b.ctl.menu().center.textContent),b.ctl.menu().center.textContent);assert.ok(all(b.ctl.nodes.toasts).some(e=>e.textContent==="In use"));b.restore();});
 test("clicking another sim opens a social menu for the selected sim, keeps the selection, and queues the chosen action",()=>{
@@ -61,7 +62,7 @@ test("more than eight options show seven plus a More slice that opens the rest, 
  const t=boot({width:200,height:200});t.ctl.openMenu("Tiny",items.slice(0,5),100,100);assert.equal(t.ctl.menu().lay.mode,"grid");assert.equal(all(t.ctl.root).filter(e=>/^slice:/.test(e.attrs["data-id"]||"")).length,5);b.restore();t.restore();});
 test("keys: Escape closes a menu, digits pick a slice without changing the game speed, outside a menu digits are left alone",()=>{
  const b=boot(),S=Sim.state(),fr=S.objs.find(o=>o.type==="fridge"&&o.h===0),w=b.layer.toWorld(fr.x+.5,fr.y+.5);
- clickAt(b,b.layer,w[0],w[1]);let ev=key(b.doc,"Escape");assert.equal(b.ctl.menu(),null);assert.ok(ev.stopped);
+ away();clickAt(b,b.layer,w[0],w[1]);let ev=key(b.doc,"Escape");assert.equal(b.ctl.menu(),null);assert.ok(ev.stopped);
  const co=S.objs.find(o=>o.type==="couch"&&o.h===0),w2=b.layer.toWorld(co.x+.5,co.y+.5);clickAt(b,b.layer,w2[0],w2[1]);ev=key(b.doc,"2");assert.ok(ev.stopped,"the layer never sees the key");
  assert.deepEqual(b.calls.pop(),{id:"S0",spec:{id:"nap",obj:co.id}});assert.equal(b.ctl.menu(),null);ev=key(b.doc,"3");assert.equal(ev.stopped,false,"no menu, the speed hotkey passes through");b.restore();});
 test("clicking empty ground closes a menu, and clicking directly on a sim leaves it to the sim handler",()=>{
