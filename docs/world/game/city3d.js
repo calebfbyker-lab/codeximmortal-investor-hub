@@ -52,7 +52,7 @@ function draw(c,s,plot){var D=c.D,n=s.houses.length,pos=layout(n,plot),i,h,xz,H,
  if(s.wars&&s.wars.length){w=s.wars[s.wars.length-1];if(s.tick-w.tick<=RECENT){a=houseIndex(s,w.att);b=houseIndex(s,w.def);if(a>=0&&b>=0)beam(c,pos[a],pos[b],height(s.houses[a])+1.5,CAP);}}
 }
 function labelCss(){return "position:absolute;left:0;top:0;white-space:nowrap;background:rgba(80,45,140,.85);border:1px solid rgba(200,170,255,.6);border-radius:9px;padding:0 6px;font:10px system-ui,sans-serif;color:#fff;pointer-events:none;will-change:transform";}
-function makeLayer(doc,stage){var l=doc.createElement("div");l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
+function makeLayer(doc,stage){var l=doc.createElement("div");l.className="game3d-chips";l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
 function place(e,p){if(p){e.style.display="block";e.style.transform="translate("+p[0].toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,-100%)";}else e.style.display="none";}
 function chipWidth(txt){return String(txt).length*5.6+16;}
 function declutter(items){var placed=[],i,j,it,q,y;

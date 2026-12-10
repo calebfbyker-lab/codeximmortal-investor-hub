@@ -7,7 +7,7 @@ name: game-tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, game/lots-world]
     paths:
       - "docs/world/**"
       - "docs/city.js"
