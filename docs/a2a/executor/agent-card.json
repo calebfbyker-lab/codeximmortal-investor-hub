@@ -1,0 +1,45 @@
+{
+  "name": "EXECUTOR",
+  "description": "Runs approved plans in three phases: automated work, a human gate, then an audit stamp. Simulation role: an illustration, not a running agent. The A2A endpoint below is reserved and not live yet.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/a2a/v1/executor",
+      "protocolBinding": "JSONRPC"
+    }
+  ],
+  "provider": {
+    "organization": "CodexImmortal",
+    "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "run-plan",
+      "name": "Run plan",
+      "description": "Executes an approved plan. Pauses at input-required for any human gate, and records an audit stamp when done.",
+      "tags": [
+        "execution",
+        "governance"
+      ]
+    },
+    {
+      "id": "rollback",
+      "name": "Rollback",
+      "description": "Restores the last attested checkpoint when a post-run check fails.",
+      "tags": [
+        "execution",
+        "safety"
+      ]
+    }
+  ]
+}

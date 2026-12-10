@@ -1,0 +1,48 @@
+{
+  "name": "SENTINEL",
+  "description": "Watches the simulated city and swarm for anomalies and scores every spawn event. Simulation role: an illustration, not a running agent. The A2A endpoint below is reserved and not live yet.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/a2a/v1/sentinel",
+      "protocolBinding": "JSONRPC"
+    }
+  ],
+  "provider": {
+    "organization": "CodexImmortal",
+    "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "anomaly-score",
+      "name": "Anomaly score",
+      "description": "Scores a bot, house or spawn event from 0 to 1 against its own history.",
+      "tags": [
+        "monitoring",
+        "scoring"
+      ],
+      "examples": [
+        "Score the spawn event for genome 3f9a"
+      ]
+    },
+    {
+      "id": "threat-motif",
+      "name": "Repeated pattern watch",
+      "description": "Flags a pattern that repeats across episodes so ARCHIVIST can promote it to semantic memory.",
+      "tags": [
+        "monitoring",
+        "memory"
+      ]
+    }
+  ]
+}

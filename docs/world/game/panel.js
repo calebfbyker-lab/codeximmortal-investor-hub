@@ -4,8 +4,8 @@
    It also loads world/game/city3d.js, which draws the houses in the classic 3D city above through CityAPI (installed by v1api.js). Each house row has a Fly button
    that moves the camera to that house through window.__game3d.flyTo (it warns and does nothing if the 3D layer is not ready).
    Everything it shows is simulation: violet badges, a banner, and "Codex cash" is labeled a simulation score, not money. Registry figures are labeled illustrations.
-   Address options: gseed=N (seed), tune=key:value,... (see world/game/tuning.js). Nothing is stored; a restart or reload starts a fresh game from the seed.
-   No AI calls, no eval, no innerHTML, no storage. The panel was seen rendering in Chrome (owner screenshot, 2026-12-07); a played season has not been verified. Tests: node --test "tools/world_game/*.test.js" */
+   Address options: gseed=N (seed), tune=key:value,... (see world/game/tuning.js). If world/game/persist.js is loaded first, the game is saved in this browser only (nothing is sent anywhere); Restart or Forget removes it. Without that file nothing is stored.
+   No AI calls, no eval, no innerHTML; browser storage is touched only by world/game/persist.js. The panel was seen rendering in Chrome (owner screenshot, 2026-12-07); a played season has not been verified. Tests: node --test "tools/world_game/*.test.js" */
 (function(){
 "use strict";
 if(!/[?&]game=on\b/.test(location.search))return;
@@ -19,6 +19,9 @@ ready(function(){
 });
 function start(G,T,host,reg){
  var m=/[?&]gseed=(\d{1,10})/.exec(location.search),seed=m?Number(m[1]):1,tune=T.parse(location.search),s=G.create({seed:seed,registry:reg,tune:tune}),playing=false,timer=null,lastSeason=0,failed="";
+ var P=W.WorldGamePersist&&typeof W.WorldGamePersist.session==="function"?W.WorldGamePersist.session({game:G,seed:seed,tune:tune,registry:reg}):null,saveNote="",saveEl=null;
+ function saveText(r){return r.ok?"Saved in this browser only, at tick "+r.tick+". Restart or Forget removes it.":"Not saved: "+r.reason;}
+ function autoload(){if(!P||!P.has())return;var r=P.load();if(r.ok){s=r.state;saveNote="Loaded the game saved in this browser, at tick "+r.tick+".";}else saveNote="Saved game not loaded: "+r.reason;}
  function el(tag,text,css){var e=doc.createElement(tag);if(text!==null&&text!==undefined)e.textContent=text;if(css)e.style.cssText=css;return e;}
  function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
  function badge(){return el("span","simulation","background:#5b3fa0;color:#fff;border-radius:3px;padding:0 5px;margin-left:6px;font-size:11px");}
@@ -30,7 +33,7 @@ function start(G,T,host,reg){
   td.appendChild(btn("Fly",function(){var g3=W.__game3d;if(!g3||typeof g3.flyTo!=="function"||!g3.flyTo(h.id))warn("3D view not ready");},"Move the camera to "+h.name));return td;}
  function stop(){playing=false;if(timer){W.clearInterval(timer);timer=null;}}
  function advance(n){var i;for(i=0;i<n;i++)G.step(s);}
- function act(a){var r=G.act(s,a);if(r&&r.ok===false)warn(r.reason);return r;}
+ function act(a){var r=G.act(s,a);if(r&&r.ok===false)warn(r.reason);else if(P)P.note(s,a);return r;}
  var sec=el("section",null,"margin-top:12px;padding:12px;border:1px solid #5b3fa0;border-radius:8px;background:#faf8ff;color:#241f18");
  sec.id="game-panel";sec.setAttribute("aria-label","Game preview, simulation");
  var h2=el("h2","Game preview",null);h2.style.cssText="margin:0 0 4px;font-size:16px";h2.appendChild(badge());sec.appendChild(h2);
@@ -42,14 +45,16 @@ function start(G,T,host,reg){
  ctl.appendChild(playBtn);
  ctl.appendChild(btn("Step 10 ticks",function(){advance(10);}));
  ctl.appendChild(btn("Step 1 season",function(){advance(s.tune.seasonTicks);}));
- ctl.appendChild(btn("Restart",function(){stop();s=G.create({seed:seed,registry:reg,tune:tune});lastSeason=0;failed="";},"Start a fresh game from the same seed"));
- [ctl,status,errBox,live,houses,stew,logBox].forEach(function(n){sec.appendChild(n);});
+ if(P){ctl.appendChild(btn("Save now",function(){saveNote=saveText(P.save(s));},"Save this game in this browser only"));ctl.appendChild(btn("Forget saved game",function(){P.forget();saveNote="Saved game removed from this browser.";},"Remove the saved game from this browser"));}
+ ctl.appendChild(btn("Restart",function(){stop();s=G.create({seed:seed,registry:reg,tune:tune});lastSeason=0;failed="";if(P){P.clear();saveNote="";}},"Start a fresh game from the same seed"));
+ saveEl=el("p",null,"margin:4px 0;font-size:12px;color:#5b3fa0");
+ [ctl,status,errBox].concat(P?[saveEl]:[],[live,houses,stew,logBox]).forEach(function(n){sec.appendChild(n);});
  function render(){var v=G.view(s),i,t,r,td,c,it,p,row,k;
   playBtn.textContent=playing?"Pause":"Play";
   status.textContent="Seed "+seed+", tick "+v.tick+", season "+v.season+", crown: "+(v.king?houseName(v,v.king):"not yet awarded");
-  if(v.season!==lastSeason){lastSeason=v.season;live.textContent="Season "+v.season+" began. Crown: "+(v.king?houseName(v,v.king):"none yet")+".";
+  if(v.season!==lastSeason){lastSeason=v.season;if(P&&v.tick>0)saveNote=saveText(P.save(s));live.textContent="Season "+v.season+" began. Crown: "+(v.king?houseName(v,v.king):"none yet")+".";
    p=G.problems(s);if(p.length){failed="Rule check failed: "+p[0];stop();}}
-  errBox.textContent=failed;
+  errBox.textContent=failed;saveEl.textContent=saveNote;
   clear(houses);t=el("table",null,"border-collapse:collapse;font-size:12px;width:100%");r=el("tr");
   ["House","Leader (game choice)","Score","Codex cash","Arsenal","Lab","Mesh","Wins-losses","Crowns","View"].forEach(function(h){r.appendChild(el("th",h,"text-align:left;padding:2px 8px;border-bottom:1px solid #c9bfe6"));});t.appendChild(r);
   for(i=0;i<v.houses.length;i++){c=v.houses[i];r=el("tr");
@@ -70,7 +75,7 @@ function start(G,T,host,reg){
    p.appendChild(btn("Certify",function(){act({type:"certify",id:x.id});}));p.appendChild(btn("Refuse",function(){act({type:"refuse",id:x.id});}));stew.appendChild(p);})(it);}
   clear(logBox);logBox.appendChild(el("h3","Log (latest first)","margin:0 0 4px;font-size:14px"));
   for(i=v.log.length-1;i>=0&&i>=v.log.length-12;i--)logBox.appendChild(el("div","t"+v.log[i].tick+" "+v.log[i].cause,null));}
- host.appendChild(sec);render();
+ host.appendChild(sec);autoload();render();
  W.__game={state:function(){return s;},render:render};
  if(doc.body){var sc=doc.createElement("script");sc.src="world/game/city3d.js";doc.body.appendChild(sc);}}
 })();
