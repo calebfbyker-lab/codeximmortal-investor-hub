@@ -40,6 +40,9 @@ function create(opts){
  var scale=opts.scale||1.2,center=opts.center||[0,-92],speed=opts.simMinutesPerSecond===undefined?4:opts.simMinutesPerSecond,api=opts.api||null;
  var ox=24-center[0]/scale,oz=21-center[1]/scale;
  var acc=0,rects=[],lastCrown=null,frames=0,sel="S0",L=null,pending=null,prevSpeed=4,follow=false,fps=0,lastTm=null,verts=0;
+ var shown={},boxes=[],declutter=!!opts.declutter;
+ function labelBox(px,py,t){var w=Math.min(260,t.length*6.2+16);return {x:px-w/2,y:py-10,w:w,h:20};}
+ function hit(a,b){return a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+b.h+2&&b.y<a.y+a.h+2;}
  Sim.newGame(opts.seed||7);
  function toWorld(tx,ty){return [(tx-ox)*scale,(ty-oz)*scale];}
  function applyStamps(){
@@ -56,12 +59,28 @@ function create(opts){
  function find(id){var S=Sim.state(),i;for(i=0;i<S.sims.length;i++)if(S.sims[i].id===id)return S.sims[i];return null;}
  function select(id){if(find(id))sel=id;return sel;}
  function house(i){var P=Sim.HPOS[i],w=toWorld(P[0]+3.5,P[1]+3);return {x:w[0],z:w[1]};}
- function refreshLabels(){
+ function refreshLabels(c){
   if(!api||typeof api.addLabel!=="function")return;
-  var S=Sim.state(),i;
-  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=toWorld(s.px,s.py);api.addLabel("lots-"+s.id,Sim.nm(s)+" \u00b7 "+actLabel(s)+" \u00b7 simulation",w[0],scale*2.2,w[1]);}
-  Sim.ZONES.forEach(function(z,zi){var w=toWorld(z.x+z.w/2,z.y+z.h/2);api.addLabel("lots-zone-"+zi,z.n+" \u00b7 simulation",w[0],scale*3.2,w[1]);});
-  if(S.crown.house!==null){var h=house(S.crown.house);api.addLabel("lots-crown","Crown \u00b7 "+S.houses[S.crown.house].n+" \u00b7 simulation",h.x,scale*7,h.z);}}
+  var S=Sim.state(),i,cand=[];
+  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=toWorld(s.px,s.py);
+   cand.push({id:"lots-"+s.id,t:Sim.nm(s)+" \u00b7 "+actLabel(s)+" \u00b7 simulation",x:w[0],y:scale*2.2,z:w[1],
+    p:s.id===sel?100:(s.path&&s.path.length?45:s.act?35:20)});}
+  Sim.ZONES.forEach(function(z,zi){var w=toWorld(z.x+z.w/2,z.y+z.h/2);
+   cand.push({id:"lots-zone-"+zi,t:z.n+" \u00b7 simulation",x:w[0],y:scale*3.2,z:w[1],p:60});});
+  if(S.crown.house!==null){var h=house(S.crown.house);
+   cand.push({id:"lots-crown",t:"Crown \u00b7 "+S.houses[S.crown.house].n+" \u00b7 simulation",x:h.x,y:scale*7,z:h.z,p:90});}
+  if(!declutter||!c||typeof c.proj!=="function"){cand.forEach(function(k){api.addLabel(k.id,k.t,k.x,k.y,k.z);});return;}
+  cand.forEach(function(k){var p=c.proj(k.x,k.y,k.z);k.sx=p?p[0]:null;k.sy=p?p[1]:null;if(shown[k.id])k.p+=5;});
+  cand.sort(function(a,b){return b.p-a.p||(a.id<b.id?-1:1);});
+  var acc2=[],keep={};
+  cand.forEach(function(k){
+   if(k.sx===null||k.sx<-40||k.sy<-30||(c.W&&k.sx>c.W+40)||acc2.length>=18)return;
+   var b=labelBox(k.sx,k.sy,k.t),ok=true,j;
+   for(j=0;j<acc2.length;j++)if(hit(b,acc2[j])){ok=false;break;}
+   if(!ok)return;
+   b.id=k.id;b.text=k.t;acc2.push(b);keep[k.id]=1;api.addLabel(k.id,k.t,k.x,k.y,k.z);});
+  cand.forEach(function(k){if(!keep[k.id]&&shown[k.id]&&typeof api.removeLabel==="function")api.removeLabel(k.id);});
+  shown=keep;boxes=acc2;}
  function rect(c,tx,ty,tw,th,y,h,col,m){var w=toWorld(tx+tw/2,ty+th/2);c.box(c.D,w[0],y,w[1],tw*scale,h,th*scale,col,m||M0);}
  function ground(c){var D=c.D,m=toWorld(24,21),r=toWorld(24,20),a=toWorld(24,18.5),b=toWorld(24,21.5),S=scale;
   c.box(D,m[0],0,m[1],(Sim.W+8)*S,.05,(Sim.H+8)*S,[.47,.62,.36],[MF,3,0,0]);
@@ -133,10 +152,10 @@ function create(opts){
   var S=Sim.state();
   frames++;
   if(typeof c.tm==="number"){if(lastTm!==null){var dt=c.tm-lastTm;if(dt>0&&dt<1)fps=fps?fps*.9+(1/dt)*.1:1/dt;}lastTm=c.tm;}
-  if(frames%3===1)refreshLabels();
+  if(frames%3===1)refreshLabels(c);
   if(S.crown.house!==null&&S.crown.house!==lastCrown){
    if(typeof c.fly==="function"){var h=house(S.crown.house);c.fly({id:"lots-crown",x:h.x,z:h.z,w:8*scale,d:7*scale,d3:7*scale,top:14,name:S.houses[S.crown.house].n});}
-   lastCrown=S.crown.house;refreshLabels();}
+   lastCrown=S.crown.house;refreshLabels(c);}
   if(follow&&frames%90===0)flyToSim(sel);
   if(L&&L.hud&&frames%20===0)L.hud.refresh();}
  function flyToSim(id){var s=find(id);if(!s||!api||typeof api.flyTo!=="function")return false;var w=toWorld(s.px,s.py);
@@ -167,7 +186,7 @@ function create(opts){
  L={version:"2.1",sim:Sim,scale:scale,center:center,state:function(){return Sim.state();},toWorld:toWorld,stamp:stamp,stamped:function(){return rects.length;},newGame:newGame,
   tick:tick,draw:draw,drawWorld:drawWorld,drawFigures:drawFigures,agent:agent,role:role,walk:walk,attach:attach,setSpeed:setSpeed,getSpeed:function(){return speed;},
   select:select,selected:function(){return sel;},flyToSim:flyToSim,flyToQuarter:flyToQuarter,diag:diag,report:report,bindInput:bindInput,
-  setFollow:function(b){follow=!!b;return follow;},getFollow:function(){return follow;},hud:null};
+  setFollow:function(b){follow=!!b;return follow;},getFollow:function(){return follow;},labelsShown:function(){return boxes.slice();},hud:null};
  return L;}
 function createHud(layer,doc,stage){
  var Sm=layer.sim,sel=layer.selected(),open=true,tgt=null,ref={},simBtns={},spBtns=[],body=mk(doc,"div","padding:6px 8px");
@@ -246,7 +265,7 @@ function install(root){
  if(!/[?&]game=on\b/.test(search))return null;
  var api=root.CityAPI;
  if(!api||typeof api.onTick!=="function"||typeof api.onFrame!=="function")return null;
- var layer=create({api:api,center:plotFrom(search)});
+ var layer=create({api:api,center:plotFrom(search),declutter:true});
  if(!layer.attach(api))return null;
  try{if(root.WorldLayout&&typeof root.NODES!=="undefined"&&root.NODES){var lay=root.WorldLayout.layout(root.NODES);
   if(lay&&lay.placed&&lay.placed.length)layer.stamp(lay.placed);}}catch(e){}
