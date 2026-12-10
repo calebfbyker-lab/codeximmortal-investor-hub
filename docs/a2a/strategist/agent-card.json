@@ -1,0 +1,48 @@
+{
+  "name": "STRATEGIST",
+  "description": "Plans missions, allocates compute and proposes spawn orders for the simulated swarm. Simulation role: an illustration, not a running agent. The A2A endpoint below is reserved and not live yet.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/a2a/v1/strategist",
+      "protocolBinding": "JSONRPC"
+    }
+  ],
+  "provider": {
+    "organization": "CodexImmortal",
+    "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "mission-plan",
+      "name": "Mission plan",
+      "description": "Turns a goal into a ranked list of tasks using semantic, episodic and procedural memory.",
+      "tags": [
+        "planning",
+        "memory"
+      ],
+      "examples": [
+        "Plan next week's build order for house 3"
+      ]
+    },
+    {
+      "id": "spawn-order",
+      "name": "Spawn order",
+      "description": "Proposes a child genome. Subject to depth cap 5, branching cap 4, the poison gate and the human gate.",
+      "tags": [
+        "evolution",
+        "governance"
+      ]
+    }
+  ]
+}

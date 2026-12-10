@@ -1,0 +1,57 @@
+{
+  "name": "ARCHIVIST",
+  "description": "Owns memory and lineage: records, promotes, compresses and audits what the swarm learns. Simulation role: an illustration, not a running agent. The A2A endpoint below is reserved and not live yet.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/a2a/v1/archivist",
+      "protocolBinding": "JSONRPC"
+    }
+  ],
+  "provider": {
+    "organization": "CodexImmortal",
+    "url": "https://calebfbyker-lab.github.io/codeximmortal-investor-hub/"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "memory-recall",
+      "name": "Memory recall",
+      "description": "Returns a bounded packet of facts, similar episodes, procedures and skills for a task.",
+      "tags": [
+        "memory",
+        "retrieval"
+      ],
+      "examples": [
+        "Recall episodes similar to a failed lockdown"
+      ]
+    },
+    {
+      "id": "lineage-verify",
+      "name": "Lineage verify",
+      "description": "Checks that a genome or ledger entry hash-chains back to its parent without a break.",
+      "tags": [
+        "lineage",
+        "audit"
+      ]
+    },
+    {
+      "id": "memory-promote",
+      "name": "Memory promote",
+      "description": "Promotes an episode to a procedure or skill only after repeated benchmark success.",
+      "tags": [
+        "memory",
+        "governance"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "note": "simulation roles; endpoints reserved, not live",
+  "agents": [
+    {
+      "id": "sentinel",
+      "name": "SENTINEL",
+      "card": "a2a/sentinel/agent-card.json",
+      "sha3": "8bb2e9bf093207d7d805d1c050f77e3f5278154ba12c0f83dec62187a2ee9036",
+      "status": "simulation, endpoint not live"
+    },
+    {
+      "id": "strategist",
+      "name": "STRATEGIST",
+      "card": "a2a/strategist/agent-card.json",
+      "sha3": "8c99158a53a13b37abd0f96279f0968a116e3515b23d6ae82f9c8abd99819ad3",
+      "status": "simulation, endpoint not live"
+    },
+    {
+      "id": "archivist",
+      "name": "ARCHIVIST",
+      "card": "a2a/archivist/agent-card.json",
+      "sha3": "da6e0f39ff8298e60d738d5ce811fb4a1378d192d532de63719498b1f921acb2",
+      "status": "simulation, endpoint not live"
+    },
+    {
+      "id": "executor",
+      "name": "EXECUTOR",
+      "card": "a2a/executor/agent-card.json",
+      "sha3": "a8ecb5ab6ee2a82ddde12c6acdbdfced8fc5d7d3e884d453f78dc279d9e8f7ca",
+      "status": "simulation, endpoint not live"
+    }
+  ],
+  "chain": "2f53454bbd96ba02b799f3115491e33c160e1dce9cc832a862b830e735be914c"
+}
