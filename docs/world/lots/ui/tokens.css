@@ -24,6 +24,7 @@
 body:has(#lots-hud) #lens,body:has(#lots-hud) #home,body:has(#lots-hud) #stage .hint{display:none!important}
 body:has(#lots-hud) #quality{top:48px!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
 body:has(#lots-hud) #game-launch{top:48px!important;bottom:auto!important;right:auto!important;left:calc(50% + 64px)!important}
+body:has(#lots-hud) .game3d-chips{display:none!important}
 .lots-ui .t-caption{font-size:var(--t-caption-size);line-height:var(--t-caption-line);font-weight:var(--t-caption-weight);color:var(--c-text-2)}
 .lots-ui .t-label{font-size:var(--t-label-size);line-height:var(--t-label-line);font-weight:var(--t-label-weight);letter-spacing:var(--t-label-track);text-transform:uppercase}
 .lots-ui .t-title{font-size:var(--t-title-size);line-height:var(--t-title-line);font-weight:var(--t-title-weight)}

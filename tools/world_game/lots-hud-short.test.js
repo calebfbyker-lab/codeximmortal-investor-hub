@@ -22,3 +22,6 @@ test("tokens.css hides the page's own chips that clash with the HUD, moves Quali
  const css=fs.readFileSync(path.join(__dirname,"../../docs/world/lots/ui/tokens.css"),"utf8");
  assert.ok(/body:has\(#lots-hud\) #lens[\s\S]*display:none!important/.test(css));assert.ok(/body:has\(#lots-hud\) #home/.test(css)&&/body:has\(#lots-hud\) #stage \.hint/.test(css));
  assert.ok(/body:has\(#lots-hud\) #quality\{[^}]*top:48px/.test(css));assert.ok(/body:has\(#lots-hud\) #game-launch\{[^}]*top:48px/.test(css));assert.ok(!/#game-launch\{[^}]*display:none/.test(css));});
+test("the kernel's floating house chips are hidden while the HUD is up, and its chip layer carries the class the rule targets",()=>{
+ const css=fs.readFileSync(path.join(__dirname,"../../docs/world/lots/ui/tokens.css"),"utf8"),c3=fs.readFileSync(path.join(__dirname,"../../docs/world/game/city3d.js"),"utf8");
+ assert.ok(/body:has\(#lots-hud\) \.game3d-chips\{[^}]*display:none!important/.test(css));assert.ok(c3.includes('l.className="game3d-chips"'),"city3d does not mark its chip layer");});
