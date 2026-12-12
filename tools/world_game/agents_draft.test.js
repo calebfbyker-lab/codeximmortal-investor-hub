@@ -40,6 +40,7 @@ test('a large file is clipped head and tail, and a draft anchored in the visible
  assert.ok(rf.files[0].content.length<=8200);assert.match(rf.files[0].content,/var head=1;/);assert.match(rf.files[0].content,/var tail=2;/);assert.match(rf.files[0].content,/middle omitted/);
  const out=await D.draft({root:r,goal:'tidy docs/big.js',files:['docs/big.js'],fetchImpl:fake({title:'t',reason:'r',edits:[{path:'docs/big.js',find:'var tail=2;',replace:'var tail=3;'}]})});
  assert.strictEqual(out.ok,true);});
+
 test('the command line accepts a goal, files and --write, and gets past parsing (exit 2, model unreachable, no file written)',function(){
  const r=tmp();
  const out=path.join(r,'out.json');
