@@ -22,7 +22,10 @@ test('policy blocks protected paths, traversal, existing tests, package files an
  assert.match(bad('docs/package.json')[0],/denied/);assert.match(bad('docs/world/lots/brain.json')[0],/denied/);assert.match(bad('docs/world/proposals/p.md')[0],/denied/);
  assert.match(bad('README.md')[0],/outside the allowed/);
  assert.deepStrictEqual(X.checkPolicy(P(ADD)),[]);
- assert.match(X.checkPolicy(P([{path:'docs/a.js',find:'a'}]))[0],/either create, or find and replace/);
+ assert.match(X.checkPolicy(P([{path:'docs/a.js',find:'a'}]))[0],/exactly one of/);
+ assert.match(X.checkPolicy(P([{path:'docs/a.js',append:'x',create:'y'}]))[0],/exactly one of/);
+ assert.match(X.checkPolicy(P([{path:'docs/x.test.js',append:'x'}]))[0],/existing tests cannot be edited/);
+ assert.deepStrictEqual(X.checkPolicy(P([{path:'docs/a.js',append:'// more\n'}])),[]);
  assert.match(X.checkPolicy(P([]))[0],/no edits/);});
 test('protected paths cannot be unlocked by a caller policy',function(){
  const why=X.checkPolicy(P([{path:'knowledge/x.md',create:'x'}]),{allow:['knowledge/','docs/'],deny:[]});assert.match(why[0],/protected/);});
@@ -79,3 +82,17 @@ test('a pass is exported as a message and a patch under knowledge/local/proposal
  assert.match(fs.readFileSync(path.join(r,e.patch),'utf8'),/exports\.g/);
  assert.strictEqual(fs.readFileSync(path.join(r,'docs/a.js'),'utf8'),'exports.f=function(){return 1;};\n');
  const out=cp.execFileSync('git',['status','--porcelain','--ignored'],{cwd:r}).toString();assert.ok(!/docs\/a\.js/.test(out));});
+test('append adds text at the end, inserts a missing newline, keeps CRLF files consistent, and needs an existing file',function(){
+ const r=repo();
+ put(r,'docs/n.md','no newline at end');put(r,'docs/c.md','line one\r\nline two\r\n');
+ const a=X.applyEdits(r,[{path:'docs/n.md',append:'## New\ntext'},{path:'docs/c.md',append:'## New\ntext\n'},{path:'docs/a.js',append:'exports.z=1;'}]);
+ assert.deepStrictEqual(a.errs,[]);
+ assert.strictEqual(a.mem['docs/n.md'],'no newline at end\n## New\ntext\n');
+ assert.strictEqual(a.mem['docs/c.md'],'line one\r\nline two\r\n## New\r\ntext\r\n');
+ assert.strictEqual(a.mem['docs/a.js'],'exports.f=function(){return 1;};\nexports.z=1;\n');
+ assert.match(X.applyEdits(r,[{path:'docs/none.md',append:'x'}]).errs[0],/file not found/);
+ assert.match(X.applyEdits(r,[{path:'docs/a.js',append:'}}}'}]).errs[0],/would not parse/);});
+test('an appended section runs through the whole sandbox as a pass with a patch',{skip:!hasGit&&'git not available'},function(){
+ const r=repo(),res=X.runProposal(r,P([{path:'docs/a.js',append:'exports.g=function(){return 2;};'}]),{tmpRoot:tmp()});
+ assert.strictEqual(res.verdict,'pass',JSON.stringify(res.reasons));assert.match(res.patch,/\+exports\.g=function\(\)\{return 2;\};/);
+ assert.strictEqual(fs.readFileSync(path.join(r,'docs/a.js'),'utf8'),'exports.f=function(){return 1;};\n');});

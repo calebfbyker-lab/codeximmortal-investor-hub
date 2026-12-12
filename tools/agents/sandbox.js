@@ -1,5 +1,5 @@
 /* tools/agents/sandbox.js: tries a proposed change in a THROWAWAY COPY of the repo and reports whether it is safe to look at. It never changes your files.
-   A proposal is a list of exact edits (find this once, replace it; or create a new file). Steps:
+   A proposal is a list of exact edits (find this once, replace it; append text to the end of a file; or create a new file). Steps:
      1. check the proposal against the rules: only allowed folders; never .git, .github, knowledge/, tools/knowledge, tools/agents, existing tests, package files, brain.json
      2. copy the files git knows about (including your uncommitted changes) into a temp folder and commit them there as the baseline
      3. run every test file; the baseline must be green, otherwise it refuses
@@ -12,7 +12,7 @@ const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_p
 const L=require('./llm.js'),R=require('./render.js');
 const S=function(n){return {type:'string',maxLength:n};};
 const PROPOSAL_SCHEMA={type:'object',required:['title','reason','edits'],additionalProperties:false,properties:{title:S(120),reason:S(400),expected:S(300),
- edits:{type:'array',maxItems:5,items:{type:'object',required:['path'],additionalProperties:false,properties:{path:S(200),find:S(20000),replace:S(20000),create:S(20000)}}}}};
+ edits:{type:'array',maxItems:5,items:{type:'object',required:['path'],additionalProperties:false,properties:{path:S(200),find:S(20000),replace:S(20000),create:S(20000),append:S(20000)}}}}};
 const HARD=[/^\.git(\/|$)/,/^\.github\//,/^knowledge\//,/^tools\/(knowledge|agents)\//];
 const DEFAULT_POLICY={allow:['docs/'],deny:[/^tools\//,/(^|\/)package(-lock)?\.json$/,/(^|\/)node_modules\//,/^docs\/world\/proposals\//,/(^|\/)brain\.json$/],maxBytes:60000};
 function clip(s,n){s=String(s);return s.length>n?s.slice(0,n-3)+'...':s;}
@@ -27,13 +27,13 @@ function checkPolicy(proposal,policy){
  if(!proposal.edits.length)why.push('the proposal has no edits');
  proposal.edits.forEach(function(e,i){
   const n=normPath(e.path);if(n.reason){why.push(n.reason);return;}
-  const p=n.p,hasC=typeof e.create==='string',hasF=typeof e.find==='string'&&typeof e.replace==='string';
-  bytes+=(e.create||'').length+(e.find||'').length+(e.replace||'').length;
-  if(hasC===hasF)why.push('edit '+(i+1)+': give either create, or find and replace');
+  const p=n.p,hasC=typeof e.create==='string',hasA=typeof e.append==='string',hasF=typeof e.find==='string'&&typeof e.replace==='string';
+  bytes+=(e.create||'').length+(e.append||'').length+(e.find||'').length+(e.replace||'').length;
+  if((hasC?1:0)+(hasA?1:0)+(hasF?1:0)!==1)why.push('edit '+(i+1)+': give exactly one of: create, append, or find and replace');
   if(HARD.some(function(re){return re.test(p);}))why.push(p+': protected, agents cannot change it');
   else if(!pol.allow.some(function(a){return p.indexOf(a)===0;}))why.push(p+': outside the allowed folders ('+pol.allow.join(', ')+')');
   else if(pol.deny.some(function(re){return re.test(p);}))why.push(p+': denied by policy');
-  if(hasF&&/\.test\.js$/.test(p))why.push(p+': existing tests cannot be edited');});
+  if((hasF||hasA)&&/\.test\.js$/.test(p))why.push(p+': existing tests cannot be edited');});
  if(bytes>pol.maxBytes)why.push('the edits are larger than '+pol.maxBytes+' characters');
  return why.filter(function(x,i){return why.indexOf(x)===i;});}
 function git(dir,args,extra){return cp.execFileSync('git',['-c','core.autocrlf=false','-c','user.email=agent@local','-c','user.name=agent','-c','commit.gpgsign=false'].concat(args),Object.assign({cwd:dir,maxBuffer:256*1024*1024,stdio:['ignore','pipe','pipe']},extra)).toString('utf8');}
@@ -66,6 +66,10 @@ function applyEdits(dir,edits){
  edits.forEach(function(e){
   const p=e.path,cur=get(p);
   if(typeof e.create==='string'){if(cur!==null)errs.push(p+': already exists, create is only for new files');else mem[p]=e.create;return;}
+  if(typeof e.append==='string'){
+   if(cur===null){errs.push(p+': file not found');return;}
+   const crlf=cur.indexOf('\r\n')>=0,nl=crlf?'\r\n':'\n',txt=crlf?e.append.replace(/\r?\n/g,'\r\n'):e.append;
+   mem[p]=cur+(cur.length&&!/\n$/.test(cur)?nl:'')+txt+(/\n$/.test(txt)?'':nl);return;}
   if(cur===null){errs.push(p+': file not found');return;}
   if(!e.find){errs.push(p+': the find text is empty');return;}
   const crlf=cur.indexOf('\r\n')>=0,fix=function(s){return crlf?s.replace(/\r?\n/g,'\r\n'):s;},f=fix(e.find),r=fix(e.replace);

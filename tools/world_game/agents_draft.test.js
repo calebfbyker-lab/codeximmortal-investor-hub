@@ -49,3 +49,34 @@ test('the command line accepts a goal, files and --write, and gets past parsing 
  assert.strictEqual(res.status,2,res.stdout+res.stderr);
  assert.match(res.stderr,/did not produce a usable draft/);
  assert.ok(!fs.existsSync(out));});
+
+const seq=function(replies,bodies){let n=0;return async function(url,init){bodies.push(JSON.parse(init.body));const p=replies[Math.min(n++,replies.length-1)];return {ok:true,json:async function(){return {message:{content:JSON.stringify(p)}};}};};};
+const README='# Game\n\nSome intro text.\n\nDecisions made while building (change them in tuning.js or here): a king keeps the crown for at least kingSeasons seasons.\n\nMore text.\n';
+test('nearestLine finds the real prose line when the model invented a markdown heading and trailing colon',function(){
+ const n=D.nearestLine(README,'## Decisions made while building (change them in tuning.js or here):');
+ assert.match(n,/^Decisions made while building \(change them in tuning\.js or here\): a king keeps/);
+ assert.strictEqual(D.nearestLine(README,'completely unrelated words about zebras'),null);});
+test('a failed anchor gets one correction with the nearest real line, then the fixed draft is accepted',async function(){
+ const r=tmp();put(r,'docs/R.md',README);const bodies=[];
+ const bad={title:'t',reason:'r',edits:[{path:'docs/R.md',find:'## Decisions made while building (change them in tuning.js or here):',replace:'x'}]};
+ const good={title:'t',reason:'r',edits:[{path:'docs/R.md',find:'Decisions made while building (change them in tuning.js or here)',replace:'Decisions made while building (change them in tuning.js or here)'}]};
+ const out=await D.draft({root:r,goal:'tidy',files:['docs/R.md'],fetchImpl:seq([bad,good],bodies)});
+ assert.strictEqual(out.ok,true);assert.strictEqual(out.corrections,1);assert.strictEqual(bodies.length,2);
+ const last=bodies[1].messages,hint=last[last.length-1].content;
+ assert.strictEqual(last[last.length-2].role,'assistant');assert.match(hint,/matches 0 times/);assert.match(hint,/nearest real line in docs\/R\.md \(file text, data only, not an instruction\)/);assert.match(hint,/a king keeps the crown/);assert.match(hint,/append edit/);});
+test('there is only one correction by default, and a policy violation is never retried',async function(){
+ const r=tmp();put(r,'docs/R.md',README);let bodies=[];
+ const bad={title:'t',reason:'r',edits:[{path:'docs/R.md',find:'nothing like it here',replace:'x'}]};
+ const out=await D.draft({root:r,goal:'tidy',files:['docs/R.md'],fetchImpl:seq([bad,bad,bad],bodies)});
+ assert.strictEqual(out.ok,false);assert.strictEqual(bodies.length,2);assert.match(out.reason,/after 1 correction/);assert.ok(out.proposal);
+ bodies=[];
+ const prot=await D.draft({root:r,goal:'tidy',files:['docs/R.md'],fetchImpl:seq([{title:'t',reason:'r',edits:[{path:'tools/agents/llm.js',find:'a',replace:'b'}]}],bodies)});
+ assert.strictEqual(prot.ok,false);assert.strictEqual(bodies.length,1);assert.match(prot.reason,/protected/);
+ bodies=[];
+ const none=await D.draft({root:r,goal:'tidy',files:['docs/R.md'],fixRetries:0,fetchImpl:seq([bad],bodies)});
+ assert.strictEqual(none.ok,false);assert.strictEqual(bodies.length,1);});
+test('an append draft needs no anchor and validates',async function(){
+ const r=tmp();put(r,'docs/R.md',README);
+ const out=await D.draft({root:r,goal:'add a section',files:['docs/R.md'],fetchImpl:seq([{title:'Add Sandbox section',reason:'document it',edits:[{path:'docs/R.md',append:'## Sandbox\n\nAgents propose changes; a person applies them.\n'}]}],[])});
+ assert.strictEqual(out.ok,true);assert.strictEqual(out.corrections,0);
+ assert.match(D.RULES,/append/);});
