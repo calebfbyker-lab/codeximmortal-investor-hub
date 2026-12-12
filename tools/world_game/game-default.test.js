@@ -13,3 +13,6 @@ test("game mode still loads the v1 CityAPI, the Lots layer and the HUD, and an e
  assert.ok(html.includes("world/lots/layer.js")&&html.includes("LotsLayer.install(window)"),"Lots layer");
  assert.ok(html.includes("LotsHud.mount(window)"),"HUD");
  assert.ok(html.includes("world/boot.js")&&html.includes("(world|game)=on"),"explicit world=on reaches the v2 preview");});
+test("game mode loads the nav and city-link modules before the layer, and installs the city link after the layer",()=>{
+ const a=html.indexOf("world/lots/nav.js"),b=html.indexOf("world/lots/city-link.js"),c=html.indexOf("world/lots/layer.js"),d=html.indexOf("LotsLayer.install(window)"),e=html.indexOf("LotsCityLink.install(window)");
+ assert.ok(a>0&&b>a&&c>b&&d>c&&e>d,[a,b,c,d,e].join(","));});
