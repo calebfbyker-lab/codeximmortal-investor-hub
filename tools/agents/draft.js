@@ -44,7 +44,8 @@ async function draft(opts){
 module.exports={draft:draft,validate:validate,readFiles:readFiles,readForPrompt:readForPrompt,buildMessages:buildMessages,RULES:RULES};
 if(require.main===module){
  const a=process.argv.slice(2),iW=a.indexOf('--write'),iR=a.indexOf('--run');
- const pos=a.filter(function(x,i){return x.indexOf('--')!==0&&i!==iW+1&&i!==iR+1;});
+ const skip=new Set();if(iW>=0)skip.add(iW+1);if(iR>=0)skip.add(iR+1);
+ const pos=a.filter(function(x,i){return x.indexOf('--')!==0&&!skip.has(i);});
  const goal=pos[0],files=pos.slice(1),root=path.join(__dirname,'..','..');
  if(!goal||!files.length){console.error('usage: node tools/agents/draft.js "goal" FILE... [--write out.json] [--run]');process.exit(1);}
  draft({root:root,goal:goal,files:files}).then(function(r){

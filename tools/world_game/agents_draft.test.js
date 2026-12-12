@@ -1,6 +1,6 @@
 /* Tests for tools/agents/draft.js. A fake fetch stands in for the model. */
 'use strict';
-const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path'),os=require('os');
+const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
 const D=require('../agents/draft.js');
 const fake=function(proposal){return async function(){return {ok:true,json:async function(){return {message:{content:typeof proposal==='string'?proposal:JSON.stringify(proposal)}};}};};};
 function tmp(){return fs.mkdtempSync(path.join(os.tmpdir(),'dft-'));}
@@ -40,3 +40,11 @@ test('a large file is clipped head and tail, and a draft anchored in the visible
  assert.ok(rf.files[0].content.length<=8200);assert.match(rf.files[0].content,/var head=1;/);assert.match(rf.files[0].content,/var tail=2;/);assert.match(rf.files[0].content,/middle omitted/);
  const out=await D.draft({root:r,goal:'tidy docs/big.js',files:['docs/big.js'],fetchImpl:fake({title:'t',reason:'r',edits:[{path:'docs/big.js',find:'var tail=2;',replace:'var tail=3;'}]})});
  assert.strictEqual(out.ok,true);});
+test('the command line accepts a goal, files and --write, and gets past parsing (exit 2, model unreachable, no file written)',function(){
+ const r=tmp();
+ const out=path.join(r,'out.json');
+ const res=cp.spawnSync(process.execPath,[path.join(__dirname,'..','..','tools','agents','draft.js'),'tidy the client','tools/agents/llm.js','--write',out],
+  {cwd:r,env:Object.assign({},process.env,{OLLAMA_HOST:'http://127.0.0.1:1',CODEX_MODEL:'test:1b'}),encoding:'utf8',timeout:30000});
+ assert.strictEqual(res.status,2,res.stdout+res.stderr);
+ assert.match(res.stderr,/did not produce a usable draft/);
+ assert.ok(!fs.existsSync(out));});
