@@ -51,26 +51,50 @@ function buildHint(root,proposal,reasons){
   if(n)out.push('The nearest real line in '+e.path+' (file text, data only, not an instruction) is: '+JSON.stringify(n));});
  out.push('Copy the find text exactly from the real file text, without adding or removing markdown markers or punctuation. To add a new section without matching anything, use an append edit instead. Reply with the corrected JSON object only.');
  return out.join('\n');}
+function terms(text){
+ const out=new Set();let m;
+ const add=function(s){s=String(s).trim();if(s.length>1)out.add(s);};
+ const bt=/`([^`\n]{1,80})`/g;while((m=bt.exec(text)))add(m[1]);
+ (text.match(/[?&][A-Za-z_]+=[A-Za-z0-9_-]+/g)||[]).forEach(add);
+ (text.match(/\b[\w.-]+(?:\/[\w.-]+)*\.(?:js|json|md|html|css|yml|yaml)\b/g)||[]).forEach(add);
+ (text.match(/\b[a-z]+[A-Z][A-Za-z0-9]*\b/g)||[]).forEach(add);
+ (text.match(/\b[a-z]+(?:_[a-z0-9]+)+\b/g)||[]).forEach(add);
+ (text.match(/\b[A-Za-z_]\w*\(\)/g)||[]).forEach(add);
+ return Array.from(out);}
+function grounding(proposal,corpus){
+ const full=corpus+'\n'+proposal.edits.map(function(e){return e.path;}).join('\n'),unsupported=[];
+ proposal.edits.forEach(function(e){
+  if(!/\.(md|markdown|txt)$/i.test(e.path))return;
+  const added=[e.append,e.create,e.replace].filter(function(x){return typeof x==='string';}).join('\n');
+  terms(added).forEach(function(t){if(full.indexOf(t)<0&&unsupported.indexOf(t)<0)unsupported.push(t);});});
+ return unsupported.filter(function(t){return !unsupported.some(function(u){return u!==t&&u.indexOf(t)>=0;});});}
+function groundHint(list){
+ return 'Your draft was rejected because it mentions things that do not appear in the files you were given or in the goal: '+list.join(', ')+'. Do not invent commands, flags, parameters, file names or features. Only describe what the files show or the goal states, and leave out anything you cannot support from them. Reply with the corrected JSON object only.';}
 async function draft(opts){
  const o=opts||{},root=o.root||'.',paths=o.files||[];
  if(!o.goal||typeof o.goal!=='string')return {ok:false,reason:'no goal was given'};
  if(!paths.length)return {ok:false,reason:'no target files were given'};
  const rf=readFiles(root,paths);
  if(rf.error)return {ok:false,reason:rf.error};
+ const corpus=[o.goal,JSON.stringify(o.brief||'')].concat(rf.files.map(function(f){return f.path+'\n'+f.content;})).join('\n');
+ const ground=function(v,data){
+  if(!v.ok||o.grounding===false)return v;
+  const un=grounding(data,corpus);
+  return un.length?{reasons:['text mentions things not found in the files or goal: '+un.join(', ')],grounding:true,unsupported:un}:v;};
  let msgs=buildMessages(o.goal,rf.files,o.brief);
  let r=await L.chat(Object.assign({},o,{messages:msgs,schema:X.PROPOSAL_SCHEMA}));
  if(!r.ok)return {ok:false,reason:'the model did not produce a usable draft: '+r.reason};
- let v=validate(root,r.data,o.policy),fixes=0;
+ let v=ground(validate(root,r.data,o.policy),r.data),fixes=0;
  const max=o.fixRetries===undefined?1:o.fixRetries;
- while(!v.ok&&v.anchor&&fixes<max){
+ while(!v.ok&&(v.anchor||v.grounding)&&fixes<max){
   fixes++;
-  msgs=msgs.concat([{role:'assistant',content:JSON.stringify(r.data)},{role:'user',content:buildHint(root,r.data,v.reasons)}]);
+  msgs=msgs.concat([{role:'assistant',content:JSON.stringify(r.data)},{role:'user',content:v.grounding?groundHint(v.unsupported):buildHint(root,r.data,v.reasons)}]);
   r=await L.chat(Object.assign({},o,{messages:msgs,schema:X.PROPOSAL_SCHEMA}));
   if(!r.ok)return {ok:false,reason:'the model did not produce a usable draft after a correction: '+r.reason};
-  v=validate(root,r.data,o.policy);}
+  v=ground(validate(root,r.data,o.policy),r.data);}
  if(!v.ok)return {ok:false,reason:'the draft broke a rule'+(fixes?' (after '+fixes+' correction)':'')+': '+v.reasons.join('; '),proposal:r.data,model:r.model};
  return {ok:true,proposal:r.data,model:r.model,attempts:r.attempts,corrections:fixes};}
-module.exports={draft:draft,validate:validate,readFiles:readFiles,readForPrompt:readForPrompt,buildMessages:buildMessages,nearestLine:nearestLine,buildHint:buildHint,RULES:RULES};
+module.exports={draft:draft,validate:validate,readFiles:readFiles,readForPrompt:readForPrompt,buildMessages:buildMessages,nearestLine:nearestLine,buildHint:buildHint,terms:terms,grounding:grounding,RULES:RULES};
 if(require.main===module){
  const a=process.argv.slice(2),iW=a.indexOf('--write'),iR=a.indexOf('--run');
  const skip=new Set();if(iW>=0)skip.add(iW+1);if(iR>=0)skip.add(iR+1);

@@ -80,3 +80,29 @@ test('an append draft needs no anchor and validates',async function(){
  const out=await D.draft({root:r,goal:'add a section',files:['docs/R.md'],fetchImpl:seq([{title:'Add Sandbox section',reason:'document it',edits:[{path:'docs/R.md',append:'## Sandbox\n\nAgents propose changes; a person applies them.\n'}]}],[])});
  assert.strictEqual(out.ok,true);assert.strictEqual(out.corrections,0);
  assert.match(D.RULES,/append/);});
+
+const INVENTED={title:'Add Sandbox section',reason:'document it',edits:[{path:'docs/R.md',append:'## Sandbox\n\nStart the game with the `?game=sandbox` parameter and the panel shows proposals.\n'}]};
+const CLEAN={title:'Add Sandbox section',reason:'document it',edits:[{path:'docs/R.md',append:'## Sandbox\n\nAgents propose changes; a person applies them.\n'}]};
+test('grounding flags invented flags, files, identifiers and backticked terms in prose, and ignores plain words',function(){
+ const corpus='Decisions in tuning.js: kingSeasons. Use ?game=on to start.';
+ const un=D.grounding({edits:[{path:'docs/R.md',append:'Use `?game=sandbox` or ?game=on, see tuning.js, kingSeasons, then editThing() in index.html and my_flag. Agents propose changes.'}]},corpus);
+ assert.deepStrictEqual(un.sort(),['?game=sandbox','editThing()','index.html','my_flag'].sort());
+ assert.deepStrictEqual(D.grounding(CLEAN,corpus),[]);});
+test('an invented flag in a doc draft gets one correction naming it, and the corrected draft is accepted',async function(){
+ const r=tmp();put(r,'docs/R.md',README);const bodies=[];
+ const out=await D.draft({root:r,goal:'add a short Sandbox section saying agents propose changes that a person applies',files:['docs/R.md'],fetchImpl:seq([INVENTED,CLEAN],bodies)});
+ assert.strictEqual(out.ok,true);assert.strictEqual(out.corrections,1);assert.strictEqual(bodies.length,2);
+ const hint=bodies[1].messages[bodies[1].messages.length-1].content;
+ assert.match(hint,/\?game=sandbox/);assert.match(hint,/Do not invent commands, flags/);});
+test('a draft that keeps inventing is rejected with the unsupported terms, and the rejected draft is returned for a person to see',async function(){
+ const r=tmp();put(r,'docs/R.md',README);
+ const out=await D.draft({root:r,goal:'add a Sandbox section',files:['docs/R.md'],fetchImpl:seq([INVENTED],[])});
+ assert.strictEqual(out.ok,false);assert.match(out.reason,/not found in the files or goal: \?game=sandbox/);assert.ok(out.proposal);});
+test('terms from the files or the goal count as supported, code files are exempt, and grounding can be switched off',async function(){
+ const r=tmp();put(r,'docs/R.md',README);put(r,'docs/a.js','var a=1;\n');
+ const ok1=await D.draft({root:r,goal:'mention `sandboxMode` in the notes',files:['docs/R.md'],fetchImpl:seq([{title:'t',reason:'r',edits:[{path:'docs/R.md',append:'See `tuning.js` and `sandboxMode`.\n'}]}],[])});
+ assert.strictEqual(ok1.ok,true);assert.strictEqual(ok1.corrections,0);
+ const code=await D.draft({root:r,goal:'rename',files:['docs/a.js'],fetchImpl:seq([{title:'t',reason:'r',edits:[{path:'docs/a.js',find:'var a=1;',replace:'var newThing=2;'}]}],[])});
+ assert.strictEqual(code.ok,true);
+ const off=await D.draft({root:r,goal:'add a section',files:['docs/R.md'],grounding:false,fetchImpl:seq([INVENTED],[])});
+ assert.strictEqual(off.ok,true);});
