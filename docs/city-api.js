@@ -14,7 +14,8 @@
    Limits: 64 buildings, 32 labels, 16 frame hooks, 16 tick hooks. Buildings are drawn as illustrations; b.state is one of
    specified, construction, built, tested, verified, and it only changes how the box looks. It proves nothing. Add ?api=off to skip.
    Labels are small chips (class cx-chip, data-cid = the label id) with a short stem and dot that point at their anchor, so a chip reads as attached to what it names.
-   city-labels.js hides chips that would overlap or crowd the classic labels; it reads the class and data-cid. */
+   city-labels.js hides chips that would overlap or crowd the classic labels; it reads the class and data-cid.
+   A chip is kept fully inside the stage using its measured width (4px margin), so long chips are no longer cut off at the edges. */
 (function(){
 "use strict";
 if(window.CityAPI||!window.fetch||/[?&]api=off\b/.test(location.search))return;
@@ -52,7 +53,7 @@ function frame(c){ctx0=c;frames++;
   if(!l.e){l.e=document.createElement("div");l.e.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff;border-radius:9px;padding:1px 7px;font:11px system-ui,sans-serif;pointer-events:none;will-change:transform";l.e.className="cx-chip";l.e.setAttribute("data-cid",l.id);chipCss();layer.appendChild(l.e);}
   if(l.e.textContent!==l.t)l.e.textContent=l.t;
   if(!p){l.e.style.display="none";return;}l.e.style.display="block";
-  l.e.style.transform="translate("+Math.max(60,Math.min(c.W-60,p[0])).toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,calc(-100% - 9px))";}catch(e){errs++;warn("label "+k+" removed: "+e.message);delete labs[k];}});}
+  var w=l.e.offsetWidth||120,lo=w/2+4,hi=c.W-w/2-4,x=lo>hi?c.W/2:Math.max(lo,Math.min(hi,p[0]));l.e.style.transform="translate("+x.toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,calc(-100% - 9px))";}catch(e){errs++;warn("label "+k+" removed: "+e.message);delete labs[k];}});}
 function tick(dt){tickLive=true;tickN++;
  ticks.slice().forEach(function(h){try{h.f(dt);}catch(e){errs++;warn("tick \""+h.n+"\" threw and was removed: "+e.message);ticks=without(ticks,h.n);}});}
 window.CityAPI=API;

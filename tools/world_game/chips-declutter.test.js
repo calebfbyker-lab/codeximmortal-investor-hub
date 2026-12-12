@@ -65,13 +65,13 @@ test("on the page: classic labels and chips are measured together, hidden ones g
  assert.ok(!("visibility" in els[0].style.props)&&els[0].attrs["data-cx-hide"]===undefined,"landmark returns when the chip is no longer selected");
  assert.equal(fakeRoot("?game=on&labels=all",els,chips,"S0").__labels,undefined);});
 function cityApiEnv(){
- const styles=[];let layer=null;
- const mk=tag=>({tag:tag,style:{},attrs:{},children:[],textContent:"",className:"",id:"",parentNode:null,clientWidth:1000,setAttribute(k,v){this.attrs[k]=v;},appendChild(c){c.parentNode=this;this.children.push(c);return c;},removeChild(c){this.children=this.children.filter(x=>x!==c);c.parentNode=null;}});
+ const styles=[];let layer=null,chipW=0;
+ const mk=tag=>({tag:tag,style:{},attrs:{},children:[],textContent:"",className:"",id:"",parentNode:null,clientWidth:1000,offsetWidth:chipW,setAttribute(k,v){this.attrs[k]=v;},appendChild(c){c.parentNode=this;this.children.push(c);return c;},removeChild(c){this.children=this.children.filter(x=>x!==c);c.parentNode=null;}});
  const stage=mk("div");stage.appendChild=function(c){layer=c;c.parentNode=this;return c;};
  const doc={getElementById:id=>id==="stage"?stage:(styles.find(s=>s.id===id)||null),createElement:mk,head:{appendChild:c=>styles.push(c)}};
  const win={fetch:function(){}},ctx={window:win,document:doc,location:{search:"?game=on"},console:{warn(){}}};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../../docs/city-api.js"),"utf8"),ctx);
- return {win:win,styles:styles,layer:()=>layer};}
+ return {win:win,styles:styles,layer:()=>layer,setChipW:w=>{chipW=w;}};}
 test("chips from CityAPI carry the chip class, their label id, a stem style (added once) and sit above their anchor",()=>{
  const e=cityApiEnv(),A=e.win.CityAPI;
  assert.ok(A.addLabel("lots-S0","Offer Architect \u00b7 Work \u00b7 simulation",1,2,3));assert.ok(A.addLabel("lots-zone-1","Research \u00b7 simulation",4,5,6));
@@ -83,7 +83,13 @@ test("chips from CityAPI carry the chip class, their label id, a stem style (add
  assert.equal(kids[1].style.transform,"translate(400.0px,300.0px) translate(-50%,calc(-100% - 9px))");
  assert.match(kids[0].style.cssText,/pointer-events:none/);
  A.removeLabel("lots-S0");assert.equal(e.layer().children.length,1);});
-test("chips still stay inside the stage edges and a label with no screen position is hidden",()=>{
- const e=cityApiEnv(),A=e.win.CityAPI;A.addLabel("a","left edge",0,0,0);A.addLabel("b","behind camera",1,1,1);
- A._frame({proj:(x)=>x===0?[5,50]:null,tm:0});
- const k=e.layer().children;assert.match(k[0].style.transform,/^translate\(60\.0px,50\.0px\)/);assert.equal(k[1].style.display,"none");});
+test("chips stay fully inside the stage using their measured width, and a label with no screen position is hidden",()=>{
+ const e=cityApiEnv(),A=e.win.CityAPI;e.setChipW(300);A.addLabel("a","left edge",0,0,0);A.addLabel("b","behind camera",1,1,1);A.addLabel("c","right edge",2,2,2);
+ A._frame({proj:(x)=>x===0?[5,50]:x===2?[990,60]:null,tm:0});
+ const k=e.layer().children;assert.match(k[0].style.transform,/^translate\(154\.0px,50\.0px\)/,"left: centre at half the width plus 4");
+ assert.equal(k[1].style.display,"none");assert.match(k[2].style.transform,/^translate\(846\.0px,60\.0px\)/,"right: centre at stage width minus half the width minus 4");});
+test("a chip wider than the stage is centred, and a chip that is not measured yet falls back to 120px",()=>{
+ const e=cityApiEnv(),A=e.win.CityAPI;e.setChipW(1100);A.addLabel("a","huge",0,0,0);A._frame({proj:()=>[5,50],tm:0});
+ assert.match(e.layer().children[0].style.transform,/^translate\(500\.0px,50\.0px\)/);
+ const f=cityApiEnv(),B=f.win.CityAPI;B.addLabel("a","unmeasured",0,0,0);B._frame({proj:()=>[5,50],tm:0});
+ assert.match(f.layer().children[0].style.transform,/^translate\(64\.0px,50\.0px\)/);});
