@@ -12,7 +12,10 @@
    Names: frame hooks and tick hooks have separate name spaces, so one layer can use the same name for both. Registering a name again in the same list replaces the old hook.
    off(name) removes the frame hook and the tick hook with that name. A hook that throws is logged once and only that hook is removed.
    Limits: 64 buildings, 32 labels, 16 frame hooks, 16 tick hooks. Buildings are drawn as illustrations; b.state is one of
-   specified, construction, built, tested, verified, and it only changes how the box looks. It proves nothing. Add ?api=off to skip. */
+   specified, construction, built, tested, verified, and it only changes how the box looks. It proves nothing. Add ?api=off to skip.
+   Labels are small chips (class cx-chip, data-cid = the label id) with a short stem and dot that point at their anchor, so a chip reads as attached to what it names.
+   city-labels.js hides chips that would overlap or crowd the classic labels; it reads the class and data-cid.
+   A chip is kept fully inside the stage using its measured width (4px margin), so long chips are no longer cut off at the edges. */
 (function(){
 "use strict";
 if(window.CityAPI||!window.fetch||/[?&]api=off\b/.test(location.search))return;
@@ -37,6 +40,9 @@ function drawBuilding(c,b){var D=c.D,s=b.state,x=b.x,z=b.z,h=b.h;
  if(s==="construction"){[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){c.box(D,x+q[0]*b.w/2,.14,z+q[1]*b.d3/2,.24,h,.24,[.55,.55,.6],[1,0,0,0]);});c.box(D,x,.14+h,z,b.w,.16,b.d3,[.55,.55,.6],[1,0,0,0]);return;}
  c.box(D,x,.14,z,b.w,h,b.d3,[.6,.72,.85],[1,0,0,0]);c.box(D,x,.14+h,z,b.w+.6,.3,b.d3+.6,[.25,.28,.34],[1,0,0,0]);
  if(s==="tested"||s==="verified"){var col=s==="verified"?[.2,1,.55]:[1,.75,.2];c.box(D,x,h+.5,z,.14,2.4,.14,col,[2,0,0,0]);c.box(D,x,h+2.9,z,.6,.6,.6,col,[2,0,0,0]);}}
+function chipCss(){if(document.getElementById("cx-chip-css"))return;var s=document.createElement("style");s.id="cx-chip-css";
+ s.textContent=".cx-chip::after{content:\"\";position:absolute;left:50%;top:100%;width:1px;height:8px;background:#7fa2ff}.cx-chip::before{content:\"\";position:absolute;left:50%;top:calc(100% + 6px);width:5px;height:5px;margin-left:-2px;border-radius:50%;background:#7fa2ff}";
+ (document.head||document.documentElement).appendChild(s);}
 function frame(c){ctx0=c;frames++;
  var stage=document.getElementById("stage");
  if(!layer&&stage){layer=document.createElement("div");layer.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:5";stage.appendChild(layer);}
@@ -44,10 +50,10 @@ function frame(c){ctx0=c;frames++;
  hooks.slice().forEach(function(h){try{h.f(c);}catch(e){errs++;warn("hook \""+h.n+"\" threw and was removed: "+e.message);hooks=without(hooks,h.n);}});
  Object.keys(blds).forEach(function(k){try{drawBuilding(c,blds[k]);}catch(e){errs++;warn("building "+k+" removed: "+e.message);delete blds[k];}});
  if(layer)Object.keys(labs).forEach(function(k){try{var l=labs[k],p=c.proj(l.x,l.y,l.z);
-  if(!l.e){l.e=document.createElement("div");l.e.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff;border-radius:9px;padding:1px 7px;font:11px system-ui,sans-serif;pointer-events:none;will-change:transform";layer.appendChild(l.e);}
+  if(!l.e){l.e=document.createElement("div");l.e.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff;border-radius:9px;padding:1px 7px;font:11px system-ui,sans-serif;pointer-events:none;will-change:transform";l.e.className="cx-chip";l.e.setAttribute("data-cid",l.id);chipCss();layer.appendChild(l.e);}
   if(l.e.textContent!==l.t)l.e.textContent=l.t;
   if(!p){l.e.style.display="none";return;}l.e.style.display="block";
-  l.e.style.transform="translate("+Math.max(60,Math.min(c.W-60,p[0])).toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,-100%)";}catch(e){errs++;warn("label "+k+" removed: "+e.message);delete labs[k];}});}
+  var w=l.e.offsetWidth||120,lo=w/2+4,hi=c.W-w/2-4,x=lo>hi?c.W/2:Math.max(lo,Math.min(hi,p[0]));l.e.style.transform="translate("+x.toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,calc(-100% - 9px))";}catch(e){errs++;warn("label "+k+" removed: "+e.message);delete labs[k];}});}
 function tick(dt){tickLive=true;tickN++;
  ticks.slice().forEach(function(h){try{h.f(dt);}catch(e){errs++;warn("tick \""+h.n+"\" threw and was removed: "+e.message);ticks=without(ticks,h.n);}});}
 window.CityAPI=API;

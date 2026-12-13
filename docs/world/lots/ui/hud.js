@@ -15,6 +15,8 @@ var ACTS=["eat","sleep","nap","shower","toilet","tv","game","logic","paint","wor
 var NEED={eat:"hunger",sleep:"energy",nap:"energy",shower:"hygiene",toilet:"bladder",tv:"fun",game:"fun",logic:"fun",paint:"fun",workout:"fun",read:"fun",relax:"fun",cafe:"hunger"};
 var BUY=["bed","fridge","tv","shower","toilet","computer","easel","treadmill","bookshelf","couch","plant"];
 var SPEEDS=[["pause","Pause",0],[null,"1x",1],[null,"4x",4],[null,"12x",12],[null,"40x",40]];
+var CAP="line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+var SHORT={eat:"Eat",sleep:"Sleep",nap:"Nap",shower:"Shower",toilet:"Toilet",tv:"TV",game:"Game",logic:"Logic",paint:"Paint",workout:"Workout",read:"Read",relax:"Relax",cafe:"Cafe",work:"Work"};
 function mount(root,opts){
  opts=opts||{};var layer=root.LotsCity,doc=root.document,Sim=layer&&layer.sim;
  if(!layer||!Sim||!doc||typeof doc.getElementById!=="function")return null;
@@ -57,13 +59,13 @@ function mount(root,opts){
  N.score.setAttribute("title","Game score, not money. Everything here is a simulation.");
  N.rail=add(rootEl,"div",PANEL+";display:grid;grid-template-columns:repeat(2,36px);gap:var(--sp-1);padding:var(--sp-1)");
  Sim.state().sims.forEach(function(s){var b=add(N.rail,"button","position:relative;width:36px;height:36px;min-width:0;min-height:0;border-radius:var(--r-pill);border:2px solid "+Sim.CAST[s.h].c+";background:var(--c-surface-2);color:var(--c-text);font-family:var(--font-ui);font-size:var(--t-caption-size);font-weight:var(--t-label-weight);cursor:pointer;padding:0",initials(s));
-  b.setAttribute("type","button");b.setAttribute("data-id","sim:"+s.id);b.setAttribute("aria-label",simName(s));var dot=add(b,"span","position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:var(--r-pill);border:2px solid var(--c-surface-1);background:var(--c-good)");
+  b.setAttribute("type","button");b.setAttribute("data-id","sim:"+s.id);b.setAttribute("aria-label",simName(s));b.setAttribute("title",simName(s));var dot=add(b,"span","position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:var(--r-pill);border:2px solid var(--c-surface-1);background:var(--c-good)");
   bind(b,function(){choose(s.id);});rail[s.id]={node:b,dot:dot};});
  N.camera=add(rootEl,"div",PANEL+";display:flex;gap:var(--sp-1);padding:var(--sp-1)");
  button(N.camera,"home","Quarter",function(){layer.flyToQuarter();},BTN,"cam:quarter",{iconOnly:true});var followB=button(N.camera,"follow","Follow",function(){layer.setFollow(!layer.getFollow());if(layer.getFollow())layer.flyToSim(hudSel);refresh();},BTN,"cam:follow",{iconOnly:true});
- N.simcard=add(rootEl,"div",PANEL);N.cardHead=add(N.simcard,"div","display:flex;justify-content:space-between;align-items:baseline");N.cardName=add(N.cardHead,"div","font-size:var(--t-title-size);line-height:22px;font-weight:var(--t-title-weight)");N.cardMood=add(N.cardHead,"div","font-size:var(--t-label-size);font-weight:var(--t-label-weight)");
+ N.simcard=add(rootEl,"div",PANEL);N.cardHead=add(N.simcard,"div","display:flex;justify-content:space-between;align-items:baseline");N.cardName=add(N.cardHead,"div","font-size:var(--t-title-size);line-height:22px;font-weight:var(--t-title-weight)");N.cardMood=add(N.cardHead,"div","font-size:var(--t-label-size);font-weight:var(--t-label-weight)");N.cardMood.setAttribute("title","Mood, 0 to 100. Higher is better.");
  N.cardRole=add(N.simcard,"div","font-size:var(--t-caption-size);color:var(--c-text-2)");N.needs=add(N.simcard,"div","margin-top:var(--sp-1)");
- Sim.NK.forEach(function(k){var row=add(N.needs,"div","display:flex;align-items:center;gap:var(--sp-2);height:18px");var ic=add(row,"span","display:inline-flex;color:var(--c-text-2)");ic.appendChild(IC.svg(doc,IC.forNeed(k),16));ic.setAttribute("title",Sim.NL[k]);
+ Sim.NK.forEach(function(k){var row=add(N.needs,"div","display:flex;align-items:center;gap:var(--sp-2);height:18px");var ic=add(row,"span","display:inline-flex;color:var(--c-text-2)");ic.appendChild(IC.svg(doc,IC.forNeed(k),16));ic.setAttribute("title",Sim.NL[k]);add(row,"span","width:56px;flex:none;font-size:var(--t-caption-size);color:var(--c-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis",Sim.NL[k]);
   var tr=add(row,"div","flex:1;height:6px;background:var(--c-surface-3);border-radius:var(--r-pill);overflow:hidden"),fill=add(tr,"div","height:100%;width:0%");var num=add(row,"span","width:24px;text-align:right;font-size:var(--t-caption-size);color:var(--c-text-2)");bars[k]={fill:fill,num:num,row:row};row.setAttribute("data-id","need:"+k);});
  N.cardAct=add(N.simcard,"div","font-size:var(--t-caption-size);color:var(--c-text-2);margin-top:var(--sp-1)");
  N.ctxbar=add(rootEl,"div",PANEL+";display:flex;gap:var(--sp-2);align-items:center");N.tiles=add(N.ctxbar,"div","display:flex;gap:var(--sp-2);flex:1");
@@ -99,9 +101,9 @@ function mount(root,opts){
   list.sort(function(a,b){return b.score-a.score;});return list.slice(0,5);}
  function renderSuggestions(s){var sg=suggestions(s),key=s.id+":"+sg.map(function(x){return x.id+(x.reason?"!":"");}).join(",");if(key===suggestKey)return;suggestKey=key;
   for(var i=fbs.length-1;i>=0;i--)if(fbs[i].node.parentNode===N.tiles)fbs.splice(i,1);clearKids(N.tiles);
-  sg.forEach(function(x){var b=add(N.tiles,"button",TILE+";width:48px;height:48px");b.setAttribute("type","button");b.setAttribute("data-id","act:"+x.id);b.setAttribute("aria-label",Sim.ACT[x.id].l);b.appendChild(IC.svg(doc,IC.forAct(x.id),24));
+  sg.forEach(function(x){var b=add(N.tiles,"button",TILE+";width:48px;height:48px");b.setAttribute("type","button");b.setAttribute("data-id","act:"+x.id);b.setAttribute("aria-label",Sim.ACT[x.id].l);b.appendChild(IC.svg(doc,IC.forAct(x.id),20));add(b,"span",CAP,SHORT[x.id]||Sim.ACT[x.id].l);
    var rec=bind(b,function(){return doAct(x.id);},{disabled:!!x.reason,reason:function(){return x.reason||"Unavailable";}});b.setAttribute("title",Sim.ACT[x.id].l+(x.reason?" ("+x.reason+")":""));});
-  var more=add(N.tiles,"button",TILE+";width:48px;height:48px");more.setAttribute("type","button");more.setAttribute("data-id","act:more");more.setAttribute("aria-label","More actions");more.appendChild(IC.svg(doc,"more",24));
+  var more=add(N.tiles,"button",TILE+";width:48px;height:48px");more.setAttribute("type","button");more.setAttribute("data-id","act:more");more.setAttribute("aria-label","More actions");more.appendChild(IC.svg(doc,"more",20));add(more,"span",CAP,"More");
   bind(more,function(){openMenu("More actions",selfItems(s,true),lastPtr.x,lastPtr.y);return {ok:true};});}
  function selfItems(s,all){var items=[];(all?ACTS:["work","nap"]).forEach(function(aid){if(aid==="work"||all||aid==="nap"){var f=nearestObj(s,aid),has=Sim.state().objs.some(function(o){return (o.h===null||o.h===s.h)&&Sim.OBJ[o.type].acts.indexOf(aid)>=0;});
    if(has)items.push({id:aid,label:aid==="work"?"Go to work":Sim.ACT[aid].l,icon:IC.forAct(aid),reason:f.obj?null:(f.why||"Unavailable"),run:function(){return doAct(aid);}});}});
@@ -131,9 +133,9 @@ function mount(root,opts){
  function refresh(){var S=Sim.state(),s=sim(),t=now();
   N.clockText.textContent=Sim.fmtT(S.min);for(var sp in speedBtn){var on=layer.getSpeed()===Number(sp);speedBtn[sp].style.background=on?"var(--c-accent)":"var(--c-surface-2)";speedBtn[sp].setAttribute("aria-pressed",on?"true":"false");}
   clearKids(N.crownLine);add(N.crownLine,"span","display:inline-flex;color:var(--c-warn)").appendChild(IC.svg(doc,"crown",16));add(N.crownLine,"span","",S.crown.house===null?"No crown yet":S.houses[S.crown.house].n);
-  N.scoreLine.textContent="Household score "+(s?Math.round(S.houses[s.h].funds):0)+" \u00b7 week "+S.season;
+  N.scoreLine.textContent="Household cash (game score) "+(s?Math.round(S.houses[s.h].funds):0)+" \u00b7 week "+S.season;
   S.sims.forEach(function(x){var r=rail[x.id];r.dot.style.background=moodColor(x.mood);r.node.style.boxShadow=x.id===hudSel?"0 0 0 2px var(--c-accent-hi)":"none";});
-  if(s){N.cardName.textContent=simName(s);N.cardMood.textContent=Sim.moodWord(s.mood)+" "+Math.round(s.mood);N.cardMood.style.color=moodColor(s.mood);var cc=Sim.CAREER[s.career.type];N.cardRole.textContent=cc.n+" \u00b7 "+cc.t[s.career.level-1]+" \u00b7 "+Sim.CAST[s.h].n;
+  if(s){N.cardName.textContent=simName(s);N.cardMood.textContent="Mood "+Sim.moodWord(s.mood)+" "+Math.round(s.mood);N.cardMood.style.color=moodColor(s.mood);var cc=Sim.CAREER[s.career.type];N.cardRole.textContent=cc.n+" \u00b7 "+cc.t[s.career.level-1]+" \u00b7 "+Sim.CAST[s.h].n;
    Sim.NK.forEach(function(k){var v=Math.round(s.needs[k]);bars[k].fill.style.width=v+"%";bars[k].fill.style.background=needColor(v);bars[k].num.textContent=String(v);});
    N.cardAct.textContent="Now: "+(s.chat?"Chatting":s.act?(Sim.ACT[s.act.id]?Sim.ACT[s.act.id].l:s.act.id):"Idle")+(s.queue.length?" (+"+s.queue.length+" queued)":"");
    renderSuggestions(s);N.freewill.node.setAttribute("aria-pressed",s.free?"true":"false");N.freewill.node.style.borderColor=s.free?"var(--c-accent-hi)":"var(--c-line)";followB.node.setAttribute("aria-pressed",layer.getFollow()?"true":"false");
