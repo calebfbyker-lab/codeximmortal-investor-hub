@@ -16,3 +16,10 @@ test("game mode still loads the v1 CityAPI, the Lots layer and the HUD, and an e
 test("game mode loads the nav and city-link modules before the layer, and installs the city link after the layer",()=>{
  const a=html.indexOf("world/lots/nav.js"),b=html.indexOf("world/lots/city-link.js"),c=html.indexOf("world/lots/layer.js"),d=html.indexOf("LotsLayer.install(window)"),e=html.indexOf("LotsCityLink.install(window)");
  assert.ok(a>0&&b>a&&c>b&&d>c&&e>d,[a,b,c,d,e].join(","));});
+test("the network gateway loads only in game mode, after the city link, and installs itself with the page's own flags",()=>{
+ const a=html.indexOf("LotsCityLink.install(window)"),b=html.indexOf("world/net/gateway.js"),c=html.indexOf("CodexGateway.install(window)");
+ assert.ok(a>0&&b>a&&c>b,[a,b,c].join(","));
+ const line=html.slice(html.lastIndexOf("\n<script>if(", b), html.indexOf("</script>", c));
+ assert.ok(line.startsWith("\n<script>if(/[?&]game=on"), "inside the game=on block");
+ assert.equal((html.match(/world\/net\/gateway\.js/g)||[]).length,1);});
+
