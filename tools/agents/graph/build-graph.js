@@ -5,6 +5,8 @@
    "observations" and marked trust:"untrusted": live public data for display, never canon, never a simulation input.
    The generator is deterministic apart from generatedAt (inject a clock with build({now})). It writes a file for a
    human to review and commit; it never commits, pushes, or edits canon itself. Proposal-only, like every agent output.
+   write() leaves an existing output file untouched (keeping its generatedAt) when the rebuilt graph is identical apart from
+   generatedAt, so rebuilding without a real change produces no git diff.
    Matching: each repository is matched to the node with the same name; NODE_REPO_ALIASES maps special cases (the hub
    itself is the "Investor hub docs" node). A repository with no node keeps its reason in unmatchedReason instead of
    being silently dropped, so drift between the city map and the snapshot becomes visible in the diff and in tests.
@@ -12,6 +14,7 @@
    Tests: node --test tools/world_game/ecosystem-graph.test.js */
 "use strict";
 const fs = require("node:fs"), path = require("node:path");
+const { isDeepStrictEqual } = require("node:util");
 const schema = require("./schema.js");
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const NODE_REPO_ALIASES = { "wb-hub": "codeximmortal-investor-hub" };
@@ -72,9 +75,17 @@ function build(opts) {
   if (!v.ok) throw new Error("GRAPH_INVALID:\n" + v.errors.join("\n"));
   return graph;
 }
+function sameContent(a, b) {
+  const strip = g => { const c = Object.assign({}, g); delete c.generatedAt; return c; };
+  return isDeepStrictEqual(strip(a), strip(b));
+}
 function write(graph, outPath) {
+  let existing = null;
+  try { existing = JSON.parse(fs.readFileSync(outPath, "utf8")); } catch (e) { existing = null; }
+  if (existing && sameContent(existing, graph)) return { written: false, generatedAt: existing.generatedAt };
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(graph, null, 2) + "\n");
+  return { written: true, generatedAt: graph.generatedAt };
 }
 if (require.main === module) {
   const args = process.argv.slice(2);
@@ -85,9 +96,9 @@ if (require.main === module) {
     else { console.error("usage: node tools/agents/graph/build-graph.js [--out path] [--observations dir|none]"); process.exit(2); }
   }
   const graph = build(obs === undefined ? {} : { observationsDir: obs });
-  write(graph, out);
+  const res = write(graph, out);
   const matched = graph.repositories.filter(r => r.node).length;
-  console.log("Ecosystem graph written to " + out + ": " + graph.nodes.length + " nodes, " + graph.districts.length + " districts, " + graph.repositories.length + " repositories (" + matched + " matched to nodes), observations " + (graph.observations ? "included (untrusted)" : "none") + ".");
+  console.log((res.written ? "Ecosystem graph written to " : "Ecosystem graph unchanged (kept generatedAt " + res.generatedAt + ") at ") + out + ": " + graph.nodes.length + " nodes, " + graph.districts.length + " districts, " + graph.repositories.length + " repositories (" + matched + " matched to nodes), observations " + (graph.observations ? "included (untrusted)" : "none") + ".");
   console.log("Review the diff and commit it yourself; this tool never commits.");
 }
 module.exports = { build, write, parseReposMd, NODE_REPO_ALIASES, KNOWN_UNMATCHED };

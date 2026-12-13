@@ -95,3 +95,21 @@ test("write() only writes where it is told, and the result validates", () => {
   assert.equal(fs.readdirSync(dir).length, 1);
   assert.ok(before > 0);
 });
+test("rebuilding without a real change leaves the file untouched; a real change rewrites it", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "graph-stable-"));
+  const out = path.join(dir, "graph.json");
+  const first = G.write(G.build({ observationsDir: null, now: () => "2026-12-13T00:00:00Z" }), out);
+  assert.equal(first.written, true);
+  const bytes = fs.readFileSync(out, "utf8");
+  const second = G.write(G.build({ observationsDir: null, now: () => "2026-12-14T09:30:00Z" }), out);
+  assert.equal(second.written, false);
+  assert.equal(second.generatedAt, "2026-12-13T00:00:00Z");
+  assert.equal(fs.readFileSync(out, "utf8"), bytes);
+  const changed = G.build({ observationsDir: null, now: () => "2026-12-15T00:00:00Z" });
+  changed.nodes[0].what = changed.nodes[0].what + " (edited)";
+  const third = G.write(changed, out);
+  assert.equal(third.written, true);
+  assert.equal(JSON.parse(fs.readFileSync(out, "utf8")).generatedAt, "2026-12-15T00:00:00Z");
+  fs.writeFileSync(out, "not json");
+  assert.equal(G.write(G.build({ observationsDir: null, now: () => "2026-12-16T00:00:00Z" }), out).written, true);
+});
