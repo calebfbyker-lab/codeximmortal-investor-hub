@@ -6,13 +6,17 @@
    With any other number of houses, or with ?gameplot=X,Z in the address, the houses stand in a row on that plot instead (default centre x=0, z=-72) and a "Game quarter" label is shown.
    Height grows with the house's Codex cash (a simulation score, not money). Lab levels stack small blocks beside the house, a Space-Kinetic Mesh adds a thin spire, certified items
    are small cubes in front, a bar shows trust, a lab fault adds a red-orange block, and the crown is a bright pale tower. A declared war draws a blinking violet beam
-   between the two houses; a war that just ended stays visible for 12 ticks. Labels are this file's own violet DOM chips reading "House name . K score . simulation";
+   between the two houses; a war that just ended stays visible for 12 ticks. Labels are this file's own violet DOM chips reading "House name · K score · simulation";
    chips that would land on top of each other are stacked upward so each stays readable.
    This change adds: (1) a Game quarter of four violet, chipped buildings on the open ground between the warlab district and the Lots quarter (x=0, z=-59), drawn only in district
    mode: a Council hall that grows with the season count, a Marketplace with one stall per market ask (red-orange while trade is frozen), a Workshop Yard with one cube per item
    in design or test, and a War memorial with one pillar per war fought. (2) Click-select: clicking near a house in the 3D view picks the nearest projected house within 26 px,
    flies the camera there, draws a crown-colored pad under it and calls window.__game.select when the panel is present; the panel's house rows select the same way through
    window.__game3d.select. pick(), quarter(), quarterCounts() and quarterChips() are pure and exported for tests.
+   A2 spreads the game across the whole city: the four quarter buildings now stand at SITES (Council hall on open ground south of the ring road, Marketplace in the gap between
+   the commercial and research districts, Workshop Yard and the War memorial flanking the Game gate), and the old quarter pad at QP shrinks to a small Game gate the quarter
+   road ends at. The frame hook also draws the roads from world/game/roads.js (window.WorldRoads; this file loads it when missing): belt, link and stub roads are dark with a
+   violet edge line, spur and quarter roads are violet, and every district gate gets a violet post. All of it is still simulation geometry marked violet; no canon building moves.
    Violet and the word "simulation" mark everything here. Gold is not used: gold means "files exist" in the city's evidence legend.
    Works with any CityAPI 1.1. The chips were seen rendering in Chrome (owner screenshot, 2026-12-07); the house blocks at the district anchors have not been seen yet.
    Pure helpers are exported for tests (node --test "tools/world_game/*.test.js"). */
@@ -21,6 +25,7 @@
 var DEFAULT_PLOT={x:0,z:-72,sp:12},W_=6,D_=6,HOUSE_SP=11,EDGE=10,CHIP_H=13,
  VIO=[.42,.3,.62],CAP=[.3,.2,.5],BEACON=[.65,.45,1],PAD=[.74,.62,.46],LABC=[.5,.38,.72],FAULT=[.85,.35,.3],BEAM=[.78,.6,1],CROWN=[.85,.78,1],BAR=[.6,.5,.85],RECENT=12,
  QP={x:0,z:-59},
+ SITES={council:{x:-4,z:20,hw:2.7,hd:2.2},market:{x:54,z:17,hw:4.75,hd:2},yard:{x:16,z:-59.5,hw:3.75,hd:2.5},war:{x:-12,z:-59,hw:2.25,hd:2.25}},
  DIST={warlab:{c:[0,-34],cols:4,sp:10.5,count:10},commercial:{c:[40,-2],cols:3,sp:13.5,count:6},research:{c:[27,34],cols:3,sp:11,count:5},
   infra:{c:[-17,33],cols:2,sp:11,count:2},web:{c:[-38,-3],cols:3,sp:10,count:6},proto:{c:[-50,-36],cols:3,sp:10,count:8}},
  HOUSE_DISTRICT=["commercial","commercial","web","web","commercial","research","proto"];
@@ -30,7 +35,7 @@ function plotFrom(search){var p={x:DEFAULT_PLOT.x,z:DEFAULT_PLOT.z,sp:DEFAULT_PL
 function slot(i,n,plot){var p=plot||DEFAULT_PLOT;return {x:p.x+(i-(n-1)/2)*p.sp,z:p.z};}
 function half(k){var d=DIST[k],rows=Math.ceil(d.count/d.cols);return [Math.max(d.cols*d.sp/2+2,9),Math.max(rows*d.sp/2+2,9)];}
 function reach(u,hx,hz){var a=Math.abs(u[0]),b=Math.abs(u[1]),t=1e9;if(a>1e-6)t=Math.min(t,hx/a);if(b>1e-6)t=Math.min(t,hz/b);return t;}
-function mode(n,plot){return n===HOUSE_DISTRICT.length&&!(plot&&plot.custom)?"district":"row";}
+function mode(n,plot){return n===HOUSE_DISTRICT.length&&!(plot&&plot.custom)?"district":"row"}
 function layout(n,plot){var out=[],g={},order=[],i,k;
  if(mode(n,plot)==="row"){for(i=0;i<n;i++)out.push(slot(i,n,plot));return out;}
  for(i=0;i<n;i++){k=HOUSE_DISTRICT[i];if(!g[k]){g[k]=[];order.push(k);}g[k].push(i);}
@@ -49,17 +54,32 @@ function quarterCounts(s){var m=s.market,st=s.stats||{},it=s.items||[],fr=s.free
   season:Math.max(0,Math.min(12,Number(s.season)||0)),
   frozen:!!fr.trade};}
 function quarter(c,s){var D=c.D,box=c.box,q=quarterCounts(s),k;
- box(D,QP.x,0,QP.z,17,.12,7,PAD,[1,0,0,0]);
- box(D,QP.x-6,.12,QP.z,4,3+q.season*.22,4,VIO,[3,0,0,0]);
- box(D,QP.x-6,3.12+q.season*.22,QP.z,4.4,.3,4.4,CAP,[1,0,0,0]);
- for(k=0;k<q.asks;k++)box(D,QP.x-1.4+k*1.05,.12,QP.z-1.7,1,1,1,q.frozen?FAULT:LABC,[1,k,0,0]);
- for(k=0;k<q.wip;k++)box(D,QP.x+2.6+(k%3)*1.05,.12,QP.z+1.5-Math.floor(k/3)*1.25,.9,.9,.9,LABC,[1,k,0,0]);
- for(k=0;k<q.wars;k++)box(D,QP.x+6.3,.12,QP.z-2.2+k*1.1,.5,1.2+k*.35,.5,CAP,[1,k,0,0]);}
+ box(D,QP.x,0,QP.z,7,.12,4,PAD,[1,0,0,0]);
+ box(D,QP.x-3.2,.12,QP.z,.5,1.6,.5,VIO,[2,0,0,0]);box(D,QP.x+3.2,.12,QP.z,.5,1.6,.5,VIO,[2,1,0,0]);box(D,QP.x,1.72,QP.z,7,.2,.7,CAP,[2,0,0,0]);
+ box(D,SITES.council.x,0,SITES.council.z,5.4,.14,4.4,PAD,[1,0,0,0]);
+ box(D,SITES.council.x,.14,SITES.council.z,4,3+q.season*.22,3.2,VIO,[3,0,0,0]);
+ box(D,SITES.council.x,3.14+q.season*.22,SITES.council.z,4.4,.3,3.6,CAP,[1,0,0,0]);
+ box(D,SITES.market.x,0,SITES.market.z,9.5,.12,4,PAD,[1,1,0,0]);
+ for(k=0;k<q.asks;k++)box(D,SITES.market.x-2.6+k*1.05,.12,SITES.market.z-1,1,1,1,q.frozen?FAULT:LABC,[1,k,0,0]);
+ box(D,SITES.yard.x,0,SITES.yard.z,7.5,.12,5,PAD,[1,2,0,0]);
+ for(k=0;k<q.wip;k++)box(D,SITES.yard.x-2.6+(k%3)*1.05,.12,SITES.yard.z-1.5+Math.floor(k/3)*1.25,.9,.9,.9,LABC,[1,k,0,0]);
+ box(D,SITES.war.x,0,SITES.war.z,4.5,.12,4.5,PAD,[1,3,0,0]);
+ for(k=0;k<q.wars;k++)box(D,SITES.war.x+(k%2)*1.1-.55,.12,SITES.war.z-1.4+Math.floor(k/2)*1.1,.5,1.2+k*.35,.5,CAP,[1,k,0,0]);}
 function quarterChips(s){var q=quarterCounts(s);
- return [{id:"game3d-b-council",t:"Council hall \u00b7 season "+q.season+" \u00b7 simulation",x:QP.x-6,y:6,z:QP.z},
-  {id:"game3d-b-market",t:"Marketplace \u00b7 "+q.asks+" asks"+(q.frozen?" \u00b7 trade frozen":"")+" \u00b7 simulation",x:QP.x-1,y:3,z:QP.z},
-  {id:"game3d-b-yard",t:"Workshop Yard \u00b7 "+q.wip+" in test \u00b7 simulation",x:QP.x+3.5,y:3,z:QP.z},
-  {id:"game3d-b-war",t:"War memorial \u00b7 "+q.wars+" wars \u00b7 simulation",x:QP.x+6.3,y:4,z:QP.z}]}
+ return [{id:"game3d-b-council",t:"Council hall \u00b7 season "+q.season+" \u00b7 simulation",x:SITES.council.x,y:6,z:SITES.council.z},
+  {id:"game3d-b-market",t:"Marketplace \u00b7 "+q.asks+" asks"+(q.frozen?" \u00b7 trade frozen":"")+" \u00b7 simulation",x:SITES.market.x,y:3,z:SITES.market.z},
+  {id:"game3d-b-yard",t:"Workshop Yard \u00b7 "+q.wip+" in test \u00b7 simulation",x:SITES.yard.x,y:3,z:SITES.yard.z},
+  {id:"game3d-b-war",t:"War memorial \u00b7 "+q.wars+" wars \u00b7 simulation",x:SITES.war.x,y:4,z:SITES.war.z}]}
+function roadSlab(c,s,RH){var ax=s.a[0],az=s.a[1],bx=s.b[0],bz=s.b[1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),nx,nz,y=.05;
+ if(l<1e-6)return;nx=-dz/l*RH;nz=dx/l*RH;
+ if(s.game){if(typeof c.quad==="function")c.quad(c.D,[ax+nx,y,az+nz],[bx+nx,y,bz+nz],[bx-nx,y,bz-nz],[ax-nx,y,az-nz],[0,1,0],VIO,[5,1,0,0]);
+  if(typeof c.lineSeg==="function"){c.lineSeg(c.DL,[ax+nx,y+.05,az+nz],[bx+nx,y+.05,bz+nz],[.8,.7,1]);c.lineSeg(c.DL,[ax-nx,y+.05,az-nz],[bx-nx,y+.05,bz-nz],[.8,.7,1]);}}
+ else{if(typeof c.quad==="function")c.quad(c.D,[ax+nx,y,az+nz],[bx+nx,y,bz+nz],[bx-nx,y,bz-nz],[ax-nx,y,az-nz],[0,1,0],[.16,.16,.18],[5,0,0,0]);
+  if(typeof c.lineSeg==="function"){c.lineSeg(c.DL,[ax+nx,y+.05,az+nz],[bx+nx,y+.05,bz+nz],[.6,.4,.9]);c.lineSeg(c.DL,[ax-nx,y+.05,az-nz],[bx-nx,y+.05,bz-nz],[.6,.4,.9]);}}}
+function drawRoads(c,net,RH){var i,segs=net.segments,gates=net.gates,keys,k,g;
+ for(i=0;i<segs.length;i++)roadSlab(c,segs[i],RH);
+ keys=Object.keys(gates);for(k=0;k<keys.length;k++){g=gates[keys[k]];
+  c.box(c.D,g[0],0,g[1],.5,1.3,.5,VIO,[1,k,0,0]);c.box(c.D,g[0],1.3,g[1],.7,.22,.7,BEACON,[2,0,0,0]);}}
 function pick(hot,x,y,r){var i,h,dx,dy,d,best=null,bd=(r||26)*(r||26);
  for(i=0;i<(hot||[]).length;i++){h=hot[i];if(h.sx===null||h.sx===undefined||h.sy===null||h.sy===undefined)continue;
   dx=h.sx-x;dy=h.sy-y;d=dx*dx+dy*dy;if(d<=bd){bd=d;best=h.id;}}
@@ -81,7 +101,7 @@ function draw(c,s,plot,sel){var D=c.D,n=s.houses.length,pos=layout(n,plot),i,h,x
  if(s.wars&&s.wars.length){w=s.wars[s.wars.length-1];if(s.tick-w.tick<=RECENT){a=houseIndex(s,w.att);b=houseIndex(s,w.def);if(a>=0&&b>=0)beam(c,pos[a],pos[b],height(s.houses[a])+1.5,CAP);}}
  if(mode(n,plot)==="district")quarter(c,s);}
 function labelCss(){return "position:absolute;left:0;top:0;white-space:nowrap;background:rgba(80,45,140,.85);border:1px solid rgba(200,170,255,.6);border-radius:9px;padding:0 6px;font:10px system-ui,sans-serif;color:#fff;pointer-events:none;will-change:transform";}
-function makeLayer(doc,stage){var l=doc.createElement("div");l.className="game3d-chips";l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
+function makeLayer(doc,stage){var l=doc.createElement("div");l.className="game3d-chips"l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
 function place(e,p){if(p){e.style.display="block";e.style.transform="translate("+p[0].toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,-100%)";}else e.style.display="none";}
 function chipWidth(txt){return String(txt).length*5.6+16;}
 function declutter(items){var placed=[],i,j,it,q,y;
@@ -103,7 +123,7 @@ function syncLabels(doc,layer,s,pos,shown,proj,plotChip,extra){var n=s.houses.le
  return shown;}
 function boot(root){var search=(root.location&&root.location.search)||"";
  if(!enabled(search)){root.__game3d={active:function(){return false;},reason:"needs ?game=on"};return;}
- var API=root.CityAPI,doc=root.document,plot=plotFrom(search),shown={},layer=null,hot=[],selId=null;
+ var API=root.CityAPI,doc=root.document,plot=plotFrom(search),shown={},layer=null,hot=[],selId=null,net=null,netN=0;
  if(!API||typeof API.onFrame!=="function"||!doc){try{console.warn("game 3d: skipped (needs CityAPI)");}catch(e){}
   root.__game3d={active:function(){return false;},reason:"missing CityAPI"};return;}
  var stage=doc.getElementById&&doc.getElementById("stage");
@@ -128,13 +148,17 @@ function boot(root){var search=(root.location&&root.location.search)||"";
    if(root.__game&&typeof root.__game.select==="function")root.__game.select(id);
    return root.__game3d.flyTo(id);}};
  bindCanvas(doc.getElementById&&doc.getElementById("city"));
+ if(!root.WorldRoads&&doc.body&&typeof doc.createElement==="function"){var rs=doc.createElement("script");rs.src="world/game/roads.js";doc.body.appendChild(rs);}
  API.onFrame("game3d",function(c){var g=gameState(),pos,i,p;
   if(!g||!Array.isArray(g.houses)||!g.houses.length)return;
   draw(c,g,plot,selId);
+  if(root.WorldRoads&&mode(g.houses.length,plot)==="district"){
+   if(!net||netN!==g.houses.length){net=root.WorldRoads.build({dist:DIST,half:half,houses:layout(g.houses.length,plot)});netN=g.houses.length;}
+   if(net&&!net.error)drawRoads(c,net,root.WorldRoads.ROAD_HALF||1.5);}
   if(layer){pos=layout(g.houses.length,plot);hot.length=0;
    if(typeof c.proj==="function")for(i=0;i<pos.length;i++){p=c.proj(pos[i].x,height(g.houses[i])*.5,pos[i].z);if(p&&p.length>1)hot.push({id:g.houses[i].id,sx:p[0],sy:p[1]});}
    shown=syncLabels(doc,layer,g,pos,shown,typeof c.proj==="function"?c.proj:null,mode(g.houses.length,plot)==="row"?{x:plot.x,z:plot.z}:null,mode(g.houses.length,plot)==="district"?quarterChips(g):null);}});}
 return {DEFAULT_PLOT:DEFAULT_PLOT,DIST:DIST,HOUSE_DISTRICT:HOUSE_DISTRICT,enabled:enabled,plotFrom:plotFrom,slot:slot,half:half,mode:mode,layout:layout,height:height,labelText:labelText,draw:draw,
- quarter:quarter,quarterCounts:quarterCounts,quarterChips:quarterChips,pick:pick,
+ quarter:quarter,quarterCounts:quarterCounts,quarterChips:quarterChips,pick:pick,SITES:SITES,drawRoads:drawRoads,roadSlab:roadSlab,
  chipWidth:chipWidth,declutter:declutter,syncLabels:syncLabels,makeLayer:makeLayer,labelCss:labelCss,boot:boot};
 });
