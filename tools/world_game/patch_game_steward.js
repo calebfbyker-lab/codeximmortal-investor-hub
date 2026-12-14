@@ -14,7 +14,7 @@ const KERNEL_EDITS=[
  {id:'design uses the forced parent',marker:'if(forced){parent=forced;',from:String.raw`if(cand.length&&R(s,salt+1)<0.6)parent=cand[Math.floor(R(s,salt+2)*cand.length)];`,to:String.raw`if(forced){parent=forced;cls=forced.cls;salt+=s.next.item*7;}else if(cand.length&&R(s,salt+1)<0.6)parent=cand[Math.floor(R(s,salt+2)*cand.length)];`},
  {id:'steward cases',marker:"case 'upgradeLab':",from:String.raw`case "freeze":`,to:NEWCASES+String.raw`case "freeze":`}];
 const PANEL_EDITS=[
- {id:'expose act',marker:'render:render,act:act',from:String.raw`W.__game={state:function(){return s;},render:render};`,to:String.raw`W.__game={state:function(){return s;},render:render,act:act};`}];
+ {id:'expose act',marker:'render:render,act:act',from:String.raw`W.__game={state:function(){return s;},render:render,select:function(id){selHouse=id;render();}};`,to:String.raw`W.__game={state:function(){return s;},render:render,act:act,select:function(id){selHouse=id;render();}};`}];
 const HUD_EDITS=[
  {id:'rail scrollbar',marker:'N.rail.style.scrollbarWidth',from:String.raw`N.rail.style.overflowY="auto";}else N.rail.style.overflowY="hidden";`,to:String.raw`N.rail.style.overflowY="auto";N.rail.style.scrollbarWidth="none";}else N.rail.style.overflowY="hidden";`},
  {id:'toast height',marker:'n.style.height="auto"',from:String.raw`n.style.height=Math.round(r.h)+"px";});`,to:String.raw`n.style.height=Math.round(r.h)+"px";if(p[0]==="toasts"){n.style.height="auto";n.style.maxHeight=Math.round(r.h)+"px";}});`}];

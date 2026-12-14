@@ -8,6 +8,11 @@
    are small cubes in front, a bar shows trust, a lab fault adds a red-orange block, and the crown is a bright pale tower. A declared war draws a blinking violet beam
    between the two houses; a war that just ended stays visible for 12 ticks. Labels are this file's own violet DOM chips reading "House name . K score . simulation";
    chips that would land on top of each other are stacked upward so each stays readable.
+   This change adds: (1) a Game quarter of four violet, chipped buildings on the open ground between the warlab district and the Lots quarter (x=0, z=-59), drawn only in district
+   mode: a Council hall that grows with the season count, a Marketplace with one stall per market ask (red-orange while trade is frozen), a Workshop Yard with one cube per item
+   in design or test, and a War memorial with one pillar per war fought. (2) Click-select: clicking near a house in the 3D view picks the nearest projected house within 26 px,
+   flies the camera there, draws a crown-colored pad under it and calls window.__game.select when the panel is present; the panel's house rows select the same way through
+   window.__game3d.select. pick(), quarter(), quarterCounts() and quarterChips() are pure and exported for tests.
    Violet and the word "simulation" mark everything here. Gold is not used: gold means "files exist" in the city's evidence legend.
    Works with any CityAPI 1.1. The chips were seen rendering in Chrome (owner screenshot, 2026-12-07); the house blocks at the district anchors have not been seen yet.
    Pure helpers are exported for tests (node --test "tools/world_game/*.test.js"). */
@@ -15,6 +20,7 @@
 "use strict";
 var DEFAULT_PLOT={x:0,z:-72,sp:12},W_=6,D_=6,HOUSE_SP=11,EDGE=10,CHIP_H=13,
  VIO=[.42,.3,.62],CAP=[.3,.2,.5],BEACON=[.65,.45,1],PAD=[.74,.62,.46],LABC=[.5,.38,.72],FAULT=[.85,.35,.3],BEAM=[.78,.6,1],CROWN=[.85,.78,1],BAR=[.6,.5,.85],RECENT=12,
+ QP={x:0,z:-59},
  DIST={warlab:{c:[0,-34],cols:4,sp:10.5,count:10},commercial:{c:[40,-2],cols:3,sp:13.5,count:6},research:{c:[27,34],cols:3,sp:11,count:5},
   infra:{c:[-17,33],cols:2,sp:11,count:2},web:{c:[-38,-3],cols:3,sp:10,count:6},proto:{c:[-50,-36],cols:3,sp:10,count:8}},
  HOUSE_DISTRICT=["commercial","commercial","web","web","commercial","research","proto"];
@@ -36,9 +42,32 @@ function certifiedCount(s,hid){var n=0,i,it;for(i=0;i<(s.items||[]).length;i++){
 function houseIndex(s,id){var i;for(i=0;i<s.houses.length;i++)if(s.houses[i].id===id)return i;return -1;}
 function labelText(s,h){return (s.king&&s.king.house===h.id?"\u2605 ":"")+h.name+" \u00b7 K "+h.K+" \u00b7 simulation";}
 function beam(c,A,B,y,col){c.lineSeg(c.DL,[A.x,y,A.z],[B.x,y,B.z],col);c.lineSeg(c.DL,[A.x,y+.5,A.z],[B.x,y+.5,B.z],col);}
-function draw(c,s,plot){var D=c.D,n=s.houses.length,pos=layout(n,plot),i,h,xz,H,seed,k,cnt,box=c.box,blink,pw,a,b,w;
+function quarterCounts(s){var m=s.market,st=s.stats||{},it=s.items||[],fr=s.freeze||{};
+ return {asks:Math.min(6,Array.isArray(m)?m.length:0),
+  wip:Math.min(6,it.filter(function(x){return x.status==="draft"||x.status==="tested";}).length),
+  wars:Math.min(5,Number(st.wars)||0),
+  season:Math.max(0,Math.min(12,Number(s.season)||0)),
+  frozen:!!fr.trade};}
+function quarter(c,s){var D=c.D,box=c.box,q=quarterCounts(s),k;
+ box(D,QP.x,0,QP.z,17,.12,7,PAD,[1,0,0,0]);
+ box(D,QP.x-6,.12,QP.z,4,3+q.season*.22,4,VIO,[3,0,0,0]);
+ box(D,QP.x-6,3.12+q.season*.22,QP.z,4.4,.3,4.4,CAP,[1,0,0,0]);
+ for(k=0;k<q.asks;k++)box(D,QP.x-1.4+k*1.05,.12,QP.z-1.7,1,1,1,q.frozen?FAULT:LABC,[1,k,0,0]);
+ for(k=0;k<q.wip;k++)box(D,QP.x+2.6+(k%3)*1.05,.12,QP.z+1.5-Math.floor(k/3)*1.25,.9,.9,.9,LABC,[1,k,0,0]);
+ for(k=0;k<q.wars;k++)box(D,QP.x+6.3,.12,QP.z-2.2+k*1.1,.5,1.2+k*.35,.5,CAP,[1,k,0,0]);}
+function quarterChips(s){var q=quarterCounts(s);
+ return [{id:"game3d-b-council",t:"Council hall \u00b7 season "+q.season+" \u00b7 simulation",x:QP.x-6,y:6,z:QP.z},
+  {id:"game3d-b-market",t:"Marketplace \u00b7 "+q.asks+" asks"+(q.frozen?" \u00b7 trade frozen":"")+" \u00b7 simulation",x:QP.x-1,y:3,z:QP.z},
+  {id:"game3d-b-yard",t:"Workshop Yard \u00b7 "+q.wip+" in test \u00b7 simulation",x:QP.x+3.5,y:3,z:QP.z},
+  {id:"game3d-b-war",t:"War memorial \u00b7 "+q.wars+" wars \u00b7 simulation",x:QP.x+6.3,y:4,z:QP.z}]}
+function pick(hot,x,y,r){var i,h,dx,dy,d,best=null,bd=(r||26)*(r||26);
+ for(i=0;i<(hot||[]).length;i++){h=hot[i];if(h.sx===null||h.sx===undefined||h.sy===null||h.sy===undefined)continue;
+  dx=h.sx-x;dy=h.sy-y;d=dx*dx+dy*dy;if(d<=bd){bd=d;best=h.id;}}
+ return best;}
+function draw(c,s,plot,sel){var D=c.D,n=s.houses.length,pos=layout(n,plot),i,h,xz,H,seed,k,cnt,box=c.box,blink,pw,a,b,w;
  for(i=0;i<n;i++){h=s.houses[i];xz=pos[i];H=height(h);seed=(i+1)*131%997;
   box(D,xz.x,0,xz.z,W_+2,.16,D_+2,PAD,[1,0,0,0]);
+  if(sel&&h.id===sel)box(D,xz.x,.14,xz.z,W_+2.7,.07,D_+2.7,CROWN,[1,0,0,0]);
   box(D,xz.x,.16,xz.z,W_,H,D_,VIO,[7,seed,.55,0]);
   box(D,xz.x,.16+H,xz.z,W_+.5,.28,D_+.5,CAP,[1,seed,0,0]);
   for(k=0;k<Math.max(1,Math.min(5,h.lab||1));k++)box(D,xz.x-W_/2-1.6,.16+k*1.1,xz.z-1.2,1.6,1,1.6,LABC,[1,0,0,0]);
@@ -50,7 +79,7 @@ function draw(c,s,plot){var D=c.D,n=s.houses.length,pos=layout(n,plot),i,h,xz,H,
  blink=c.reduced||Math.sin((c.tm||0)*6)>-0.2;
  pw=s.pending;if(pw&&blink){a=houseIndex(s,pw.att);b=houseIndex(s,pw.def);if(a>=0&&b>=0)beam(c,pos[a],pos[b],height(s.houses[a])+3,BEAM);}
  if(s.wars&&s.wars.length){w=s.wars[s.wars.length-1];if(s.tick-w.tick<=RECENT){a=houseIndex(s,w.att);b=houseIndex(s,w.def);if(a>=0&&b>=0)beam(c,pos[a],pos[b],height(s.houses[a])+1.5,CAP);}}
-}
+ if(mode(n,plot)==="district")quarter(c,s);}
 function labelCss(){return "position:absolute;left:0;top:0;white-space:nowrap;background:rgba(80,45,140,.85);border:1px solid rgba(200,170,255,.6);border-radius:9px;padding:0 6px;font:10px system-ui,sans-serif;color:#fff;pointer-events:none;will-change:transform";}
 function makeLayer(doc,stage){var l=doc.createElement("div");l.className="game3d-chips";l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
 function place(e,p){if(p){e.style.display="block";e.style.transform="translate("+p[0].toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,-100%)";}else e.style.display="none";}
@@ -62,9 +91,11 @@ function declutter(items){var placed=[],i,j,it,q,y;
   placed.push({x:it.p[0],w:it.w,y:y});it.y=y;}
  return items;}
 function chip(doc,layer,shown,id){var e=shown[id];if(!e){e=doc.createElement("div");e.style.cssText=labelCss();layer.appendChild(e);shown[id]=e;}return e;}
-function syncLabels(doc,layer,s,pos,shown,proj,plotChip){var n=s.houses.length,keep={},items=[],i,h,id,e,p,txt;
+function syncLabels(doc,layer,s,pos,shown,proj,plotChip,extra){var n=s.houses.length,keep={},items=[],i,h,id,e,p,txt;
  for(i=0;i<n;i++){h=s.houses[i];id="game3d-"+h.id;keep[id]=1;e=chip(doc,layer,shown,id);txt=labelText(s,h);if(e.textContent!==txt)e.textContent=txt;
   p=proj?proj(pos[i].x,height(h)+5,pos[i].z):null;if(p)items.push({e:e,p:p,w:chipWidth(txt)});else place(e,null);}
+ (extra||[]).forEach(function(b){keep[b.id]=1;e=chip(doc,layer,shown,b.id);if(e.textContent!==b.t)e.textContent=b.t;
+  p=proj?proj(b.x,b.y,b.z):null;if(p)items.push({e:e,p:p,w:chipWidth(b.t)});else place(e,null);});
  if(plotChip){keep["game3d-plot"]=1;e=chip(doc,layer,shown,"game3d-plot");txt="Game quarter \u00b7 simulation";if(e.textContent!==txt)e.textContent=txt;
   p=proj?proj(plotChip.x,2.5,plotChip.z+10):null;if(p)items.push({e:e,p:p,w:chipWidth(txt)});else place(e,null);}
  declutter(items).forEach(function(it){place(it.e,[it.p[0],it.y]);});
@@ -72,18 +103,38 @@ function syncLabels(doc,layer,s,pos,shown,proj,plotChip){var n=s.houses.length,k
  return shown;}
 function boot(root){var search=(root.location&&root.location.search)||"";
  if(!enabled(search)){root.__game3d={active:function(){return false;},reason:"needs ?game=on"};return;}
- var API=root.CityAPI,doc=root.document,plot=plotFrom(search),shown={},layer=null;
+ var API=root.CityAPI,doc=root.document,plot=plotFrom(search),shown={},layer=null,hot=[],selId=null;
  if(!API||typeof API.onFrame!=="function"||!doc){try{console.warn("game 3d: skipped (needs CityAPI)");}catch(e){}
   root.__game3d={active:function(){return false;},reason:"missing CityAPI"};return;}
  var stage=doc.getElementById&&doc.getElementById("stage");
  if(stage)layer=makeLayer(doc,stage);
  function gameState(){return root.__game&&typeof root.__game.state==="function"?root.__game.state():null;}
+ function onPick(x,y){var id=pick(hot,x,y,26);if(id!==null&&root.__game3d&&typeof root.__game3d.select==="function")root.__game3d.select(id);}
+ function bindCanvas(cv){var down=null;
+  if(!cv||typeof cv.addEventListener!=="function")return;
+  cv.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY};});
+  cv.addEventListener("pointerup",function(e){var dx,dy,r;
+   if(!down)return;dx=e.clientX-down.x;dy=e.clientY-down.y;down=null;
+   if(dx*dx+dy*dy>36)return;
+   r=typeof cv.getBoundingClientRect==="function"?cv.getBoundingClientRect():{left:0,top:0};
+   onPick(e.clientX-r.left,e.clientY-r.top);});}
  root.__game3d={active:function(){return true;},plot:function(){return plot;},
   layout:function(){var g=gameState();return g&&Array.isArray(g.houses)?layout(g.houses.length,plot):[];},
   flyTo:function(id){var g=gameState(),i,pos;if(!g)return false;i=houseIndex(g,id);if(i<0||typeof API.flyTo!=="function")return false;
-   pos=layout(g.houses.length,plot)[i];API.flyTo({id:"game3d-"+id,x:pos.x,z:pos.z,w:W_,d3:D_,top:height(g.houses[i])+6,name:g.houses[i].name});return true;}};
- API.onFrame("game3d",function(c){var g=gameState(),pos;if(!g||!Array.isArray(g.houses)||!g.houses.length)return;draw(c,g,plot);
-  if(layer){pos=layout(g.houses.length,plot);shown=syncLabels(doc,layer,g,pos,shown,typeof c.proj==="function"?c.proj:null,mode(g.houses.length,plot)==="row"?{x:plot.x,z:plot.z}:null);}});}
+   pos=layout(g.houses.length,plot)[i];API.flyTo({id:"game3d-"+id,x:pos.x,z:pos.z,w:W_,d3:D_,top:height(g.houses[i])+6,name:g.houses[i].name});return true;},
+  select:function(id){var g=gameState();
+   if(!g||houseIndex(g,id)<0)return false;
+   selId=id;
+   if(root.__game&&typeof root.__game.select==="function")root.__game.select(id);
+   return root.__game3d.flyTo(id);}};
+ bindCanvas(doc.getElementById&&doc.getElementById("city"));
+ API.onFrame("game3d",function(c){var g=gameState(),pos,i,p;
+  if(!g||!Array.isArray(g.houses)||!g.houses.length)return;
+  draw(c,g,plot,selId);
+  if(layer){pos=layout(g.houses.length,plot);hot.length=0;
+   if(typeof c.proj==="function")for(i=0;i<pos.length;i++){p=c.proj(pos[i].x,height(g.houses[i])*.5,pos[i].z);if(p&&p.length>1)hot.push({id:g.houses[i].id,sx:p[0],sy:p[1]});}
+   shown=syncLabels(doc,layer,g,pos,shown,typeof c.proj==="function"?c.proj:null,mode(g.houses.length,plot)==="row"?{x:plot.x,z:plot.z}:null,mode(g.houses.length,plot)==="district"?quarterChips(g):null);}});}
 return {DEFAULT_PLOT:DEFAULT_PLOT,DIST:DIST,HOUSE_DISTRICT:HOUSE_DISTRICT,enabled:enabled,plotFrom:plotFrom,slot:slot,half:half,mode:mode,layout:layout,height:height,labelText:labelText,draw:draw,
+ quarter:quarter,quarterCounts:quarterCounts,quarterChips:quarterChips,pick:pick,
  chipWidth:chipWidth,declutter:declutter,syncLabels:syncLabels,makeLayer:makeLayer,labelCss:labelCss,boot:boot};
 });
