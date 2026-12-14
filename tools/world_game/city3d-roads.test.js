@@ -4,7 +4,7 @@ const geo=require("../../docs/world/primitives.js"),C3=require("../../docs/world
 function ctx(){return {tm:0,reduced:true,D:[],DL:[],box:geo.box,quad:geo.quad,lineSeg:geo.lineSeg};}
 function state(){const houses=[];for(let i=0;i<7;i++)houses.push({id:"H"+i,name:"House "+i,K:0.5,treasury:200,lab:1,mesh:false,fault:false,trust:50});
  return {tick:100,houses:houses,king:{house:"H3"},season:4,items:[],market:[],stats:{wars:0},freeze:{trade:false,war:false,lab:false},pending:null,wars:[]};}
-function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title:"",type":"",
+function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title:"",type:"",
  get firstChild(){return n.children[0]||null;},get parentNode(){return n.parent;},
  appendChild(c){n.children.push(c);c.parent=n;return c;},removeChild(c){n.children.splice(n.children.indexOf(c),1);c.parent=null;return c;},
  setAttribute(k,v){n.attrs[k]=v;},addEventListener(t,f){(n.handlers[t]=n.handlers[t]||[]).push(f);},
