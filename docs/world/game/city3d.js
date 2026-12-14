@@ -6,7 +6,7 @@
    With any other number of houses, or with ?gameplot=X,Z in the address, the houses stand in a row on that plot instead (default centre x=0, z=-72) and a "Game quarter" label is shown.
    Height grows with the house's Codex cash (a simulation score, not money). Lab levels stack small blocks beside the house, a Space-Kinetic Mesh adds a thin spire, certified items
    are small cubes in front, a bar shows trust, a lab fault adds a red-orange block, and the crown is a bright pale tower. A declared war draws a blinking violet beam
-   between the two houses; a war that just ended stays visible for 12 ticks. Labels are this file's own violet DOM chips reading "House name · K score · simulation";
+   between the two houses; a war that just ended stays visible for 12 ticks. Labels are this file's own violet DOM chips reading "House name \u00b7 K score \u00b7 simulation";
    chips that would land on top of each other are stacked upward so each stays readable.
    This change adds: (1) a Game quarter of four violet, chipped buildings on the open ground between the warlab district and the Lots quarter (x=0, z=-59), drawn only in district
    mode: a Council hall that grows with the season count, a Marketplace with one stall per market ask (red-orange while trade is frozen), a Workshop Yard with one cube per item
@@ -35,7 +35,7 @@ function plotFrom(search){var p={x:DEFAULT_PLOT.x,z:DEFAULT_PLOT.z,sp:DEFAULT_PL
 function slot(i,n,plot){var p=plot||DEFAULT_PLOT;return {x:p.x+(i-(n-1)/2)*p.sp,z:p.z};}
 function half(k){var d=DIST[k],rows=Math.ceil(d.count/d.cols);return [Math.max(d.cols*d.sp/2+2,9),Math.max(rows*d.sp/2+2,9)];}
 function reach(u,hx,hz){var a=Math.abs(u[0]),b=Math.abs(u[1]),t=1e9;if(a>1e-6)t=Math.min(t,hx/a);if(b>1e-6)t=Math.min(t,hz/b);return t;}
-function mode(n,plot){return n===HOUSE_DISTRICT.length&&!(plot&&plot.custom)?"district":"row"}
+function mode(n,plot){return n===HOUSE_DISTRICT.length&&!(plot&&plot.custom)?"district":"row";}
 function layout(n,plot){var out=[],g={},order=[],i,k;
  if(mode(n,plot)==="row"){for(i=0;i<n;i++)out.push(slot(i,n,plot));return out;}
  for(i=0;i<n;i++){k=HOUSE_DISTRICT[i];if(!g[k]){g[k]=[];order.push(k);}g[k].push(i);}
@@ -101,7 +101,7 @@ function draw(c,s,plot,sel){var D=c.D,n=s.houses.length,pos=layout(n,plot),i,h,x
  if(s.wars&&s.wars.length){w=s.wars[s.wars.length-1];if(s.tick-w.tick<=RECENT){a=houseIndex(s,w.att);b=houseIndex(s,w.def);if(a>=0&&b>=0)beam(c,pos[a],pos[b],height(s.houses[a])+1.5,CAP);}}
  if(mode(n,plot)==="district")quarter(c,s);}
 function labelCss(){return "position:absolute;left:0;top:0;white-space:nowrap;background:rgba(80,45,140,.85);border:1px solid rgba(200,170,255,.6);border-radius:9px;padding:0 6px;font:10px system-ui,sans-serif;color:#fff;pointer-events:none;will-change:transform";}
-function makeLayer(doc,stage){var l=doc.createElement("div");l.className="game3d-chips"l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
+function makeLayer(doc,stage){var l=doc.createElement("div");l.className="game3d-chips";l.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:6";stage.appendChild(l);return l;}
 function place(e,p){if(p){e.style.display="block";e.style.transform="translate("+p[0].toFixed(1)+"px,"+p[1].toFixed(1)+"px) translate(-50%,-100%)";}else e.style.display="none";}
 function chipWidth(txt){return String(txt).length*5.6+16;}
 function declutter(items){var placed=[],i,j,it,q,y;
