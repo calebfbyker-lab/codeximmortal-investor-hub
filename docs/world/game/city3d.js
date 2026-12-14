@@ -18,7 +18,8 @@
    road ends at. The frame hook also draws the roads from world/game/roads.js (window.WorldRoads; this file loads it when missing): belt, link and stub roads are dark with a
    violet edge line, spur and quarter roads are violet, and every district gate gets a violet post. All of it is still simulation geometry marked violet; no canon building moves.
    The boot also loads world/game/roadjoin.js (joins these roads into the city's walking graph) and world/game/proposals.js (renovation proposals) when they are missing; city-link.js and the steward panel use them.
-   Violet and the word "simulation" mark everything here. Gold is not used: gold means "files exist" in the city's evidence legend.
+   With &agents=on the boot also loads world/game/rivalry.js, actions.js and agents-wire.js, in that order and with async off so each one finds the one before it: simulation agents then take one action per season, and rivalries are drawn as red-orange lines (agents-wire.js).
+ Violet and the word "simulation" mark everything here. Gold is not used: gold means "files exist" in the city's evidence legend.
    Works with any CityAPI 1.1. The chips were seen rendering in Chrome (owner screenshot, 2026-12-07); the house blocks at the district anchors have not been seen yet.
    Pure helpers are exported for tests (node --test "tools/world_game/*.test.js"). */
 (function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else{root.WorldGame3D=api;api.boot(root);}})(typeof self!=="undefined"?self:this,function(){
@@ -150,7 +151,7 @@ function boot(root){var search=(root.location&&root.location.search)||"";
    return root.__game3d.flyTo(id);}};
  bindCanvas(doc.getElementById&&doc.getElementById("city"));
  if(!root.WorldRoads&&doc.body&&typeof doc.createElement==="function"){var rs=doc.createElement("script");rs.src="world/game/roads.js";doc.body.appendChild(rs);}
- if(doc.body&&typeof doc.createElement==="function"){[["WorldRoadJoin","world/game/roadjoin.js"],["WorldGameProposals","world/game/proposals.js"]].forEach(function(q){if(root[q[0]])return;var e=doc.createElement("script");e.src=q[1];doc.body.appendChild(e);});}
+ if(doc.body&&typeof doc.createElement==="function"){[["WorldRoadJoin","world/game/roadjoin.js"],["WorldGameProposals","world/game/proposals.js"]].concat(/[?&]agents=on\b/.test(search)?[["WorldGameRivalry","world/game/rivalry.js"],["WorldGameActions","world/game/actions.js"],["WorldGameAgents","world/game/agents-wire.js"]]:[]).forEach(function(q){if(root[q[0]])return;var e=doc.createElement("script");e.async=false;e.src=q[1];doc.body.appendChild(e);});}
  API.onFrame("game3d",function(c){var g=gameState(),pos,i,p;
   if(!g||!Array.isArray(g.houses)||!g.houses.length)return;
   draw(c,g,plot,selId);
