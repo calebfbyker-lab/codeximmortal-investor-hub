@@ -7,10 +7,12 @@ function state(over){const houses=[];for(let i=0;i<7;i++)houses.push({id:"H"+i,n
   items:[{house:"H0",status:"draft",dur:10},{house:"H0",status:"tested",dur:10},{house:"H1",status:"certified",dur:10}],
   market:[{item:"IT-1",ask:10,seller:"H0",tick:1},{item:"IT-2",ask:12,seller:"H1",tick:2},{item:"IT-3",ask:14,seller:"H2",tick:3}],
   stats:{wars:3,trades:2},freeze:{trade:false,war:false,lab:false},pending:null,wars:[]},over||{});}
-test("the quarter draws on the ground, inside its plot, with whole vertices",function(){
+test("the quarter draws the four sites and the Game gate, on the ground, with whole vertices",function(){
   const d=ctx();C3.quarter(d,state());assert.ok(d.D.length>0);assert.equal(d.D.length%geo.STRIDE,0);
-  for(let i=0;i<d.D.length;i+=geo.STRIDE){assert.ok(isFinite(d.D[i])&&isFinite(d.D[i+1])&&isFinite(d.D[i+2]));
-   assert.ok(d.D[i+1]>=0,"above ground");assert.ok(Math.abs(d.D[i])<=10,"x bound");assert.ok(Math.abs(d.D[i+2]+59)<=4.5,"z bound");}});
+  const pts=[];for(let i=0;i<d.D.length;i+=geo.STRIDE){assert.ok(isFinite(d.D[i])&&isFinite(d.D[i+1])&&isFinite(d.D[i+2]));
+   assert.ok(d.D[i+1]>=0,"above ground");pts.push([d.D[i],d.D[i+2]]);}
+  const S=C3.SITES;["council","market","yard","war"].forEach(k=>assert.ok(pts.some(p=>Math.abs(p[0]-S[k].x)<=S[k].hw+1&&Math.abs(p[1]-S[k].z)<=S[k].hd+1),k+" is drawn at its site"));
+  assert.ok(pts.some(p=>Math.abs(p[0])<=4&&Math.abs(p[1]+59)<=2.5),"the Game gate is drawn where the quarter road ends");});
 test("draw adds the quarter in district mode and not in row mode, exactly",function(){
   const p=C3.plotFrom(""),row={x:0,z:-72,sp:12,custom:true},a=ctx(),b=ctx(),q=ctx();
   C3.draw(a,state(),p);C3.draw(b,state(),row);C3.quarter(q,state());
@@ -25,7 +27,8 @@ test("quarter chips name what they show and end with simulation",function(){
   const chips=C3.quarterChips(state());
   assert.deepEqual(chips.map(c=>c.id),["game3d-b-council","game3d-b-market","game3d-b-yard","game3d-b-war"]);
   chips.forEach(c=>{assert.ok(/simulation$/.test(c.t),c.t);assert.ok(isFinite(c.x)&&isFinite(c.y)&&isFinite(c.z));});
-  assert.ok(chips[1].t.indexOf("3 asks")>=0);assert.ok(chips[2].t.indexOf("2 in test")>=0);assert.ok(chips[3].t.indexOf("3 wars")>=0);});
+  assert.ok(chips[1].t.indexOf("3 asks")>=0);assert.ok(chips[2].t.indexOf("2 in test")>=0);assert.ok(chips[3].t.indexOf("3 wars")>=0);
+  ["council","market","yard","war"].forEach((k,i)=>{assert.equal(chips[i].x,C3.SITES[k].x,k+" chip x");assert.equal(chips[i].z,C3.SITES[k].z,k+" chip z");});});
 test("pick returns the nearest hotspot inside the radius and null outside",function(){
   const hot=[{id:"H0",sx:100,sy:100},{id:"H1",sx:130,sy:100},{id:"H2",sx:null,sy:null}];
   assert.equal(C3.pick(hot,104,102,26),"H0");
