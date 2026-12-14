@@ -2,7 +2,8 @@
    It loads docs/crx-agents.json from the same site (one static file, the only request it makes), creates a WorldGame from it, and shows the seven houses,
    the steward's choices (certify or refuse items, answer escalation cards, grant or revoke war permission, freeze trade, war or the lab) and the log.
    It also loads world/game/city3d.js, which draws the houses in the classic 3D city above through CityAPI (installed by v1api.js). Each house row has a Fly button
-   that moves the camera to that house through window.__game3d.flyTo (it warns and does nothing if the 3D layer is not ready).
+   that moves the camera to that house through window.__game3d.flyTo (it warns and does nothing if the 3D layer is not ready), and clicking a house row selects
+   that house: the row is highlighted, the camera flies there and the house gets a crown-colored pad in the 3D view (window.__game.select does the same from outside).
    Everything it shows is simulation: violet badges, a banner, and "Codex cash" is labeled a simulation score, not money. Registry figures are labeled illustrations.
    Address options: gseed=N (seed), tune=key:value,... (see world/game/tuning.js). If world/game/persist.js is loaded first, the game is saved in this browser only (nothing is sent anywhere); Restart or Forget removes it. Without that file nothing is stored.
    Bridge mode (?game=on&bridge=on, with ?world=on for the city): the panel steps nothing itself and loads no saved game; it loads world/game/bridge.js and hands it
@@ -22,6 +23,7 @@ ready(function(){
 function start(G,T,host,reg){
  var m=/[?&]gseed=(\d{1,10})/.exec(location.search),seed=m?Number(m[1]):1,tune=T.parse(location.search),s=G.create({seed:seed,registry:reg,tune:tune}),playing=false,timer=null,lastSeason=0,failed="";
  var BR=/[?&]bridge=on\b/.test(location.search);
+ var selHouse=null;
  var P=!BR&&W.WorldGamePersist&&typeof W.WorldGamePersist.session==="function"?W.WorldGamePersist.session({game:G,seed:seed,tune:tune,registry:reg}):null,saveNote="",saveEl=null;
  function saveText(r){return r.ok?"Saved in this browser only, at tick "+r.tick+". Restart or Forget removes it.":"Not saved: "+r.reason;}
  function autoload(){if(!P||!P.has())return;var r=P.load();if(r.ok){s=r.state;saveNote="Loaded the game saved in this browser, at tick "+r.tick+".";}else saveNote="Saved game not loaded: "+r.reason;}
@@ -37,6 +39,7 @@ function start(G,T,host,reg){
  function stop(){playing=false;if(timer){W.clearInterval(timer);timer=null;}}
  function advance(n){if(BR){warn("bridge on: the Lots life sim owns the kernel clock");return;}var i;for(i=0;i<n;i++)G.step(s);}
  function act(a){var r=G.act(s,a);if(r&&r.ok===false)warn(r.reason);else if(P)P.note(s,a);return r;}
+ function selectHouse(id){selHouse=id;if(W.__game3d&&typeof W.__game3d.select==="function"){W.__game3d.select(id);return;}render();}
  function offBridge(){try{if(W.CityAPI&&typeof W.CityAPI.off==="function")W.CityAPI.off("lots-kernel-bridge");}catch(e){}W.LotsKernelBridgeInstance=null;}
  function installBridge(){
   var B=W.LotsKernelBridge;
@@ -80,6 +83,8 @@ function start(G,T,host,reg){
   clear(houses);t=el("table",null,"border-collapse:collapse;font-size:12px;width:100%");r=el("tr");
   ["House","Leader (game choice)","Score","Codex cash","Arsenal","Lab","Mesh","Wins-losses","Crowns","View"].forEach(function(h){r.appendChild(el("th",h,"text-align:left;padding:2px 8px;border-bottom:1px solid #c9bfe6"));});t.appendChild(r);
   for(i=0;i<v.houses.length;i++){c=v.houses[i];r=el("tr");
+   r.style.cursor="pointer";if(selHouse===c.id)r.style.background="#f0eaff";
+   (function(cid){r.addEventListener("click",function(){selectHouse(cid);});})(c.id);
    [(v.king===c.id?"\u2605 ":"")+c.name,leaderText(c.leader),String(c.K),String(c.treasury),String(c.arsenal),"L"+c.lab+(c.fault?" fault":""),c.mesh?"yes":"no",c.wins+"-"+c.losses,String(c.crowned)].forEach(function(x){r.appendChild(el("td",x,"padding:2px 8px;border-bottom:1px solid #eee8f7"));});
    r.appendChild(flyCell(c));t.appendChild(r);}
   houses.appendChild(t);
@@ -99,7 +104,7 @@ function start(G,T,host,reg){
   clear(logBox);logBox.appendChild(el("h3","Log (latest first)","margin:0 0 4px;font-size:14px"));
   for(i=v.log.length-1;i>=0&&i>=v.log.length-12;i--)logBox.appendChild(el("div","t"+v.log[i].tick+" "+v.log[i].cause,null));}
  host.appendChild(sec);autoload();render();
- W.__game={state:function(){return s;},render:render};
+ W.__game={state:function(){return s;},render:render,select:function(id){selHouse=id;render();}};
  if(doc.body){var sc=doc.createElement("script");sc.src="world/game/city3d.js";doc.body.appendChild(sc);}
  if(BR&&doc.body){var bs=doc.createElement("script");bs.src="world/game/bridge.js";bs.onload=function(){installBridge();};doc.body.appendChild(bs);}
 }

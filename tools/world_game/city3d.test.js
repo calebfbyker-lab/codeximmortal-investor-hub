@@ -10,7 +10,8 @@ function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_t
  appendChild(c){n.children.push(c);c.parent=n;return c;},removeChild(c){n.children.splice(n.children.indexOf(c),1);c.parent=null;return c;},
  setAttribute(k,v){n.attrs[k]=v;},addEventListener(t,f){(n.handlers[t]=n.handlers[t]||[]).push(f);},
  set textContent(v){n._text=String(v);},get textContent(){return n._text;}};return n;}
-function fakeAPI(){const hooks={};return {hooks:hooks,flew:null,onFrame(n,f){hooks[n]=f;return true;},flyTo(o){this.flew=o;}};}
+function fakeAPI(){const hooks={};return {hooks:hooks,flew:null,onFrame(n,f){hooks[n]=f;return true;},flyTo(o){this.flew=o;}};
+ }
 function bootRoot(search,api,stateFn){const stage=node("div"),root={location:{search:search},CityAPI:api||fakeAPI(),document:{createElement:node,getElementById:id=>id==="stage"?stage:null},__game:{state:stateFn||(()=>state())}};C3.boot(root);return {root:root,stage:stage};}
 const ROW={x:0,z:-72,sp:12,custom:true};
 
@@ -71,8 +72,9 @@ test("boot does nothing without the flag, or without CityAPI, and registers one 
 test("labels are this file's own violet chips, say simulation, follow the projection, add the quarter chip only in row mode and are cleaned up",function(){
   const s0=state(),on=bootRoot("?game=on",null,()=>s0),api=on.root.CityAPI,c=ctx();
   api.hooks.game3d(Object.assign(c,{proj:(x,y,z)=>[x+200,y+50,z+200]}));
-  const layer=on.stage.children[0];assert.equal(layer.children.length,7);
+  const layer=on.stage.children[0];assert.equal(layer.children.length,11);
   layer.children.forEach(e=>{assert.ok(/simulation$/.test(e.textContent),e.textContent);assert.ok(e.style.cssText.indexOf("80,45,140")>=0,"violet");});
+  ["Council hall","Marketplace","Workshop Yard","War memorial"].forEach(function(n){assert.ok(layer.children.some(function(e){return e.textContent.indexOf(n)===0;}),n);});
   assert.ok(layer.children.some(e=>e.textContent.indexOf("\u2605")===0));assert.ok(!layer.children.some(e=>/^Game quarter/.test(e.textContent)));
   s0.houses.pop();
   api.hooks.game3d(Object.assign(ctx(),{proj:(x,y,z)=>[x+200,y+50,z+200]}));assert.equal(layer.children.length,7);assert.ok(layer.children.some(e=>/^Game quarter/.test(e.textContent)));
@@ -80,13 +82,13 @@ test("labels are this file's own violet chips, say simulation, follow the projec
   api.hooks.game3d(Object.assign(ctx(),{proj:(x,y,z)=>[x+200,y+50,z+200]}));layer.children.forEach(e=>assert.equal(e.style.display,"block"));});
 test("chips that land on the same screen spot get different positions",function(){
   const on=bootRoot("?game=on"),api=on.root.CityAPI;api.hooks.game3d(Object.assign(ctx(),{proj:()=>[400,300]}));
-  const layer=on.stage.children[0],tr=layer.children.map(e=>e.style.transform);assert.equal(layer.children.length,7);assert.equal(new Set(tr).size,7);});
+  const layer=on.stage.children[0],tr=layer.children.map(e=>e.style.transform);assert.equal(layer.children.length,11);assert.equal(new Set(tr).size,11);});
 test("a custom plot shows the row and the quarter chip with seven houses",function(){
   const on=bootRoot("?game=on&gameplot=0,-72"),api=on.root.CityAPI;api.hooks.game3d(Object.assign(ctx(),{proj:(x,y,z)=>[x+200,y,z+200]}));
   const layer=on.stage.children[0];assert.equal(layer.children.length,8);assert.ok(layer.children.some(e=>/^Game quarter/.test(e.textContent)));
   assert.equal(on.root.__game3d.layout()[0].z,-72);});
 test("the source uses no innerHTML, eval, storage or network calls",function(){
-  const src=fs.readFileSync(SRC,"utf8").replace(/\/\*[\s\S]*?\*\//,"");
+  const src=fs.readFileSync(SRC,"utf8").replace(/\/*[\s\S]*?\*\//,"");
   ["innerHTML","eval(","new Function","localStorage","sessionStorage","fetch(","XMLHttpRequest","document.write"].forEach(w=>assert.ok(!src.includes(w),w));});
 test("with the real kernel, a played game draws cleanly in both layouts (runs only where the kernel file exists)",function(t){
   let G,REG;try{G=require("../../docs/world/game/kernel.js");REG=require("../../docs/crx-agents.json");}catch(e){t.skip("kernel not present");return;}
