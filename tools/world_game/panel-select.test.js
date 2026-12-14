@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert"),path=require("path");
 const PANEL=path.join(__dirname,"../../docs/world/game/panel.js");
 const G=require("../../docs/world/game/kernel.js"),T=require("../../docs/world/game/tuning.js"),REG=require("../../docs/crx-agents.json");
-function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title":"",type":"",
+function node(tag){const n={tag:tag,children:[],attrs:{},style:{},handlers:{},_text:"",parent:null,id:"",title:"",type:"",
  get firstChild(){return n.children[0]||null;},appendChild(c){n.children.push(c);c.parent=n;return c;},removeChild(c){n.children.splice(n.children.indexOf(c),1);return c;},
  setAttribute(k,v){n.attrs[k]=v;},addEventListener(t,f){(n.handlers[t]=n.handlers[t]||[]).push(f);},
  set textContent(v){n._text=String(v);},get textContent(){return n._text+n.children.map(c=>c.textContent).join("");}};return n;}
