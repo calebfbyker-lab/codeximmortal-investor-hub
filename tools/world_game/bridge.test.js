@@ -2,7 +2,7 @@
    Unit tests use small fakes that copy only the fields the bridge reads (Lots: state(), CAST; kernel: houses, agents, tune, tick, season, king). The last test runs the real
    sim.js and kernel.js for two Lots weeks; it is skipped when the kernel has not been patched with patch_kernel_ext.js yet. No network. */
 "use strict";
-const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const B = require("../../docs/world/game/bridge.js"), P = require("./patch_kernel_ext.js");
 const ROOT = path.resolve(__dirname, "../..");
 const NAMES = ["Demand and deals", "Service delivery", "Digital products", "Affiliate and sponsors", "Marketplace and community", "Finance and proof", "Opportunity pipeline"];
