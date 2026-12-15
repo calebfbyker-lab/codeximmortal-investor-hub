@@ -101,31 +101,40 @@ function mount(root,opts){
   ACTS.forEach(function(aid){var f=nearestObj(s,aid),has=false;Sim.state().objs.forEach(function(o){if((o.h===null||o.h===s.h)&&Sim.OBJ[o.type].acts.indexOf(aid)>=0)has=true;});if(!has)return;
    var k=NEED[aid],sc=k?100-s.needs[k]:(aid==="work"&&weekday&&t>=480&&t<1020?70:30);list.push({id:aid,score:sc,reason:f.obj?null:(f.why||"Unavailable")});});
   list.sort(function(a,b){return b.score-a.score;});return list.slice(0,5);}
- /* LOTS-CITY-ACTIONS: a Lots sim acts as the simulation agent of its house (S0 and S1 are the first two agents of the first house, and so on). One city action per sim per season from this bar; the kernel's own rules, freezes and costs apply. */
+ /* LOTS-CITY-ACTIONS: a Lots sim acts as the simulation agent of its house (S0 and S1 are the first two agents of the first house, and so on). One city action per sim per season from this bar; the kernel's own rules, freezes and costs apply. With &errands=on the sim first walks to the place (LotsErrands.VENUE_FOR) and the action runs when it arrives. */
  function cityAgent(s){var G=root.__game,A=root.WorldGameActions,ks,hid,i,list=[],a;
   if(!s||!A||!G||typeof G.state!=="function"||typeof A.plan!=="function"||typeof A.resolve!=="function"||typeof A.store!=="function")return null;
   ks=G.state();if(!ks||!Array.isArray(ks.agents)||!Array.isArray(ks.houses)||!ks.houses[s.h])return null;
   hid=ks.houses[s.h].id;for(i=0;i<ks.agents.length;i++){a=ks.agents[i];if(a.kind==="sim"&&a.alive&&a.house===hid)list.push(a);}
   a=list[Number(String(s.id).slice(1))%2]||list[0];return a?{A:A,ks:ks,agent:a}:null;}
- function cityRun(c,id){var st=c.A.store(c.ks),season=c.ks.season||0,key=c.agent.id+":"+id,r=c.A.resolve(c.ks,c.agent,id);
+ function cityDo(c,id){var st=c.A.store(c.ks),season=c.ks.season||0,key=c.agent.id+":"+id,r=c.A.resolve(c.ks,c.agent,id);
   if(!r.ok)return {ok:false,reason:r.text||"Not possible now"};
   st.cool[key]=season+2;st.used[key]=(st.used[key]||0)+1;st.count[id]=(st.count[id]||0)+1;
   st.log.unshift({tick:c.ks.tick||0,season:season,agent:c.agent.id,action:id,text:r.text,manual:true});if(st.log.length>60)st.log.pop();
   toast(r.text,"good");if(root.__game&&typeof root.__game.render==="function"){try{root.__game.render();}catch(e){}}refresh();return {ok:true};}
+ var cityOn=false;
+ function cityGo(c,id,s){var E=root.LotsErrandsInstance,LE=root.LotsErrands,v,vn,vs,i,r;
+  if(!E||typeof E.go!=="function"||typeof E.on!=="function"||!LE||!LE.VENUE_FOR)return cityDo(c,id);
+  if(!cityOn){E.on("city",function(sim,then){var cc=cityAgent(sim),res;
+   if(!cc||!then)return {text:simName(sim)+" could not act: the game is not ready"};
+   res=cityDo(cc,then.id);if(res.ok)return null;toast(res.reason,"bad");return {text:simName(sim)+" could not act: "+res.reason};});cityOn=true;}
+  v=LE.VENUE_FOR[id];r=E.go(s.id,v,{kind:"city",id:id});if(!r.ok)return {ok:false,reason:r.reason};
+  vn=v;vs=E.venues();for(i=0;i<vs.length;i++)if(vs[i].id===v)vn=vs[i].name;
+  toast(simName(s)+" is heading to the "+vn+" (about "+r.minutes+" minutes)","info");return {ok:true};}
  function cityItems(s){var c=cityAgent(s),items=[],st,sc,season,done;if(!c)return items;
   st=c.A.store(c.ks);sc=c.A.plan(c.ks,c.agent);season=c.ks.season||0;
   done=st.log.some(function(e){return e.manual&&e.agent===c.agent.id&&e.season===season;});
   CITY.forEach(function(d){var id=d[0],why=null;
-   if(done)why="Already acted this season";else if((st.cool[c.agent.id+":"+id]||0)>season)why="Used recently";else if(!(sc[id]>0))why="Not possible now";
-   items.push({id:"city:"+id,label:d[1],icon:d[2],reason:why,run:function(){return cityRun(c,id);}});});
+   if(s.errand)why="Away on an errand";else if(done)why="Already acted this season";else if((st.cool[c.agent.id+":"+id]||0)>season)why="Used recently";else if(!(sc[id]>0))why="Not possible now";
+   items.push({id:"city:"+id,label:d[1],icon:d[2],reason:why,run:function(){return cityGo(c,id,s);}});});
   return items;}
- function renderSuggestions(s){var sg=suggestions(s),key=s.id+":"+sg.map(function(x){return x.id+(x.reason?"!":"");}).join(",")+(cityAgent(s)?":city":"");if(key===suggestKey)return;suggestKey=key;
+ function renderSuggestions(s){var ca=!!cityAgent(s),sg=suggestions(s).slice(0,ca?4:5),key=s.id+":"+sg.map(function(x){return x.id+(x.reason?"!":"");}).join(",")+(ca?":city":"");if(key===suggestKey)return;suggestKey=key;
   for(var i=fbs.length-1;i>=0;i--)if(fbs[i].node.parentNode===N.tiles)fbs.splice(i,1);clearKids(N.tiles);
   sg.forEach(function(x){var b=add(N.tiles,"button",TILE+";width:48px;height:48px");b.setAttribute("type","button");b.setAttribute("data-id","act:"+x.id);b.setAttribute("aria-label",Sim.ACT[x.id].l);b.appendChild(IC.svg(doc,IC.forAct(x.id),20));add(b,"span",CAP,SHORT[x.id]||Sim.ACT[x.id].l);
    var rec=bind(b,function(){return doAct(x.id);},{disabled:!!x.reason,reason:function(){return x.reason||"Unavailable";}});b.setAttribute("title",Sim.ACT[x.id].l+(x.reason?" ("+x.reason+")":""));});
   var more=add(N.tiles,"button",TILE+";width:48px;height:48px");more.setAttribute("type","button");more.setAttribute("data-id","act:more");more.setAttribute("aria-label","More actions");more.appendChild(IC.svg(doc,"more",20));add(more,"span",CAP,"More");
   bind(more,function(){openMenu("More actions",selfItems(s,true),lastPtr.x,lastPtr.y);return {ok:true};});
-  if(cityAgent(s)){var cb=add(N.tiles,"button",TILE+";width:48px;height:48px");cb.setAttribute("type","button");cb.setAttribute("data-id","act:city");cb.setAttribute("aria-label","City actions");cb.setAttribute("title","City actions: campaign, rival, truce, fight, build, trade, propose");
+  if(ca){var cb=add(N.tiles,"button",TILE+";width:48px;height:48px");cb.setAttribute("type","button");cb.setAttribute("data-id","act:city");cb.setAttribute("aria-label","City actions");cb.setAttribute("title","City actions: campaign, rival, truce, fight, build, trade, propose");
    cb.appendChild(IC.svg(doc,"crown",20));add(cb,"span",CAP,"City");bind(cb,function(){openMenu("City actions",cityItems(s),lastPtr.x,lastPtr.y);return {ok:true};});}}
  function selfItems(s,all){var items=[];(all?ACTS:["work","nap"]).forEach(function(aid){if(aid==="work"||all||aid==="nap"){var f=nearestObj(s,aid),has=Sim.state().objs.some(function(o){return (o.h===null||o.h===s.h)&&Sim.OBJ[o.type].acts.indexOf(aid)>=0;});
    if(has)items.push({id:aid,label:aid==="work"?"Go to work":Sim.ACT[aid].l,icon:IC.forAct(aid),reason:f.obj?null:(f.why||"Unavailable"),run:function(){return doAct(aid);}});}});
