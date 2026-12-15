@@ -159,7 +159,7 @@ function mount(root,opts){
   S.sims.forEach(function(x){var r=rail[x.id];r.dot.style.background=moodColor(x.mood);r.node.style.boxShadow=x.id===hudSel?"0 0 0 2px var(--c-accent-hi)":"none";});
   if(s){N.cardName.textContent=simName(s);N.cardMood.textContent="Mood "+Sim.moodWord(s.mood)+" "+Math.round(s.mood);N.cardMood.style.color=moodColor(s.mood);var cc=Sim.CAREER[s.career.type];N.cardRole.textContent=cc.n+" \u00b7 "+cc.t[s.career.level-1]+" \u00b7 "+Sim.CAST[s.h].n;
    Sim.NK.forEach(function(k){var v=Math.round(s.needs[k]);bars[k].fill.style.width=v+"%";bars[k].fill.style.background=needColor(v);bars[k].num.textContent=String(v);});
-   N.cardAct.textContent="Now: "+(s.chat?"Chatting":s.act?(Sim.ACT[s.act.id]?Sim.ACT[s.act.id].l:s.act.id):"Idle")+(s.queue.length?" (+"+s.queue.length+" queued)":"");
+   N.cardAct.textContent="Now: "+(s.chat?(s.errand?"On a city errand":"Chatting"):s.act?(Sim.ACT[s.act.id]?Sim.ACT[s.act.id].l:s.act.id):"Idle")+(s.queue.length?" (+"+s.queue.length+" queued)":"");
    renderSuggestions(s);N.freewill.node.setAttribute("aria-pressed",s.free?"true":"false");N.freewill.node.style.borderColor=s.free?"var(--c-accent-hi)":"var(--c-line)";followB.node.setAttribute("aria-pressed",layer.getFollow()?"true":"false");
    BUY.forEach(function(ty){var poor=S.houses[s.h].funds<Sim.OBJ[ty].cost;buyTile[ty].setDisabled(poor,"Not enough cash");});}
   var log=S.log;for(var i=0,fresh=[];i<log.length&&log[i]!==lastLog;i++)if(log[i].toast)fresh.push(log[i]);lastLog=log[0]||lastLog;fresh.reverse().forEach(function(e){toast(e.t,"info");});
