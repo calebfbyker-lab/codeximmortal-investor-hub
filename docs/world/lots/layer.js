@@ -29,7 +29,7 @@ var CSS={panel:"position:absolute;left:10px;top:10px;z-index:8;width:290px;max-h
  bar:"height:100%;width:0%;background:#5fb04a",feed:"font-size:11px;color:#1b2437;white-space:pre-line;margin:2px 0"};
 function hex(h){var n=parseInt(String(h).replace("#",""),16);return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];}
 function mixc(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
-function actLabel(s){if(s.chat)return "Chatting";if(!s.act)return "Idle";var a=Sim.ACT[s.act.id];return a?a.l:s.act.id;}
+function actLabel(s){if(s.chat)return s.errand?"On a city errand":"Chatting";if(!s.act)return "Idle";var a=Sim.ACT[s.act.id];return a?a.l:s.act.id;}
 function mk(doc,tag,css,text){var e=doc.createElement(tag);if(css)e.style.cssText=css;if(text!==undefined)e.textContent=text;return e;}
 function btn(doc,label,fn,css){var b=mk(doc,"button",css||CSS.btn,label);b.type="button";b.addEventListener("click",fn);return b;}
 function clear(e){while(e.children&&e.children.length)e.removeChild(e.children[0]);}
