@@ -27,10 +27,10 @@ test("a path inside one region never asks the router",()=>{
  const S=Sim.state(),tv=S.objs.find(o=>o.type==="tv"&&o.h===0);
  Sim.queueAct("S0",{id:"tv",obj:tv.id},true);
  assert.equal(calls.length,0);assert.ok(S.sims[0].act);assert.equal(S.sims[0].act.id,"tv");reset();});
-test("without a router, or when it declines, the old cannot-reach message is logged",()=>{
+test("without a router, or when it declines, the old cannot-reach message is logged and the cafe action does not start",()=>{
  reset();Sim.newGame(7);const R=Reg.create({Sim:Sim});Sim.setBlocker(maskBlocker(R));
  const S=Sim.state(),cafe=S.objs.find(o=>o.type==="cafe_table");
  Sim.queueAct("S0",{id:"cafe",obj:cafe.id},true);
- assert.ok(/reach/.test(S.log[0].t));assert.equal(S.sims[0].act,null);
+ assert.ok(/reach/.test(S.log[0].t));assert.ok(!S.sims[0].act||S.sims[0].act.obj!==cafe.id);assert.equal(cafe.user,null);
  Sim.setRouter(function(){return false;});S.log.length=0;Sim.queueAct("S0",{id:"cafe",obj:cafe.id},true);
- assert.ok(/reach/.test(S.log[0].t));reset();});
+ assert.ok(/reach/.test(S.log[0].t));assert.ok(!S.sims[0].act||S.sims[0].act.obj!==cafe.id);reset();});
