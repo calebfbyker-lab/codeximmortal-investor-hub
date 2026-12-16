@@ -188,7 +188,7 @@ function season(s){var t=s.tune,i,j,h,vs,cap=[],lnk=[],res=[],ern=[],mx={c:0,l:0
  s.season++;
  for(i=0;i<s.houses.length;i++){h=s.houses[i];vs=voters(s,h).filter(function(x){return x.role==="citizen";});
   cap[i]=(vs.length?vs.reduce(function(x,y){return x+y.cap;},0)/vs.length:0)+0.1*certified(s,h.id).length;lnk[i]=h.links/Math.max(1,voters(s,h).length);res[i]=Math.max(0,h.trust/100+0.1*h.wins-0.05*h.losses);ern[i]=h.earn/Math.max(1,voters(s,h).length);
-  mx.c=Math.max(mx.c,cap[i]);mx.l=Math.max(mx.l,lnk[i]);mx.r=Math.max(mx.r,res[i]);mx.e=Math.max(mx.e,ern[i]);}
+  if(h.ext){cap[i]=h.ext.cap+0.1*certified(s,h.id).length;lnk[i]+=h.ext.links;ern[i]=h.ext.earn;res[i]=(1-h.ext.moodShare)*res[i]+h.ext.moodShare*h.ext.mood;}mx.c=Math.max(mx.c,cap[i]);mx.l=Math.max(mx.l,lnk[i]);mx.r=Math.max(mx.r,res[i]);mx.e=Math.max(mx.e,ern[i]);}
  w=t.wCap+t.wLink+t.wRes+t.wEarn||1;
  for(i=0;i<s.houses.length;i++){h=s.houses[i];h.K=r2((t.wCap*(mx.c?cap[i]/mx.c:0)+t.wLink*(mx.l?lnk[i]/mx.l:0)+t.wRes*(mx.r?res[i]/mx.r:0)+t.wEarn*(mx.e?ern[i]/mx.e:0))/w);K.push(h.K);}
  sorted=K.slice().sort(function(a,b){return a-b;});s.med=sorted[Math.floor(sorted.length/2)];
