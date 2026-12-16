@@ -6,7 +6,7 @@
    (layer.toWorld is linear, so a position outside the grid draws in the right place in the city). Speed is the sim's own walking speed, 0.6 tiles per sim minute. At the door the venue's effects apply for its duration
    (needs, skill, mood moodlet, the cost from the household), then the sim walks the same polyline back to where it started. sim.js is not edited: needs, mood, wishes and the clock keep running while a sim is away.
    STATE: everything about an errand lives on the sim as plain JSON (sim.errand), so Sim.serialize and Sim.restore keep a sim mid-errand. A busy marker without an errand (an old save) is cleared and the sim is put back inside the quarter.
-   ARRIVAL HOOK: on(kind, fn) registers a handler; go(..., {kind:"city", id:"campaign"}) calls fn(sim, then, controller) once when the sim reaches the door and may return {stay: minutes}. The HUD uses this for the city actions (VENUE_FOR maps each action to its place).
+   ARRIVAL HOOK: on(kind, fn) registers a handler; go(..., {kind:"city", id:"campaign"}) calls fn(sim, then, controller) once when the sim reaches the door and may return {stay: minutes}. The HUD uses this for the city actions (VENUE_FOR maps each action to its place; the ten ids of the verb catalog v2, world/game/verbs.js, are listed after the ten original ones).
    AUTONOMY: with opts.auto, once per game half hour each free sim may take an errand: only 09:00 to 21:00, never in weekday work hours (08:00 to 17:00), only when no need is below 35, at most 3 sims away at once, 4 sim hours between errands,
    the place chosen by what it would fix, its skill and the length of the road. Workplaces (venue.work) are not errand stops yet. A sim that gets a need under 8 on the road, or finds the place closed or too dear on arrival, turns round.
    Known limit: decisions are taken at the first frame after each half hour, so a replay at another speed can differ by a few sim minutes. Not browser-tested.
@@ -15,7 +15,8 @@
 (function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.LotsErrands=api;})(typeof self!=="undefined"?self:this,function(){
 "use strict";
 var SPEED=0.6,CHUNK=2.5,MAX_OUT=3,COOLDOWN=240,CRIT=8,MIN_NEED=35,CHANCE=35,MIN_SCORE=0.12;
-var VENUE_FOR={campaign:"council",rival:"war",truce:"war",fight:"war",buildLab:"workshop",buildMesh:"workshop",propose:"workshop",sell:"market",buy:"market",barter:"market"};
+var VENUE_FOR={campaign:"council",rival:"war",truce:"war",fight:"war",buildLab:"workshop",buildMesh:"workshop",propose:"workshop",sell:"market",buy:"market",barter:"market",
+ gather:"market",invest:"market",train:"council",build:"workshop",renovate:"workshop",create:"workshop",ally:"council",trade:"market",compete:"war",report:"council"};
 function hs(str){var h=2166136261,i;for(i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function urg(v){var u=Math.pow((100-v)/100,2)*1.4;return v<25?u+1.2:u;}
@@ -94,7 +95,7 @@ function create(o){
  function step(s,S){var e=s.errand,dm=S.min-e.last,d;e.last=S.min;if(!(dm>0))return;
   while(dm>1e-9&&s.errand){d=Math.min(CHUNK,dm);dm-=d;advance(s,S,s.errand,d);}}
  function recover(s,S){var W=Sim.W,H=Sim.H,f;s.chat=null;s.path=[];
-  if(s.px<0||s.py<0||s.px>=W||s.py>=H){f=nearestFree(Math.floor(clamp(s.px,0,W-1)),Math.floor(clamp(s.py,0,H-1)));s.px=f[0]+.5;s.py=f[1]+.5;}}
+  if(s.px<0||s.py<0||s.px>=W||s.py>=H){f=nearestFree(Math.floor(clamp(s.px,0,W-1)),Math.floor(clamp(s.py,0,W-1)));s.px=f[0]+.5;s.py=f[1]+.5;}}
  function away(S){var n=0,i;S=S||Sim.state();for(i=0;i<S.sims.length;i++)if(S.sims[i].errand)n++;return n;}
  function pick(s,S,c){var best=null,bs=MIN_SCORE,i,v,len,sc2,k,gain,eta,b=Math.floor(S.min/30);
   for(i=0;i<c.venues.length;i++){v=c.venues[i];if(v.work)continue;len=roadLen(c,v);if(len===null)continue;eta=S.min+len/(SPEED*sc);if(closedWhy(s,v,eta))continue;
