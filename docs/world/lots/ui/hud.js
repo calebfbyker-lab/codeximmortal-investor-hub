@@ -104,7 +104,7 @@ function mount(root,opts){
    var k=NEED[aid],sc=k?100-s.needs[k]:(aid==="work"&&weekday&&t>=480&&t<1020?70:30);list.push({id:aid,score:sc,reason:f.obj?null:(f.why||"Unavailable")});});
   list.sort(function(a,b){return b.score-a.score;});return list.slice(0,5);}
  /* LOTS-CITY-ACTIONS: a Lots sim acts as the simulation agent of its house (S0 and S1 are the first two agents of the first house, and so on). One city action per sim per season from this bar; the kernel's own rules, freezes and costs apply. With &errands=on the sim first walks to the place (LotsErrands.VENUE_FOR) and the action runs when it arrives. */
- function cityAgent(s){var G=root.__game,A=(root.__verbs&&typeof root.__verbs.active==="function"&&root.__verbs.active()&&root.WorldGameVerbs)||root.WorldGameActions,ks,hid,i,list=[],a;
+ function cityAgent(s,old){var G=root.__game,A=(!old&&root.__verbs&&typeof root.__verbs.active==="function"&&root.__verbs.active()&&root.WorldGameVerbs)||root.WorldGameActions,ks,hid,i,list=[],a;
   if(!s||!A||!G||typeof G.state!=="function"||typeof A.plan!=="function"||typeof A.resolve!=="function"||typeof A.store!=="function")return null;
   ks=G.state();if(!ks||!Array.isArray(ks.agents)||!Array.isArray(ks.houses)||!ks.houses[s.h])return null;
   hid=ks.houses[s.h].id;for(i=0;i<ks.agents.length;i++){a=ks.agents[i];if(a.kind==="sim"&&a.alive&&a.house===hid)list.push(a);}
@@ -117,7 +117,7 @@ function mount(root,opts){
  var cityOn=false;
  function cityGo(c,id,s){var E=root.LotsErrandsInstance,LE=root.LotsErrands,v,vn,vs,i,r;
   if(!E||typeof E.go!=="function"||typeof E.on!=="function"||!LE||!LE.VENUE_FOR)return cityDo(c,id);
-  if(!cityOn){E.on("city",function(sim,then){var cc=cityAgent(sim),res;
+  if(!cityOn){E.on("city",function(sim,then){var cc=cityAgent(sim,!!then&&CONFLICT_IDS.indexOf(then.id)>=0),res;
    if(!cc||!then)return {text:simName(sim)+" could not act: the game is not ready"};
    res=cityDo(cc,then.id);if(res.ok)return null;toast(res.reason,"bad");return {text:simName(sim)+" could not act: "+res.reason};});cityOn=true;}
   v=LE.VENUE_FOR[id];r=E.go(s.id,v,{kind:"city",id:id});if(!r.ok)return {ok:false,reason:r.reason};
@@ -130,7 +130,18 @@ function mount(root,opts){
    if(s.errand)why="Away on an errand";else if(done)why="Already acted this season";else if((st.cool[c.agent.id+":"+id]||0)>season)why="Used recently";else if(!(sc[id]>0))why="Not possible now";
    items.push({id:"city:"+id,label:d[1],icon:d[2],score:sc[id]||0,reason:why,run:function(){return cityGo(c,id,s);}});});
   return items;}
- function topVerb(s){var it=cityItems(s).filter(function(x){return !x.reason;});it.sort(function(a,b){return b.score-a.score;});return it[0]||null;}
+ /* LOTS-CONFLICT-ITEMS */
+var CONFLICT=[["campaign","Campaign","crown"],["rival","Rival","compliment"],["truce","Truce","hug"],["fight","Fight","workout"],["buildLab","Weapon Lab","logic"],["buildMesh","Watch Mesh","follow"]],CONFLICT_IDS=CONFLICT.map(function(d){return d[0];});
+ function verbsOn(){return !!(root.__verbs&&typeof root.__verbs.active==="function"&&root.__verbs.active());}
+ function conflictItems(s){var c,items=[],st,sc,season,done;if(!verbsOn())return items;c=cityAgent(s,true);if(!c)return items;
+  st=c.A.store(c.ks);sc=c.A.plan(c.ks,c.agent);season=c.ks.season||0;
+  done=st.log.some(function(e){return e.manual&&e.agent===c.agent.id&&e.season===season;});
+  CONFLICT.forEach(function(d){var id=d[0],why=null;
+   if(s.errand)why="Away on an errand";else if(done)why="Already acted this season";else if((st.cool[c.agent.id+":"+id]||0)>season)why="Used recently";else if(!(sc[id]>0))why="Not possible now";
+   items.push({id:"city:"+id,label:d[1],icon:d[2],score:sc[id]||0,reason:why,run:function(){return cityGo(c,id,s);}});});
+  return items;}
+ function allCity(s){return cityItems(s).concat(conflictItems(s));}
+ function topVerb(s){var it=allCity(s).filter(function(x){return !x.reason;});it.sort(function(a,b){return b.score-a.score;});return it[0]||null;}
  function renderSuggestions(s){var ca=!!cityAgent(s),tv=ca?topVerb(s):null,sg=suggestions(s).slice(0,ca?(tv?3:4):5),key=s.id+":"+sg.map(function(x){return x.id+(x.reason?"!":"");}).join(",")+(ca?":city":"")+(tv?":v:"+tv.id:"");if(key===suggestKey)return;suggestKey=key;
   for(var i=fbs.length-1;i>=0;i--)if(fbs[i].node.parentNode===N.tiles)fbs.splice(i,1);clearKids(N.tiles);
   sg.forEach(function(x){var b=add(N.tiles,"button",TILE+";width:48px;height:48px");b.setAttribute("type","button");b.setAttribute("data-id","act:"+x.id);b.setAttribute("aria-label",Sim.ACT[x.id].l);b.appendChild(IC.svg(doc,IC.forAct(x.id),20));add(b,"span",CAP,SHORT[x.id]||Sim.ACT[x.id].l);
@@ -139,7 +150,7 @@ function mount(root,opts){
   var more=add(N.tiles,"button",TILE+";width:48px;height:48px");more.setAttribute("type","button");more.setAttribute("data-id","act:more");more.setAttribute("aria-label","More actions");more.appendChild(IC.svg(doc,"more",20));add(more,"span",CAP,"More");
   bind(more,function(){openMenu("More actions",selfItems(s,true),lastPtr.x,lastPtr.y);return {ok:true};});
   if(ca){var cb=add(N.tiles,"button",TILE+";width:48px;height:48px");cb.setAttribute("type","button");cb.setAttribute("data-id","act:city");cb.setAttribute("aria-label","City actions");cb.setAttribute("title","City actions: campaign, rival, truce, fight, build, trade, propose");
-   cb.appendChild(IC.svg(doc,"crown",20));add(cb,"span",CAP,"City");bind(cb,function(){openMenu("City actions",cityItems(s),lastPtr.x,lastPtr.y);return {ok:true};});}}
+   cb.appendChild(IC.svg(doc,"crown",20));add(cb,"span",CAP,"City");bind(cb,function(){openMenu("City actions",allCity(s),lastPtr.x,lastPtr.y);return {ok:true};});}}
  function selfItems(s,all){var items=[];(all?ACTS:["work","nap"]).forEach(function(aid){if(aid==="work"||all||aid==="nap"){var f=nearestObj(s,aid),has=Sim.state().objs.some(function(o){return (o.h===null||o.h===s.h)&&Sim.OBJ[o.type].acts.indexOf(aid)>=0;});
    if(has)items.push({id:aid,label:aid==="work"?"Go to work":Sim.ACT[aid].l,icon:IC.forAct(aid),reason:f.obj?null:(f.why||"Unavailable"),run:function(){return doAct(aid);}});}});
   items.push({id:"freewill",label:"Free will: "+(s.free?"on":"off"),icon:"freewill",reason:null,run:function(){s.free=!s.free;refresh();return {ok:true};}});return items;}
