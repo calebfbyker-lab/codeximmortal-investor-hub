@@ -22,7 +22,7 @@ function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function urg(v){var u=Math.pow((100-v)/100,2)*1.4;return v<25?u+1.2:u;}
 function create(o){
  o=o||{};
- var Sim=o.Sim,Nav=o.Nav,layer=o.layer,getV=o.getV,auto=!!o.auto,maxOut=o.maxOut>0?o.maxOut:MAX_OUT,handlers={},lens={},ctl;
+ var Sim=o.Sim,Nav=o.Nav,layer=o.layer,getV=o.getV,exitFn=typeof o.exit==="function"?o.exit:null,auto=!!o.auto,maxOut=o.maxOut>0?o.maxOut:MAX_OUT,handlers={},lens={},ctl;
  var getCity=o.getCity||function(){return layer&&layer.city;};
  if(!Sim||!Nav||!layer||typeof layer.toWorld!=="function"||typeof getV!=="function"||typeof Sim.grids!=="function"||typeof Sim.state!=="function")return null;
  var o0=layer.toWorld(0,0),sc=layer.toWorld(1,0)[0]-o0[0];
@@ -41,9 +41,9 @@ function create(o){
   if(from[ty*W+tx]===-2)return null;p=[];c=ty*W+tx;while(c!==-1){p.unshift([c%W,(c-c%W)/W]);c=from[c];}return p;}
  function venueOf(c,id){var i;for(i=0;c&&c.venues&&i<c.venues.length;i++)if(c.venues[i].id===id)return c.venues[i];return null;}
  function gateTile(c){var t=c.gate.tile;return Sim.free(t[0],t[1])?t:nearestFree(t[0],t[1]);}
- function outPath(s,c,v){var V=getV(),g=c.gate,gt,gp,pts=[],r,rp,i;
+ function outPath(s,c,v){var V=getV(),g=c.gate,gt,gp,pts=[],r,rp,i,ex=exitFn?exitFn(s):null;if(ex)g={x:ex.x,z:ex.z,vertex:ex.vertex,tile:ex.tile};
   if(!V||!V[g.vertex]||!V[v.vertex])return {err:"No route"};
-  gt=gateTile(c);gp=gridPath(s.px,s.py,gt[0],gt[1]);if(!gp)return {err:"Cannot reach the gate"};
+  gt=ex?ex.tile:gateTile(c);gp=gridPath(s.px,s.py,gt[0],gt[1]);if(!gp)return {err:"Cannot reach the gate"};
   pts.push(toW(s.px,s.py));for(i=1;i<gp.length;i++)pts.push(toW(gp[i][0]+.5,gp[i][1]+.5));pts.push([g.x,g.z]);
   r=Nav.route(V,g.vertex,v.vertex);if(!r)return {err:"No route"};rp=Nav.points(V,r);for(i=0;i<rp.length;i++)pts.push(rp[i]);
   return {pts:pts};}
@@ -55,7 +55,8 @@ function create(o){
   if(v.cost&&Sim.state().houses[s.h].funds<v.cost)return "Not enough cash";
   return null;}
  function mult(s,k){var m=1;if(k==="logic"&&Sim.has(s,"genius"))m=1.5;if(k==="creativity"&&Sim.has(s,"creative"))m=1.5;if(k==="fitness"){if(Sim.has(s,"active"))m=1.5;if(Sim.has(s,"lazy"))m=.7;}return m;}
- function setPos(s,x,z,prev){var t=toTile(x,z);if(prev&&Math.abs(x-prev[0])>1e-9)s.face=x>prev[0]?1:-1;s.px=t[0];s.py=t[1];}
+ /* LOTS-REGIONS-WIRING */
+ function setPos(s,x,z,prev){var t=toTile(x,z);s.xw=[x,z];if(prev&&Math.abs(x-prev[0])>1e-9)s.face=x>prev[0]?1:-1;s.px=t[0];s.py=t[1];}
  function go(id,vid,then){var S=Sim.state(),s=Sim.simBy(id),c=getCity(),V=getV(),v,p,len,eta,why;
   if(!s)return {ok:false,reason:"No such sim"};
   if(!c||!c.ok||!c.gate||!V)return {ok:false,reason:"The city is not linked yet"};
@@ -72,7 +73,7 @@ function create(o){
  function turnAround(e){var tr=e.w.pts.slice(0,e.w.i+1).concat([[e.w.x,e.w.z]]);e.w=Nav.walker(tr.reverse());e.phase="back";}
  function finish(s,S,e){var tx=Math.floor(e.from[0]),ty=Math.floor(e.from[1]),f;
   if(Sim.free(tx,ty)){s.px=e.from[0];s.py=e.from[1];}else{f=nearestFree(tx,ty);s.px=f[0]+.5;s.py=f[1]+.5;}
-  s.chat=null;s.path=[];delete s.errand;s.errandNext=S.min+COOLDOWN;say(nameOf(s)+" came back from the city");}
+  s.chat=null;s.path=[];delete s.errand;delete s.xw;s.errandNext=S.min+COOLDOWN;say(nameOf(s)+" came back from the city");}
  function arrive(s,S,e){var c=getCity(),v=venueOf(c,e.venue),h=handlers[e.then&&e.then.kind],r,why;
   if(!v){turnAround(e);return;}
   why=closedWhy(s,v,S.min);if(why){say(nameOf(s)+" found the "+v.name+" unavailable ("+why.toLowerCase()+")");e.w=Nav.walker(e.out.slice().reverse());e.phase="back";return;}
@@ -132,7 +133,7 @@ function install(root){root=root||(typeof window!=="undefined"?window:typeof sel
  function warn(t){try{root.console.warn("errands: "+t);}catch(e){}}
  if(!/[?&]game=on\b/.test(search)||!/[?&]errands=on\b/.test(search))return null;
  if(!api||typeof api.onTick!=="function"||typeof api.onFrame!=="function"||!layer||!root.LotsNav||!root.LotsSim){warn("needs the city API, the Lots layer, nav.js and sim.js; errands off");return null;}
- ctl=create({Sim:root.LotsSim,Nav:root.LotsNav,layer:layer,getV:function(){return V;},auto:true});
+ ctl=create({Sim:root.LotsSim,Nav:root.LotsNav,layer:layer,getV:function(){return V;},exit:function(s){var T=root.LotsTransitInstance;return T&&T.active()?T.exitFor(s):null;},auto:true});
  if(!ctl){warn("could not start; errands off");return null;}
  api.onFrame("lots-errands",function(c){if(c&&c.V&&c.V.length)V=c.V;});
  api.onTick("lots-errands",function(){try{ctl.tick();}catch(e){warn(e&&e.message?e.message:String(e));}});

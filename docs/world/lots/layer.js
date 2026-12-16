@@ -44,8 +44,11 @@ function create(opts){
  function labelBox(px,py,t){var w=Math.min(260,t.length*6.2+16);return {x:px-w/2,y:py-10,w:w,h:20};}
  function hit(a,b){return a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+b.h+2&&b.y<a.y+a.h+2;}
  Sim.newGame(opts.seed||7);
- function toWorld(tx,ty){return [(tx-ox)*scale,(ty-oz)*scale];}
- function applyStamps(){
+ /* LOTS-REGIONS-WIRING */
+ var regs=null;function linear(tx,ty){return [(tx-ox)*scale,(ty-oz)*scale];}
+ function toWorld(tx,ty){return regs&&regs.placed()?regs.toWorld(tx,ty):linear(tx,ty);}
+ function posOf(s){return s.xw?[s.xw[0],s.xw[1]]:toWorld(s.px,s.py);}
+ function applyStamps(){if(regs&&regs.placed())return;
   var g=Sim.grids(),W=Sim.W,H=Sim.H,blk=g.blk,flo=g.floorOf,tl=g.tile,i,x,y,r,k;
   for(i=0;i<rects.length;i++){r=rects[i];if(!r||typeof r.x!=="number"||typeof r.z!=="number")continue;
    var hw=(typeof r.w==="number"?r.w:5)/2,hd=(typeof r.d3==="number"?r.d3:(typeof r.w==="number"?r.w:5))/2;
@@ -62,7 +65,7 @@ function create(opts){
  function refreshLabels(c){
   if(!api||typeof api.addLabel!=="function")return;
   var S=Sim.state(),i,cand=[];
-  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=toWorld(s.px,s.py);
+  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=posOf(s);
    cand.push({id:"lots-"+s.id,t:Sim.nm(s)+" \u00b7 "+actLabel(s)+" \u00b7 simulation",x:w[0],y:scale*2.2,z:w[1],
     p:s.id===sel?100:(s.path&&s.path.length?45:s.act?35:20)});}
   Sim.ZONES.forEach(function(z,zi){var w=toWorld(z.x+z.w/2,z.y+z.h/2);
@@ -86,6 +89,7 @@ function create(opts){
   c.box(D,m[0],0,m[1],(Sim.W+8)*S,.05,(Sim.H+8)*S,[.47,.62,.36],[MF,3,0,0]);
   c.box(D,r[0],.05,r[1],Sim.W*S,.04,2*S,[.2,.2,.23],M0);
   c.box(D,a[0],.05,a[1],Sim.W*S,.05,S,[.78,.77,.72],M0);c.box(D,b[0],.05,b[1],Sim.W*S,.05,S,[.78,.77,.72],M0);}
+ function pads(c){var D=c.D;regs.regions.forEach(function(g){var p=regs.origin(g.id),home=g.kind==="home";if(!p)return;c.box(D,p.x+g.tw*scale/2,0,p.z+g.th*scale/2,g.tw*scale,.05,g.th*scale,home?[.47,.62,.36]:[.78,.77,.72],home?[MF,3,0,0]:M0);});}
  function venue(c,z){var south=z.y>=20,zc=hex(z.c),w=toWorld(z.x+z.w/2,south?z.y+z.h:z.y),t=.3*scale;
   c.box(c.D,w[0],.1,w[1],z.w*scale,1.1,t,mixc(zc,[1,1,1],.35),M0);c.box(c.D,w[0],1.2,w[1],z.w*scale*.6,.45,t*1.4,mixc(zc,[0,0,0],.4),M0);}
  function drawObj(c,o,P){
@@ -115,7 +119,7 @@ function create(opts){
  function drawWorld(c){
   if(!c||typeof c.box!=="function")return;
   var S=Sim.state(),D=c.D,P=typeof c.prism==="function";
-  ground(c);
+  if(regs&&regs.placed())pads(c);else ground(c);
   Sim.ZONES.forEach(function(z){rect(c,z.x,z.y,z.w,z.h,.08,.14,hex(z.c));});
   Sim.ZONES.forEach(function(z){if(!z.park)venue(c,z);});
   Sim.HPOS.forEach(function(p,hi){var hc=hex(Sim.CAST[hi].c),a,b;
@@ -136,7 +140,7 @@ function create(opts){
  function drawFigures(c){
   if(!c||typeof c.box!=="function")return;
   var S=Sim.state(),i,D=c.D,tm=typeof c.tm==="number"?c.tm:0,pend=pending,best=null,bd=30;pending=null;
-  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=toWorld(s.px,s.py),X=w[0],Z=w[1];
+  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=posOf(s),X=w[0],Z=w[1];
    var walking=!!(s.path&&s.path.length)&&!c.reduced,bob=walking?Math.abs(Math.sin(tm*8+i*1.7))*.1:0;
    if(pend&&typeof c.proj==="function"){var p=c.proj(X,.9,Z);if(p){var dx=p[0]-pend.x,dy=p[1]-pend.y,dd=Math.sqrt(dx*dx+dy*dy);if(dd<bd){bd=dd;best=s.id;}}}
    if(s.id===sel)c.box(D,X,.09,Z,scale*1.5,.06,scale*1.5,VIO,MG);
@@ -158,15 +162,15 @@ function create(opts){
    lastCrown=S.crown.house;refreshLabels(c);}
   if(follow&&frames%90===0)flyToSim(sel);
   if(L&&L.hud&&frames%20===0)L.hud.refresh();}
- function flyToSim(id){var s=find(id);if(!s||!api||typeof api.flyTo!=="function")return false;var w=toWorld(s.px,s.py);
+ function flyToSim(id){var s=find(id);if(!s||!api||typeof api.flyTo!=="function")return false;var w=posOf(s);
   api.flyTo({id:"lots-"+id,x:w[0],z:w[1],w:6,d:6,d3:6,top:8,name:Sim.nm(s)});return true;}
  function flyToQuarter(){if(!api||typeof api.flyTo!=="function")return false;api.flyTo({id:"lots-quarter",x:center[0],z:center[1],w:Sim.W*scale*.6,d:Sim.H*scale*.6,d3:Sim.H*scale*.6,top:22,name:"Lots quarter"});return true;}
- function agent(id){var s=find(id);if(!s)return null;var w=toWorld(s.px,s.py);
+ function agent(id){var s=find(id);if(!s)return null;var w=posOf(s);
   return {id:s.id,name:Sim.nm(s),house:s.h,mood:Math.round(s.mood),action:actLabel(s),x:w[0],z:w[1]};}
  function role(id){var s=find(id);if(!s)return null;var cc=Sim.CAREER[s.career.type];
   return {id:s.id,house:s.h,career:cc.n,title:cc.t[s.career.level-1],level:s.career.level};}
  function walk(){var S=Sim.state(),out=[],i;
-  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=toWorld(s.px,s.py);out.push({id:s.id,x:w[0],z:w[1],moving:!!(s.path&&s.path.length)});}return out;}
+  for(i=0;i<S.sims.length;i++){var s=S.sims[i],w=posOf(s);out.push({id:s.id,x:w[0],z:w[1],moving:!!(s.path&&s.path.length)});}return out;}
  function diag(){return {frames:frames,fps:Math.round(fps),verts:verts,errors:errors()};}
  function report(){var S=Sim.state(),d=diag();return JSON.stringify({version:"2.1",frames:d.frames,fps:d.fps,verts:d.verts,hookErrors:d.errors,time:Sim.fmtT(S.min),speed:speed,sims:S.sims.length,objects:S.objs.length,
   selected:sel,crown:S.crown.house,center:center,scale:scale,stamped:rects.length,labels:S.sims.length+Sim.ZONES.length+(S.crown.house===null?0:1)});}
@@ -183,7 +187,7 @@ function create(opts){
    if(L&&L.hud)L.hud.refresh();});}
  function attach(target){api=target||api;if(!api||typeof api.onTick!=="function"||typeof api.onFrame!=="function")return false;
   api.onTick("lots",function(dt){tick(dt);});api.onFrame("lots",function(c){draw(c);});return true;}
- L={version:"2.1",sim:Sim,scale:scale,center:center,state:function(){return Sim.state();},toWorld:toWorld,stamp:stamp,stamped:function(){return rects.length;},newGame:newGame,
+ L={version:"2.1",sim:Sim,scale:scale,center:center,state:function(){return Sim.state();},toWorld:toWorld,linear:linear,posOf:posOf,setRegions:function(r){regs=r||null;if(regs)rects=[];return !!regs;},regions:function(){return regs;},stamp:stamp,stamped:function(){return rects.length;},newGame:newGame,
   tick:tick,draw:draw,drawWorld:drawWorld,drawFigures:drawFigures,agent:agent,role:role,walk:walk,attach:attach,setSpeed:setSpeed,getSpeed:function(){return speed;},
   select:select,selected:function(){return sel;},flyToSim:flyToSim,flyToQuarter:flyToQuarter,diag:diag,report:report,bindInput:bindInput,
   setFollow:function(b){follow=!!b;return follow;},getFollow:function(){return follow;},labelsShown:function(){return boxes.slice();},hud:null};
