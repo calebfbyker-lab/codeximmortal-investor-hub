@@ -19,6 +19,8 @@ var CAP="line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;whi
 var SHORT={eat:"Eat",sleep:"Sleep",nap:"Nap",shower:"Shower",toilet:"Toilet",tv:"TV",game:"Game",logic:"Logic",paint:"Paint",workout:"Workout",read:"Read",relax:"Relax",cafe:"Cafe",work:"Work"};
 /* LOTS-CITY-ACTIONS: the ten simulation-agent actions (world/game/actions.js) as HUD buttons. Shown only when the game panel and WorldGameActions are loaded (?game=on&agents=on). */
 var CITY=[["campaign","Campaign","crown"],["rival","Rival","compliment"],["truce","Truce","hug"],["fight","Fight","workout"],["buildLab","Build lab","logic"],["buildMesh","Build mesh","follow"],["sell","Sell","cash"],["buy","Buy","cash"],["barter","Barter","social"],["propose","Propose","build"]];
+/* LOTS-VERB-BAR */
+var VERBS=[["gather","Gather","cash"],["invest","Invest","cash"],["train","Train","logic"],["build","Build","build"],["renovate","Renovate","build"],["create","Create","logic"],["ally","Ally","social"],["trade","Trade","cash"],["compete","Compete","workout"],["report","Report","crown"]];
 function mount(root,opts){
  opts=opts||{};var layer=root.LotsCity,doc=root.document,Sim=layer&&layer.sim;
  if(!layer||!Sim||!doc||typeof doc.getElementById!=="function")return null;
@@ -102,7 +104,7 @@ function mount(root,opts){
    var k=NEED[aid],sc=k?100-s.needs[k]:(aid==="work"&&weekday&&t>=480&&t<1020?70:30);list.push({id:aid,score:sc,reason:f.obj?null:(f.why||"Unavailable")});});
   list.sort(function(a,b){return b.score-a.score;});return list.slice(0,5);}
  /* LOTS-CITY-ACTIONS: a Lots sim acts as the simulation agent of its house (S0 and S1 are the first two agents of the first house, and so on). One city action per sim per season from this bar; the kernel's own rules, freezes and costs apply. With &errands=on the sim first walks to the place (LotsErrands.VENUE_FOR) and the action runs when it arrives. */
- function cityAgent(s){var G=root.__game,A=root.WorldGameActions,ks,hid,i,list=[],a;
+ function cityAgent(s){var G=root.__game,A=(root.__verbs&&typeof root.__verbs.active==="function"&&root.__verbs.active()&&root.WorldGameVerbs)||root.WorldGameActions,ks,hid,i,list=[],a;
   if(!s||!A||!G||typeof G.state!=="function"||typeof A.plan!=="function"||typeof A.resolve!=="function"||typeof A.store!=="function")return null;
   ks=G.state();if(!ks||!Array.isArray(ks.agents)||!Array.isArray(ks.houses)||!ks.houses[s.h])return null;
   hid=ks.houses[s.h].id;for(i=0;i<ks.agents.length;i++){a=ks.agents[i];if(a.kind==="sim"&&a.alive&&a.house===hid)list.push(a);}
@@ -124,14 +126,16 @@ function mount(root,opts){
  function cityItems(s){var c=cityAgent(s),items=[],st,sc,season,done;if(!c)return items;
   st=c.A.store(c.ks);sc=c.A.plan(c.ks,c.agent);season=c.ks.season||0;
   done=st.log.some(function(e){return e.manual&&e.agent===c.agent.id&&e.season===season;});
-  CITY.forEach(function(d){var id=d[0],why=null;
+  (c.A===root.WorldGameVerbs?VERBS:CITY).forEach(function(d){var id=d[0],why=null;
    if(s.errand)why="Away on an errand";else if(done)why="Already acted this season";else if((st.cool[c.agent.id+":"+id]||0)>season)why="Used recently";else if(!(sc[id]>0))why="Not possible now";
-   items.push({id:"city:"+id,label:d[1],icon:d[2],reason:why,run:function(){return cityGo(c,id,s);}});});
+   items.push({id:"city:"+id,label:d[1],icon:d[2],score:sc[id]||0,reason:why,run:function(){return cityGo(c,id,s);}});});
   return items;}
- function renderSuggestions(s){var ca=!!cityAgent(s),sg=suggestions(s).slice(0,ca?4:5),key=s.id+":"+sg.map(function(x){return x.id+(x.reason?"!":"");}).join(",")+(ca?":city":"");if(key===suggestKey)return;suggestKey=key;
+ function topVerb(s){var it=cityItems(s).filter(function(x){return !x.reason;});it.sort(function(a,b){return b.score-a.score;});return it[0]||null;}
+ function renderSuggestions(s){var ca=!!cityAgent(s),tv=ca?topVerb(s):null,sg=suggestions(s).slice(0,ca?(tv?3:4):5),key=s.id+":"+sg.map(function(x){return x.id+(x.reason?"!":"");}).join(",")+(ca?":city":"")+(tv?":v:"+tv.id:"");if(key===suggestKey)return;suggestKey=key;
   for(var i=fbs.length-1;i>=0;i--)if(fbs[i].node.parentNode===N.tiles)fbs.splice(i,1);clearKids(N.tiles);
   sg.forEach(function(x){var b=add(N.tiles,"button",TILE+";width:48px;height:48px");b.setAttribute("type","button");b.setAttribute("data-id","act:"+x.id);b.setAttribute("aria-label",Sim.ACT[x.id].l);b.appendChild(IC.svg(doc,IC.forAct(x.id),20));add(b,"span",CAP,SHORT[x.id]||Sim.ACT[x.id].l);
    var rec=bind(b,function(){return doAct(x.id);},{disabled:!!x.reason,reason:function(){return x.reason||"Unavailable";}});b.setAttribute("title",Sim.ACT[x.id].l+(x.reason?" ("+x.reason+")":""));});
+  if(tv){var vb=add(N.tiles,"button",TILE+";width:48px;height:48px");vb.setAttribute("type","button");vb.setAttribute("data-id","act:"+tv.id);vb.setAttribute("aria-label",tv.label);vb.setAttribute("title",tv.label+" (best city verb now)");vb.appendChild(IC.svg(doc,tv.icon,20));add(vb,"span",CAP,tv.label);bind(vb,function(){return tv.run();});}
   var more=add(N.tiles,"button",TILE+";width:48px;height:48px");more.setAttribute("type","button");more.setAttribute("data-id","act:more");more.setAttribute("aria-label","More actions");more.appendChild(IC.svg(doc,"more",20));add(more,"span",CAP,"More");
   bind(more,function(){openMenu("More actions",selfItems(s,true),lastPtr.x,lastPtr.y);return {ok:true};});
   if(ca){var cb=add(N.tiles,"button",TILE+";width:48px;height:48px");cb.setAttribute("type","button");cb.setAttribute("data-id","act:city");cb.setAttribute("aria-label","City actions");cb.setAttribute("title","City actions: campaign, rival, truce, fight, build, trade, propose");
