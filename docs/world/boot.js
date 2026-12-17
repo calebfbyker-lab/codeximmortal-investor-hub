@@ -66,7 +66,7 @@ function start(){
  if(CA)CA.api.onFrame("v2-select",function(c){var o=selV2?M.byId(selV2):null;if(o&&c.lineBox)c.lineBox(c.DL,o.x,0,o.z,o.w+.8,o.topY+.4,o.d+.8,[1,.85,.3]);});
  cv.addEventListener("keydown",function(e){var k=e.key,c=Object.assign({},cam),h=true;
   if(k==="ArrowLeft")c.yaw+=.08;else if(k==="ArrowRight")c.yaw-=.08;else if(k==="ArrowUp")c.pitch+=.05;else if(k==="ArrowDown")c.pitch-=.05;
-  else if(k==="+"||k==="=")c.dist*=.9;else if(k==="-"||k==="_")c.dist*=1.1;else if(k==="0"||k==="Home"){fly(C.views.city());e.preventDefault();return;}else h=false;
+  else if(k==="+"||k=="=")c.dist*=.9;else if(k==="-"||k=="_")c.dist*=1.1;else if(k=="0"||k=="Home"){fly(C.views.city());e.preventDefault();return;}else h=false;
   if(h){e.preventDefault();tween=null;cam=C.clamp(c);dirty=true;}});
  doc.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
   if(t.closest("#home")&&on){fly(C.views.city());return;}
@@ -82,7 +82,7 @@ function start(){
    if(!el){el=doc.createElement("div");el.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;font:500 11px system-ui,sans-serif;padding:1px 7px;border-radius:3px;will-change:transform;"+(l.sim?"background:#5b3fa0;color:#fff;border:0":(l.k.charAt(0)==="a"?"background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff":"background:rgba(246,241,231,.94);color:#241f18;border:1px solid #d8cfbd"));layer.appendChild(el);labs[l.k]=el;}
    if(el.textContent!==l.text)el.textContent=l.text;
    if(typeof l.x!=="number"||typeof l.y!=="number"){el.style.display="none";return;}
-   var x=Math.max(60,Math.min(cssW-60,l.x));el.style.display="block";el.style.transform="translate("+x.toFixed(1)+"px,"+l.y.toFixed(1)+"px) translate(-50%,-120%)");});
+   var x=Math.max(60,Math.min(cssW-60,l.x));el.style.display="block";el.style.transform="translate("+x.toFixed(1)+"px,"+l.y.toFixed(1)+"px) translate(-50%,-120%)";});
   Object.keys(labs).forEach(function(k){if(!keep[k]){if(labs[k].parentNode)labs[k].parentNode.removeChild(labs[k]);delete labs[k];}});}
  function frame(ts){
   W.requestAnimationFrame(frame);if(!on)return;
