@@ -3,7 +3,7 @@
    The classic city.js keeps running underneath, so every other layer (list view, panels, dock, console, Q&A) works as before.
    Extra layers attach through the CityAPI of world/cityapi.js, not through this file: with ?sim3d=on added, city-sim3d.js draws the simulated buildings in violet and its labels ("Sim N . simulation") through it.
    Preview only, and it says so on the stage: it draws the static city, the district filters and whatever CityAPI layers draw; it does not draw the walking figures, the cars, the Workshop Yard builds or the special civic shapes,
-   and clicking a building does not select it yet. Labels: the six landmarks at rest, plus the labels CityAPI layers add. Every canon label carries its evidence word ("name . unverified", "name . specified", ...).
+   and clicking a walking figure or car does not select it yet (a building does: world/pick.js, tools/world_game/patch_v2_select.js). Labels: the six landmarks at rest, plus the labels CityAPI layers add. Every canon label carries its evidence word ("name . unverified", "name . specified", ...).
    Controls: drag to orbit, shift-drag or right-drag to pan, wheel or pinch to zoom, arrow keys and +/- on the focused canvas, double-click or Reset view to go home.
    Choosing a district filter flies the camera to that district (instant under reduced motion). Draw settings are inferred (see world/renderer.js).
    If WebGL, the world modules, NODES or DISTRICTS are missing it does nothing and the classic city stays. No network, eval or innerHTML; nothing is stored. */
@@ -38,7 +38,7 @@ function start(){
  function size(){cssW=Math.max(320,stage.clientWidth);cssH=Math.max(200,stage.clientHeight);R.resize(cssW,cssH,W.devicePixelRatio||1);dirty=true;}
  var bt=doc.createElement("button");bt.type="button";bt.id="world-toggle";bt.setAttribute("aria-pressed","true");
  bt.style.cssText="position:absolute;left:10px;top:8px;z-index:9;max-width:70%;text-align:left;font-size:12px;padding:3px 10px;border-radius:3px;background:rgba(246,241,231,.96);border:1px solid #5b3fa0;color:#241f18";
- function label(){bt.textContent=on?"World v2 preview: on. Click for the classic view. Not drawn yet: figures, cars, builds; click-select.":"Classic view. Click to turn the World v2 preview back on.";}
+ function label(){bt.textContent=on?"World v2 preview: on. Click for the classic view. Not drawn yet: figures, cars, builds. Click a building to select it.":"Classic view. Click to turn the World v2 preview back on.";}
  stage.appendChild(bt);
  var layer=doc.createElement("div");layer.id="world-labels";layer.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:2";stage.insertBefore(layer,oldLabels||null);
  function setOn(v){on=v;cv.style.display=v?"block":"none";layer.style.display=v?"block":"none";old.style.visibility=v?"hidden":"visible";if(oldLabels)oldLabels.style.display=v?"none":"";bt.setAttribute("aria-pressed",String(v));label();dirty=true;}
@@ -54,6 +54,16 @@ function start(){
  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("contextmenu",function(e){e.preventDefault();});
  cv.addEventListener("wheel",function(e){e.preventDefault();tween=null;cam=C.clamp(Object.assign({},cam,{dist:cam.dist*Math.exp(e.deltaY*.0012)}));dirty=true;},{passive:false});
  cv.addEventListener("dblclick",function(){fly(C.views.city());});
+ /*LOTS-V2-SELECT*/
+ var tap=null,selV2=null;
+ if(!W.WorldPick){var ps=doc.createElement("script");ps.src="world/pick.js";ps.async=true;(doc.head||doc.documentElement).appendChild(ps);}
+ cv.addEventListener("pointerdown",function(e){tap=(e.button===0&&!e.shiftKey&&Object.keys(ptr).length<2)?{x:e.clientX,y:e.clientY,t:performance.now()}:null;});
+ cv.addEventListener("pointermove",function(e){if(tap&&(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>5||Object.keys(ptr).length>1))tap=null;});
+ cv.addEventListener("pointerup",function(e){var t=tap,P=W.WorldPick;tap=null;if(!t||!P||!P.isTap(t,{x:e.clientX,y:e.clientY,t:performance.now()},500,6))return;
+  var r=cv.getBoundingClientRect(),mt=C.matrices(cam,cv.width/cv.height),gs=W.__gameSelect,cx=W.__crx;
+  P.tap({M:Mx,ivp:mt.ivp,eye:mt.eye,px:e.clientX-r.left,py:e.clientY-r.top,w:r.width,h:r.height,boxes:M.pickBoxes(),byId:M.byId,
+   setSel:function(id){selV2=id;dirty=true;},flyTo:flyTarget,selectNode:cx&&cx.selectNode,gameClick:gs&&gs.click,gameClear:gs&&gs.select&&function(){gs.select(null);}});});
+ if(CA)CA.api.onFrame("v2-select",function(c){var o=selV2?M.byId(selV2):null;if(o&&c.lineBox)c.lineBox(c.DL,o.x,0,o.z,o.w+.8,o.topY+.4,o.d+.8,[1,.85,.3]);});
  cv.addEventListener("keydown",function(e){var k=e.key,c=Object.assign({},cam),h=true;
   if(k==="ArrowLeft")c.yaw+=.08;else if(k==="ArrowRight")c.yaw-=.08;else if(k==="ArrowUp")c.pitch+=.05;else if(k==="ArrowDown")c.pitch-=.05;
   else if(k==="+"||k==="=")c.dist*=.9;else if(k==="-"||k==="_")c.dist*=1.1;else if(k==="0"||k==="Home"){fly(C.views.city());e.preventDefault();return;}else h=false;
@@ -72,7 +82,7 @@ function start(){
    if(!el){el=doc.createElement("div");el.style.cssText="position:absolute;left:0;top:0;white-space:nowrap;font:500 11px system-ui,sans-serif;padding:1px 7px;border-radius:3px;will-change:transform;"+(l.sim?"background:#5b3fa0;color:#fff;border:0":(l.k.charAt(0)==="a"?"background:rgba(36,64,122,.92);color:#fff;border:1px solid #7fa2ff":"background:rgba(246,241,231,.94);color:#241f18;border:1px solid #d8cfbd"));layer.appendChild(el);labs[l.k]=el;}
    if(el.textContent!==l.text)el.textContent=l.text;
    if(typeof l.x!=="number"||typeof l.y!=="number"){el.style.display="none";return;}
-   var x=Math.max(60,Math.min(cssW-60,l.x));el.style.display="block";el.style.transform="translate("+x.toFixed(1)+"px,"+l.y.toFixed(1)+"px) translate(-50%,-120%)";});
+   var x=Math.max(60,Math.min(cssW-60,l.x));el.style.display="block";el.style.transform="translate("+x.toFixed(1)+"px,"+l.y.toFixed(1)+"px) translate(-50%,-120%)");});
   Object.keys(labs).forEach(function(k){if(!keep[k]){if(labs[k].parentNode)labs[k].parentNode.removeChild(labs[k]);delete labs[k];}});}
  function frame(ts){
   W.requestAnimationFrame(frame);if(!on)return;

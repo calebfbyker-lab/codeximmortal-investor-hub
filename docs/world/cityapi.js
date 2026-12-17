@@ -24,7 +24,7 @@ function drawBuilding(c,b){var D=c.D,s=b.state,x=b.x,z=b.z,h=b.h;
 function create(){
  var hooks=[],ticks=[],blds={},labs={},flyFn=null,errs=0,frames=0,tickN=0,live=false,tickLive=false;
  var API={version:"1.1",
-  onFrame:function(name,fn){if(typeof name!=="string"||typeof fn!=="function")return false;hooks=without(hooks,name);if(hooks.length>=MAXH){warn("hook limit reached: "+name);return false;}hooks.push({n:name,f:fn});return true;},
+  onFrame:function(name,fn){if(typeof name!=="string"||typeof fn!=='function')return false;hooks=without(hooks,name);if(hooks.length>=MAXH){warn("hook limit reached: "+name);return false;}hooks.push({n:name,f:fn});return true;},
   onTick:function(name,fn){if(typeof name!=="string"||typeof fn!=="function")return false;ticks=without(ticks,name);if(ticks.length>=MAXH){warn("tick limit reached: "+name);return false;}ticks.push({n:name,f:fn});return true;},
   off:function(name){hooks=without(hooks,name);ticks=without(ticks,name);},
   addBuilding:function(b){if(!b||typeof b.id!=="string"||!num(b.x)||!num(b.z))return false;if(!blds[b.id]&&Object.keys(blds).length>=MAXB){warn("building limit reached: "+b.id);return false;}
@@ -37,7 +37,7 @@ function create(){
  function frame(env){env=env||{};frames++;live=true;if(typeof env.fly==="function")flyFn=env.fly;
   var D=[],DL=[],proj=typeof env.proj==="function"?env.proj:nul;
   var c={tm:env.tm||0,D:D,DL:DL,box:geo.box,boxT:geo.boxT,quad:geo.quad,prism:geo.prism,lineSeg:geo.lineSeg,lineBox:geo.lineBox,reduced:!!env.reduced,proj:proj,W:env.W||600,
-   fly:function(o){API.flyTo(o);},agent:nul,role:nul,walk:null,path:null,near:null,V:null};
+   fly:function(o){API.flyTo(o);},agent:nul,role:nul,walk:null,path:null,near:null,V:null};/*LOTS-V2-GRAPH*/var Gb=(typeof self!=="undefined"&&self.__crx&&typeof self.__crx.graph==="function")?self.__crx:null;if(Gb){try{c.V=Gb.graph();c.near=Gb.near;c.path=Gb.path;c.walk=Gb.walk;c.agent=Gb.agent;}catch(e){}}
   tickLive=true;tickN++;var dt=num(env.dt)?env.dt:0;
   ticks.slice().forEach(function(h){try{h.f(dt);}catch(e){errs++;warn("tick \""+h.n+"\" threw and was removed: "+e.message);ticks=without(ticks,h.n);}});
   hooks.slice().forEach(function(h){try{h.f(c);}catch(e){errs++;warn("hook \""+h.n+"\" threw and was removed: "+e.message);hooks=without(hooks,h.n);}});
