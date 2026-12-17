@@ -4,7 +4,7 @@ const P=require(path.join(W,"pick.js")),Mx=require(path.join(W,"math.js")),Cam=r
 const BOOT=path.join(W,"boot.js"),CRX=path.join(ROOT,"docs","city-agents.js"),SEL=path.join(W,"game","select.js");
 function patched(i){const f=S.FILES[i],r=S.apply(fs.readFileSync(path.join(ROOT,f.rel),"utf8"),f);assert.ok(r.ok,r.reason);return r.text;}
 const KEYS=["warlab","commercial","research","infra","web","proto","civic"],TYPES=["repo","module","product","site","doc"];
-function nodes(){const out=[];let i=0;KEYS.forEach(d=>{for(let k=0;k<5;k++){out.push({id:d+"-"+k,name:d+" "+k,type:TYPES[(i++)%TYPES.length],d:d});});return out;}
+function nodes(){const out=[];let i=0;KEYS.forEach(d=>{for(let k=0;k<5;k++)out.push({id:d+"-"+k,name:d+" "+k,type:TYPES[(i++)%TYPES.length],d:d});});return out;}
 function el(tag){return {tag:tag,style:{},children:[],listeners:{},attrs:{},textContent:"",tabIndex:0,width:800,height:600,clientWidth:800,clientHeight:600,parentNode:null,
  addEventListener(t,f){(this.listeners[t]=this.listeners[t]||[]).push(f);},setAttribute(k,v){this.attrs[k]=v;},appendChild(c){c.parentNode=this;this.children.push(c);return c;},insertBefore(c){c.parentNode=this;this.children.push(c);return c;},
  setPointerCapture(){},removeChild(){},getBoundingClientRect(){return {left:0,top:0,width:800,height:600};}};}
