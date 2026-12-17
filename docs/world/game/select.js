@@ -200,7 +200,7 @@ function boot(root){
  if(!enabled(search)){root.__gameSelect={active:function(){return false;},reason:'needs ?game=on'};return null;}
  if(!API||typeof API.onFrame!=='function'||!root.document){warn('skipped (needs CityAPI)');root.__gameSelect={active:function(){return false;},reason:'missing CityAPI'};return null;}
  ctrl=create(root);API.onFrame('game-select',ctrl.frame);
- root.__gameSelect={active:function(){return true;},selection:ctrl.selection,select:ctrl.select};
+ root.__gameSelect={active:function(){return true;},selection:ctrl.selection,select:ctrl.select,/*LOTS-V2-SELECT*/click:ctrl.click};
  return ctrl;}
 return {RADIUS:RADIUS,enabled:enabled,describeHouse:describeHouse,describeItem:describeItem,describeAgent:describeAgent,proposalText:proposalText,pick:pick,candidates:candidates,renderCard:renderCard,create:create,boot:boot};
 });
