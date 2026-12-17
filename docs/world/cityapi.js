@@ -37,7 +37,7 @@ function create(){
  function frame(env){env=env||{};frames++;live=true;if(typeof env.fly==="function")flyFn=env.fly;
   var D=[],DL=[],proj=typeof env.proj==="function"?env.proj:nul;
   var c={tm:env.tm||0,D:D,DL:DL,box:geo.box,boxT:geo.boxT,quad:geo.quad,prism:geo.prism,lineSeg:geo.lineSeg,lineBox:geo.lineBox,reduced:!!env.reduced,proj:proj,W:env.W||600,
-   fly:function(o){API.flyTo(o);},agent:nul,role:nul,walk:null,path:null,near:null,V:null};
+   fly:function(o){API.flyTo(o);},agent:nul,role:nul,walk:null,path:null,near:null,V:null};/*LOTS-V2-GRAPH*/var Gb=(typeof self!=="undefined"&&self.__crx&&typeof self.__crx.graph==="function")?self.__crx:null;if(Gb){try{c.V=Gb.graph();c.near=Gb.near;c.path=Gb.path;c.walk=Gb.walk;c.agent=Gb.agent;}catch(e){}}
   tickLive=true;tickN++;var dt=num(env.dt)?env.dt:0;
   ticks.slice().forEach(function(h){try{h.f(dt);}catch(e){errs++;warn("tick \""+h.n+"\" threw and was removed: "+e.message);ticks=without(ticks,h.n);}});
   hooks.slice().forEach(function(h){try{h.f(c);}catch(e){errs++;warn("hook \""+h.n+"\" threw and was removed: "+e.message);hooks=without(hooks,h.n);}});
