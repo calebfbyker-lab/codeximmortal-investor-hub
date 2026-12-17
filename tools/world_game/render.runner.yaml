@@ -1,0 +1,12 @@
+# Render Blueprint for the always-on world runner. Not auto-detected (the name is not render.yaml): create the service from this file on purpose.
+# The runner is clock-anchored, so a restart or a redeploy lands on the same tick. Change the epoch or the seed only when you want a new world.
+# Choose a plan that does not sleep when idle; a sleeping service stops the world until the next request.
+services:
+  - type: web
+    name: codeximmortal-world-runner
+    runtime: node
+    plan: starter
+    buildCommand: echo "no build step"
+    startCommand: node tools/world_game/runner.js --epoch 2026-12-17T00:00:00Z --tick-ms 5000 --port $PORT --host 0.0.0.0 --out /tmp/live --seed 1
+    healthCheckPath: /health
+    autoDeploy: false
