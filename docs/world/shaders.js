@@ -39,9 +39,9 @@ var FS_S="precision highp float;"+HASH+"uniform vec3 uCam,uFog,uSun;uniform floa
 var VS_L="attribute vec3 aP,aC;uniform mat4 uVP;varying vec3 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP,1.);}";
 var FS_L="precision highp float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}";
 var VS_K="attribute vec2 aP;varying vec2 vU;void main(){vU=aP;gl_Position=vec4(aP,.999,1.);}";
-var FS_K="precision highp float;"+HASH+"uniform mat4 uIV;uniform vec3 uSun;uniform float uT;varying vec2 vU;"+
+var FS_K="precision highp float;"+HASH+"uniform mat4 uIV;uniform vec3 uSun,uFog;uniform float uT;/*LOTS-DAYNIGHT-SKY*/varying vec2 vU;"+
 "void main(){vec4 a=uIV*vec4(vU,1.,1.);vec4 b=uIV*vec4(vU,-1.,1.);vec3 dir=normalize(a.xyz/a.w-b.xyz/b.w);vec3 S=normalize(uSun);"+
-"float h=dir.y;vec3 hor=vec3(.78,.87,.96),zen=vec3(.2,.45,.88);vec3 c=mix(hor,zen,clamp(pow(max(h,0.),.5),0.,1.));if(h<0.)c=hor*.95;"+
+"float h=dir.y;float dl=smoothstep(-.12,.18,S.y);vec3 hor=mix(uFog,vec3(.78,.87,.96),dl),zen=mix(uFog*.8,vec3(.2,.45,.88),dl);vec3 c=mix(hor,zen,clamp(pow(max(h,0.),.5),0.,1.));if(h<0.)c=hor*.95;"+
 "float sd=dot(dir,S);c+=vec3(1.,.93,.75)*(smoothstep(.9994,.9998,sd)*6.+exp((sd-1.)*60.)*.55+exp((sd-1.)*8.)*.12);"+
 "if(h>.01){vec2 p=dir.xz/(h+.22)*1.3+vec2(uT*.012,uT*.004);float n=fbm(p);float cl=smoothstep(.5,.78,n)*smoothstep(.0,.2,h);vec3 cc=mix(vec3(.82,.86,.93),vec3(1.),smoothstep(.55,.85,n));c=mix(c,cc,cl*.9);}"+
 "gl_FragColor=vec4(c,1.);}";

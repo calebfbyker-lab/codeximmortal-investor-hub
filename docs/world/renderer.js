@@ -16,7 +16,7 @@ function create(canvas){
  var pS,pL,pK;try{pS=S.compile(gl,S.VS_S,S.FS_S);pL=S.compile(gl,S.VS_L,S.FS_L);pK=S.compile(gl,S.VS_K,S.FS_K);}catch(e){return {ok:false,reason:"shader: "+e.message};}
  var uS={},uL={},uK={};
  ["uVP","uCam","uFog","uSun","uT","uSm","uBA","uBH"].forEach(function(n){uS[n]=gl.getUniformLocation(pS,n);});
- uL.uVP=gl.getUniformLocation(pL,"uVP");["uIV","uSun","uT"].forEach(function(n){uK[n]=gl.getUniformLocation(pK,n);});
+ uL.uVP=gl.getUniformLocation(pL,"uVP");["uIV","uSun","uFog","uT"].forEach(function(n){uK[n]=gl.getUniformLocation(pK,n);});
  var bufs={tri:gl.createBuffer(),ghost:gl.createBuffer(),line:gl.createBuffer(),sand:gl.createBuffer(),sky:gl.createBuffer(),dyn:gl.createBuffer(),dynL:gl.createBuffer()},n={tri:0,ghost:0,line:0,sand:0,dyn:0,dynL:0},shadow=null;
  gl.bindBuffer(gl.ARRAY_BUFFER,bufs.sky);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  function up(b,arr,usage){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,usage||gl.STATIC_DRAW);}
@@ -34,11 +34,12 @@ function create(canvas){
   stats:function(){return {tris:n.tri/3,ghostTris:n.ghost/3,lines:n.line/2,sandboxTris:n.sand/3,dynamicTris:n.dyn/3,dynamicLines:n.dynL/2,occluders:shadow?shadow.count():0};},
   draw:function(cam,t){
    var m=C.matrices(cam,canvas.width/canvas.height);
-   gl.clearColor(FOG[0],FOG[1],FOG[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(pK);gl.uniformMatrix4fv(uK.uIV,false,m.ivp);gl.uniform3fv(uK.uSun,SUN);gl.uniform1f(uK.uT,t||0);
+   var E=(typeof self!=="undefined"&&self.WorldLotsEnv)||null,sun=E&&E.sun&&E.sun.length===3?E.sun:SUN,fog=E&&E.fog&&E.fog.length===3?E.fog:FOG;/*LOTS-DAYNIGHT*/
+   gl.clearColor(fog[0],fog[1],fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(pK);gl.uniformMatrix4fv(uK.uIV,false,m.ivp);gl.uniform3fv(uK.uSun,sun);gl.uniform3fv(uK.uFog,fog);gl.uniform1f(uK.uT,t||0);
    gl.bindBuffer(gl.ARRAY_BUFFER,bufs.sky);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.disableVertexAttribArray(3);gl.drawArrays(gl.TRIANGLES,0,3);
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
-   gl.useProgram(pS);gl.uniformMatrix4fv(uS.uVP,false,m.vp);gl.uniform3fv(uS.uCam,m.eye);gl.uniform3fv(uS.uFog,FOG);gl.uniform3fv(uS.uSun,SUN);gl.uniform1f(uS.uT,t||0);gl.uniform1f(uS.uSm,1);
+   gl.useProgram(pS);gl.uniformMatrix4fv(uS.uVP,false,m.vp);gl.uniform3fv(uS.uCam,m.eye);gl.uniform3fv(uS.uFog,fog);gl.uniform3fv(uS.uSun,sun);gl.uniform1f(uS.uT,t||0);gl.uniform1f(uS.uSm,1);
    if(shadow){gl.uniform4fv(uS.uBA,shadow.boxes);gl.uniform1fv(uS.uBH,shadow.heights);}
    if(n.tri)surf(bufs.tri,n.tri);if(n.sand)surf(bufs.sand,n.sand);if(n.dyn)surf(bufs.dyn,n.dyn);
    if(n.line||n.dynL){gl.useProgram(pL);gl.uniformMatrix4fv(uL.uVP,false,m.vp);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(3);
