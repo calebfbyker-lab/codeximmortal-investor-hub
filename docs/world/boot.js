@@ -1,6 +1,6 @@
 /* world/boot.js: the v2 preview switch. It does nothing unless the address has ?world=on. With the flag on it draws the city with the world modules (scene model, recipes, renderer, camera)
    on a second canvas over the stage, from the page's own NODES and DISTRICTS, and hides the classic canvas. A button on the stage switches back to the classic view at any time.
-   The classic city.js keeps running underneath, so every other layer (list view, panels, dock, console, Q&A) works as before.
+   The classic city.js keeps running underneath, so every other layer (list view, panels, dock, console, Q&A) works as before. While v2 is on, the classic WebGL draw calls are turned into no-ops (the context is captured when city.js asks for it), so the classic city keeps its state but stops painting; switching back restores them.
    Extra layers attach through the CityAPI of world/cityapi.js, not through this file: with ?sim3d=on added, city-sim3d.js draws the simulated buildings in violet and its labels ("Sim N . simulation") through it.
    Preview only, and it says so on the stage: it draws the static city, the district filters and whatever CityAPI layers draw; it does not draw the walking figures, the cars, the Workshop Yard builds or the special civic shapes,
    and clicking a walking figure or car does not select it yet (a building does: world/pick.js, tools/world_game/patch_v2_select.js). Labels: the six landmarks at rest, plus the labels CityAPI layers add. Every canon label carries its evidence word ("name . unverified", "name . specified", ...).
@@ -11,6 +11,12 @@
 "use strict";
 if(!/[?&]world=on\b/.test(location.search))return;
 var W=window,doc=document;
+var cgl=null,muted=false,wantMute=false,sv=null,nop=function(){};
+function syncMute(){if(!cgl||muted===wantMute)return;muted=wantMute;var h=Object.prototype.hasOwnProperty;
+ if(muted){sv={a:h.call(cgl,"drawArrays")?cgl.drawArrays:null,e:h.call(cgl,"drawElements")?cgl.drawElements:null};cgl.drawArrays=nop;cgl.drawElements=nop;}
+ else{if(sv&&sv.a)cgl.drawArrays=sv.a;else delete cgl.drawArrays;if(sv&&sv.e)cgl.drawElements=sv.e;else delete cgl.drawElements;}}
+(function(){var HC=W.HTMLCanvasElement,P=HC&&HC.prototype,orig=P&&P.getContext;if(!orig)return;
+ P.getContext=function(t){var c=orig.apply(this,arguments);if(!cgl&&this.id==="city"&&c&&(t==="webgl"||t==="experimental-webgl")){cgl=c;P.getContext=orig;syncMute();}return c;};})();
 function warn(m){try{console.warn("world v2: "+m);}catch(e){}}
 function ready(fn){if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",fn);else fn();}
 ready(function(){try{start();}catch(e){warn("stopped: "+e.message);}});
@@ -41,7 +47,7 @@ function start(){
  function label(){bt.textContent=on?"World v2 preview: on. Click for the classic view. Not drawn yet: figures, cars, builds. Click a building to select it.":"Classic view. Click to turn the World v2 preview back on.";}
  stage.appendChild(bt);
  var layer=doc.createElement("div");layer.id="world-labels";layer.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:2";stage.insertBefore(layer,oldLabels||null);
- function setOn(v){on=v;cv.style.display=v?"block":"none";layer.style.display=v?"block":"none";old.style.visibility=v?"hidden":"visible";if(oldLabels)oldLabels.style.display=v?"none":"";bt.setAttribute("aria-pressed",String(v));label();dirty=true;}
+ function setOn(v){on=v;wantMute=v;syncMute();if(!v&&W.Event&&W.dispatchEvent)try{W.dispatchEvent(new W.Event("resize"));}catch(e){}cv.style.display=v?"block":"none";layer.style.display=v?"block":"none";old.style.visibility=v?"hidden":"visible";if(oldLabels)oldLabels.style.display=v?"none":"";bt.setAttribute("aria-pressed",String(v));label();dirty=true;}
  bt.addEventListener("click",function(){setOn(!on);});
  var ptr={},drag=null,pinch=0;
  function pdist(){var k=Object.keys(ptr);if(k.length<2)return 0;var a=ptr[k[0]],b=ptr[k[1]];return Math.hypot(a.x-b.x,a.y-b.y);}
@@ -96,5 +102,5 @@ function start(){
    gap=Math.max(60,Math.min(250,(performance.now()-w0)*4));}}
  if(W.ResizeObserver)new W.ResizeObserver(size).observe(stage);W.addEventListener("resize",size);
  size();buildStatic();setOn(true);W.requestAnimationFrame(frame);
- W.__world={model:M,renderer:R,camera:function(){return cam;},filter:function(){return filter;},stats:function(){return R.stats();},on:function(){return on;},gap:function(){return gap;},api:function(){return CA?CA.api:null;}};}
+ W.__world={model:M,renderer:R,camera:function(){return cam;},filter:function(){return filter;},stats:function(){return R.stats();},on:function(){return on;},gap:function(){return gap;},muted:function(){return muted;},api:function(){return CA?CA.api:null;}};}
 })();
