@@ -21,8 +21,8 @@ test("a flag the address already sets is left alone, and only the missing ones a
 test("flags=manual, no game flag, or all flags present change nothing",()=>{
  assert.equal(run("?game=on&flags=manual").length,0);assert.equal(run("").length,0);assert.equal(run("?world=on").length,0);
  assert.equal(run("?game=on&agents=on&gov=on&verbs=on&errands=on&bridge=on").length,0);});
-test("leaving the game drops the five default flags too",()=>{
- const t=P.apply(fs.readFileSync(FILE,"utf8")).text;assert.ok(t.indexOf('["agents","gov","verbs","errands","bridge"].forEach(function(k){u.delete(k);});')>=0);});
+test("leaving the game drops the seven default flags too (regions and ledger were added later)",()=>{
+ const t=P.apply(fs.readFileSync(FILE,"utf8")).text;assert.ok(t.indexOf('["agents","gov","verbs","errands","bridge","regions","ledger"].forEach(function(k){u.delete(k);});')>=0);});
 test("the patch tool uses no network, eval or storage",()=>{
  const t=fs.readFileSync(path.join(__dirname,"patch_index_defaults.js"),"utf8").replace(/\/\*[\s\S]*?\*\//,"");
  assert.ok(!/fetch\(|XMLHttpRequest|require\("node:https?"\)|\beval\(|localStorage|sessionStorage/.test(t));});

@@ -20,7 +20,7 @@ test("the patched layer and errands still load",()=>{
 test("layer without regions is unchanged: linear map, and posOf falls back to toWorld",()=>{
  const r=P.apply(texts()),Layer=load(r.files["world/lots/layer.js"].text),Old=require(path.join(LOTS,"layer.js"));
  const L=Layer.create({seed:7}),O=Old.create({seed:7}),s={px:10.5,py:20.5};
- assert.deepEqual(L.toWorld(10.5,20.5),O.toWorld(10.5,20.5));assert.deepEqual(L.posOf(s),L.toWorld(10.5,20.5));
+ assert.equal(JSON.stringify(L.toWorld(10.5,20.5)),JSON.stringify(O.toWorld(10.5,20.5)));assert.equal(JSON.stringify(L.posOf(s)),JSON.stringify(L.toWorld(10.5,20.5)));
  assert.deepEqual(L.posOf({px:1,py:1,xw:[7,9]}),[7,9]);assert.equal(L.regions(),null);});
 test("with regions set, the map, the pads and the stamps follow them",()=>{
  const r=P.apply(texts()),Layer=load(r.files["world/lots/layer.js"].text),L=Layer.create({seed:7});
