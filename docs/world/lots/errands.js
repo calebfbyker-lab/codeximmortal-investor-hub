@@ -22,7 +22,7 @@ function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function urg(v){var u=Math.pow((100-v)/100,2)*1.4;return v<25?u+1.2:u;}
 function create(o){
  o=o||{};
- var Sim=o.Sim,Nav=o.Nav,layer=o.layer,getV=o.getV,exitFn=typeof o.exit==="function"?o.exit:null,auto=!!o.auto,maxOut=o.maxOut>0?o.maxOut:MAX_OUT,handlers={},lens={},ctl;
+ var Sim=o.Sim,Nav=o.Nav,layer=o.layer,getV=o.getV,/* LOTS-TRAVEL-FREE */exitFn=typeof o.exit==="function"?o.exit:null,freeFn=typeof o.free==="function"?o.free:null,auto=!!o.auto,maxOut=o.maxOut>0?o.maxOut:MAX_OUT,handlers={},lens={},ctl;
  var getCity=o.getCity||function(){return layer&&layer.city;};
  if(!Sim||!Nav||!layer||typeof layer.toWorld!=="function"||typeof getV!=="function"||typeof Sim.grids!=="function"||typeof Sim.state!=="function")return null;
  var o0=layer.toWorld(0,0),sc=layer.toWorld(1,0)[0]-o0[0];
@@ -61,7 +61,7 @@ function create(o){
   if(!s)return {ok:false,reason:"No such sim"};
   if(!c||!c.ok||!c.gate||!V)return {ok:false,reason:"The city is not linked yet"};
   if(s.errand)return {ok:false,reason:"Already on an errand"};
-  if(s.chat)return {ok:false,reason:"Busy"};
+  if(s.chat&&!(freeFn&&freeFn(s)))return {ok:false,reason:"Busy"};
   if(s.act&&s.act.id==="sleep"&&s.act.phase==="do")return {ok:false,reason:"Asleep"};
   v=venueOf(c,vid);if(!v)return {ok:false,reason:"No such place"};
   p=outPath(s,c,v);if(p.err)return {ok:false,reason:p.err};
@@ -133,7 +133,7 @@ function install(root){root=root||(typeof window!=="undefined"?window:typeof sel
  function warn(t){try{root.console.warn("errands: "+t);}catch(e){}}
  if(!/[?&]game=on\b/.test(search)||!/[?&]errands=on\b/.test(search))return null;
  if(!api||typeof api.onTick!=="function"||typeof api.onFrame!=="function"||!layer||!root.LotsNav||!root.LotsSim){warn("needs the city API, the Lots layer, nav.js and sim.js; errands off");return null;}
- ctl=create({Sim:root.LotsSim,Nav:root.LotsNav,layer:layer,getV:function(){return V;},exit:function(s){var T=root.LotsTransitInstance;return T&&T.active()?T.exitFor(s):null;},auto:true});
+ ctl=create({Sim:root.LotsSim,Nav:root.LotsNav,layer:layer,getV:function(){return V;},exit:function(s){var T=root.LotsTransitInstance;return T&&T.active()?T.exitFor(s):null;},free:function(s){var T=root.LotsTransitInstance;return !!(s.chat&&s.chat.transit&&T&&T.active()&&T.cancel(s));},auto:true});
  if(!ctl){warn("could not start; errands off");return null;}
  api.onFrame("lots-errands",function(c){if(c&&c.V&&c.V.length)V=c.V;});
  api.onTick("lots-errands",function(){try{ctl.tick();}catch(e){warn(e&&e.message?e.message:String(e));}});

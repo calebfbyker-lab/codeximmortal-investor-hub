@@ -29,7 +29,8 @@ var CSS={panel:"position:absolute;left:10px;top:10px;z-index:8;width:290px;max-h
  bar:"height:100%;width:0%;background:#5fb04a",feed:"font-size:11px;color:#1b2437;white-space:pre-line;margin:2px 0"};
 function hex(h){var n=parseInt(String(h).replace("#",""),16);return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];}
 function mixc(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
-function actLabel(s){if(s.chat)return s.errand?"On a city errand":"Chatting";if(!s.act)return "Idle";var a=Sim.ACT[s.act.id];return a?a.l:s.act.id;}
+/* LOTS-TRAVEL-LABEL */function travelText(s){var t=s.tr;if(!t)return "Travelling";return (t.hold>0?"Leaving for ":"Travelling to ")+(t.name||"the city")+(t.eta>=0?" \u00b7 "+Math.max(1,Math.ceil(t.eta))+" min":"");}
+function actLabel(s){/* LOTS-TRAVEL-FREE */if(s.chat)return s.errand?"On a city errand":(s.chat.transit?travelText(s):"Chatting");if(!s.act)return "Idle";var a=Sim.ACT[s.act.id];return a?a.l:s.act.id;}
 function mk(doc,tag,css,text){var e=doc.createElement(tag);if(css)e.style.cssText=css;if(text!==undefined)e.textContent=text;return e;}
 function btn(doc,label,fn,css){var b=mk(doc,"button",css||CSS.btn,label);b.type="button";b.addEventListener("click",fn);return b;}
 function clear(e){while(e.children&&e.children.length)e.removeChild(e.children[0]);}
@@ -41,6 +42,7 @@ function create(opts){
  var ox=24-center[0]/scale,oz=21-center[1]/scale;
  var acc=0,rects=[],lastCrown=null,frames=0,sel="S0",L=null,pending=null,prevSpeed=4,follow=false,fps=0,lastTm=null,verts=0;
  var shown={},boxes=[],declutter=!!opts.declutter;
+ var budget=opts.budgetMs>0?Number(opts.budgetMs):0,clock=opts.now||(budget>0&&typeof performance!=="undefined"&&performance.now?function(){return performance.now();}:null),slow=0,pSteps=0,pMs=0;
  function labelBox(px,py,t){var w=Math.min(260,t.length*6.2+16);return {x:px-w/2,y:py-10,w:w,h:20};}
  function hit(a,b){return a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+b.h+2&&b.y<a.y+a.h+2;}
  Sim.newGame(opts.seed||7);
@@ -56,8 +58,8 @@ function create(opts){
    for(y=Math.max(0,z0);y<=Math.min(H-1,z1);y++)for(x=Math.max(0,x0);x<=Math.min(W-1,x1);x++){k=y*W+x;if(flo[k]>=0)continue;if(tl[k]===1)continue;blk[k]=1;}}}
  function stamp(list){rects=rects.concat(list||[]);applyStamps();return rects.length;}
  function newGame(seed){Sim.newGame(seed||7);applyStamps();}
- function tick(dt){if(typeof dt!=="number"||!(dt>0)||!isFinite(dt)||!(speed>0))return;acc+=dt*speed;var steps=0;
-  while(acc>=.25&&steps<40){Sim.update(.25);acc-=.25;steps++;}if(steps>=40)acc=0;}
+ function tick(dt){if(typeof dt!=="number"||!(dt>0)||!isFinite(dt)||!(speed>0))return;acc+=dt*speed;var steps=0,t0=clock?clock():0,cut=false;
+  while(acc>=.25&&steps<40){Sim.update(.25);acc-=.25;steps++;if(budget>0&&clock&&acc>=.25&&clock()-t0>budget){cut=true;break;}}if(steps>=40)acc=0;else if(cut){acc=Math.min(acc,2);slow++;}pSteps=steps;pMs=clock?clock()-t0:0;}
  function setSpeed(n){n=Number(n);speed=isFinite(n)?Math.max(0,Math.min(60,n)):speed;return speed;}
  function find(id){var S=Sim.state(),i;for(i=0;i<S.sims.length;i++)if(S.sims[i].id===id)return S.sims[i];return null;}
  function select(id){if(find(id))sel=id;return sel;}
@@ -188,7 +190,7 @@ function create(opts){
  function attach(target){api=target||api;if(!api||typeof api.onTick!=="function"||typeof api.onFrame!=="function")return false;
   api.onTick("lots",function(dt){tick(dt);});api.onFrame("lots",function(c){draw(c);});return true;}
  L={version:"2.1",sim:Sim,scale:scale,center:center,state:function(){return Sim.state();},toWorld:toWorld,linear:linear,posOf:posOf,setRegions:function(r){regs=r||null;if(regs)rects=[];return !!regs;},regions:function(){return regs;},stamp:stamp,stamped:function(){return rects.length;},newGame:newGame,
-  tick:tick,draw:draw,drawWorld:drawWorld,drawFigures:drawFigures,agent:agent,role:role,walk:walk,attach:attach,setSpeed:setSpeed,getSpeed:function(){return speed;},
+  tick:tick,pace:function(){return {steps:pSteps,ms:Math.round(pMs*100)/100,throttled:slow,budgetMs:budget};},draw:draw,drawWorld:drawWorld,drawFigures:drawFigures,agent:agent,role:role,walk:walk,attach:attach,setSpeed:setSpeed,getSpeed:function(){return speed;},
   select:select,selected:function(){return sel;},flyToSim:flyToSim,flyToQuarter:flyToQuarter,diag:diag,report:report,bindInput:bindInput,
   setFollow:function(b){follow=!!b;return follow;},getFollow:function(){return follow;},labelsShown:function(){return boxes.slice();},hud:null};
  return L;}
@@ -269,7 +271,7 @@ function install(root){
  if(!/[?&]game=on\b/.test(search))return null;
  var api=root.CityAPI;
  if(!api||typeof api.onTick!=="function"||typeof api.onFrame!=="function")return null;
- var layer=create({api:api,center:plotFrom(search),declutter:true});
+ var layer=create({api:api,center:plotFrom(search),declutter:true,budgetMs:10});
  if(!layer.attach(api))return null;
  try{if(root.WorldLayout&&typeof root.NODES!=="undefined"&&root.NODES){var lay=root.WorldLayout.layout(root.NODES);
   if(lay&&lay.placed&&lay.placed.length)layer.stamp(lay.placed);}}catch(e){}
