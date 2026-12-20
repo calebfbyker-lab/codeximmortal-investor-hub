@@ -18,11 +18,13 @@ test("the compression ladder keeps the most compressed variant that still passes
  const all=mkDeps({queue:[],gate:()=>true});
  const b=S.compressBest(Float64Array.from([3,2,1]),all.gate,1);
  assert.equal(b.sparsity,.75);assert.equal(b.quant,true);assert.equal(b.ev.adopt,true);
- const none=mkDeps({queue:[],gate:()=>false});
+ let calls=0;const none=mkDeps({queue:[],gate:()=>{calls++;return false;}});
  assert.equal(S.compressBest(Float64Array.from([3,2,1]),none.gate,1),null);
- const onlyFirstPrune=mkDeps({queue:[],gate:(t)=>t.length===4&&t[0]===4&&t[1]===3&&t[2]===2&&t[3]===0});
+ assert.equal(calls,1,"a failing candidate rejects after a single gate run: no ladder");
+ const onlyFirstPrune=mkDeps({queue:[],gate:(t)=>t.length===4&&t[0]===4&&t[1]===3&&t[2]===2});
  const p=S.compressBest(Float64Array.from([4,3,2,1]),onlyFirstPrune.gate,1);
- assert.equal(p.sparsity,.25);assert.equal(p.quant,false,"the unquantized 25% prune is the most compressed passing step");});
+ assert.equal(p.sparsity,.25);assert.equal(p.quant,false,"the unquantized 25% prune is the most compressed passing step");
+ assert.deepEqual(Array.from(p.theta),[4,3,2,0]);});
 test("the budget escalates round over round",()=>{
  const b1=S.budget(1,{gens:10,seeds:4,pop:16,distillGens:30}),b3=S.budget(3,{gens:10,seeds:4,pop:16,distillGens:30});
  assert.ok(b3.gens>b1.gens);assert.ok(b3.seeds>b1.seeds);assert.ok(b3.pop>b1.pop);assert.equal(b1.distillGens,30);assert.equal(b3.distillGens,0,"only the first round distils");});

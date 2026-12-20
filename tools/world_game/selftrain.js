@@ -2,7 +2,9 @@
    no human copies files any more, but nothing is adopted unless every check passes on held-out seeds, and a live brain that later regresses on fresh seeds is rolled back automatically.
    LOOP (per round, budget escalating round over round so the search for a passing config is automated too):
      1. train a candidate: distil the utility AI into the net, then evolve it under fitness v2 (the same stages as train_brain_v2.js);
-     2. gate the candidate on held-out seeds; walk a compression ladder (prune 25/50/75% of the smallest weights, quantize to 8-bit; every step must pass the same gate);
+     2. gate the candidate on held-out seeds; if the unmodified candidate fails, the round rejects at once with no further gate runs; if it passes,
+        walk a compression ladder (prune 25/50/75% of the smallest weights, quantize to 8-bit; every step must pass the same gate);
+     Every step is logged (distill and evolve generations, every gate evaluation, every adoption and rollback), so a long round is never silent;
      3. adopt the most compressed passing variant: write brain.json (same loader contract as before, so ?brain=on works unchanged);
      4. append a hash-chained lineage entry; monitor the live brain on fresh seeds and roll back to the previous adopted entry on regression (append-only history, nothing is edited).
    LINEAGE: docs/world/lots/brain.lineage.json. Every entry stores the previous entry's hash and its own hash over (parent + entry + exact weights), so any later edit to history or weights breaks the chain and the tool refuses to run.
@@ -28,8 +30,11 @@ function quantize(theta,bits){const out=Float64Array.from(theta);let mx=0,i;
  const step=mx/(Math.pow(2,bits-1)-1);
  for(i=0;i<out.length;i++)out[i]=Math.round(out[i]/step)*step;
  return {theta:out,step:step,maxAbs:mx};}
-function compressBest(theta,gate,salt){let best=null,i;
- for(i=0;i<LADDER.length;i++){const st=LADDER[i];let t=theta;
+function compressBest(theta,gate,salt){
+ const base=gate(theta,salt);
+ if(!(base&&base.adopt))return null;
+ let best={theta:theta,sparsity:0,quant:false,ev:base},i;
+ for(i=1;i<LADDER.length;i++){const st=LADDER[i];let t=theta;
   if(st.sparsity>0)t=prune(t,st.sparsity);
   if(st.quant)t=quantize(t,8).theta;
   const ev=gate(t,salt);
@@ -128,14 +133,20 @@ function main(){
  function meanFit2(theta,seeds,days){let t=0;for(const sd of seeds){const r=LR.rollout(Sim,Brain,theta,sd,days);if(r.bad)return -1e9;t+=Gate.fit2(r);}return t/seeds.length;}
  const deps={fs:fs,cfg:Brain.CFG,now:function(){return Date.now();},
   train:function(cfg){let theta=Brain.init(Brain.CFG,randn);
+   console.log("round "+cfg.round+": training (distill "+cfg.distillGens+" gens, evolve "+cfg.gens+" gens, "+cfg.seeds+" seeds, pop "+cfg.pop+")...");
    if(cfg.distillGens>0){const data=collect(cfg.samples),cut=Math.floor(data.length*.8),batch=data.slice(0,cut).slice(0,cfg.batch);
-    theta=T.es(theta,function(t){return logLik(t,batch);},cfg.distillGens,cfg.pop,.08,.05,"distill",function(){}).theta;}
+    console.log("round "+cfg.round+": collected "+data.length+" decisions from the utility AI");
+    theta=T.es(theta,function(t){return logLik(t,batch);},cfg.distillGens,cfg.pop,.08,.05,"distill",console.log).theta;}
    const seeds=[...Array(cfg.seeds)].map(function(_,i){return cfg.trainStart+i;}),
-    res=T.es(theta,function(t){return meanFit2(t,seeds,cfg.days);},cfg.gens,cfg.pop,.08,.05,"evolve",function(){});
+    res=T.es(theta,function(t){return meanFit2(t,seeds,cfg.days);},cfg.gens,cfg.pop,.08,.05,"evolve",console.log);
+   console.log("round "+cfg.round+": training done, evolved fitness "+res.fitness.toFixed(4));
    return {theta:res.theta,info:{round:cfg.round,gens:cfg.gens,distillGens:cfg.distillGens,seeds:cfg.seeds,pop:cfg.pop,fitness:res.fitness}};},
   gate:function(theta,salt){const evalSeeds=[...Array(o.evalSeeds)].map(function(_,i){return o.evalStart+salt*10000+i;}),rowsU=[],rowsB=[];
+   console.log("  gate: evaluating on "+evalSeeds.length+" held-out seeds (from "+evalSeeds[0]+")...");
    for(const sd of evalSeeds){rowsU.push(LR.rollout(Sim,Brain,null,sd,o.days));rowsB.push(LR.rollout(Sim,Brain,theta,sd,o.days));}
-   return Gate.evaluate(rowsU,rowsB,{minSeeds:o.evalSeeds});}};
+   const ev=Gate.evaluate(rowsU,rowsB,{minSeeds:o.evalSeeds});
+   console.log("  gate: "+(ev.adopt?"PASS":"fail")+" ("+ev.checks.filter(function(c){return c.pass;}).length+"/"+ev.checks.length+" checks)");
+   return ev;}};
  const rep=supervise(deps,{rounds:o.rounds,quick:o.quick,lineage:o.lineage,brain:o.out,monitorEvery:1,
   gens:o.gens,seeds:o.seeds,pop:o.pop,distillGens:o.distillGens,samples:o.samples,batch:o.batch,days:o.days,trainStart:100});
  if(!rep.ok){console.error("selftrain: "+rep.why);process.exit(1);}
