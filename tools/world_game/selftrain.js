@@ -136,7 +136,8 @@ function main(){
    console.log("round "+cfg.round+": training (distill "+cfg.distillGens+" gens, evolve "+cfg.gens+" gens, "+cfg.seeds+" seeds, pop "+cfg.pop+")...");
    if(cfg.distillGens>0){const data=collect(cfg.samples),cut=Math.floor(data.length*.8),batch=data.slice(0,cut).slice(0,cfg.batch);
     console.log("round "+cfg.round+": collected "+data.length+" decisions from the utility AI");
-    theta=T.es(theta,function(t){return logLik(t,batch);},cfg.distillGens,cfg.pop,.08,.05,"distill",console.log).theta;}
+    theta=T.es(theta,function(t){return logLik(t,batch);},cfg.distillGens,cfg.pop,.08,.05,"distill",console.log).theta;
+    console.log("round "+cfg.round+": distill done; now evolving under fitness v2 (each generation runs "+(cfg.pop*cfg.seeds)+" sim rollouts, so gen 1 takes up to a minute: not frozen)");}
    const seeds=[...Array(cfg.seeds)].map(function(_,i){return cfg.trainStart+i;}),
     res=T.es(theta,function(t){return meanFit2(t,seeds,cfg.days);},cfg.gens,cfg.pop,.08,.05,"evolve",console.log);
    console.log("round "+cfg.round+": training done, evolved fitness "+res.fitness.toFixed(4));
