@@ -21,7 +21,9 @@ test("the compression ladder keeps the most compressed variant that still passes
  const b=await S.compressBest(Float64Array.from([3,2,1]),all.gate,1);
  assert.equal(b.sparsity,.75);assert.equal(b.quant,true);assert.equal(b.ev.adopt,true);
  let calls=0;const none=mkDeps({queue:[],gate:()=>{calls++;return false;}});
- assert.equal(await S.compressBest(Float64Array.from([3,2,1]),none.gate,1),null);
+ const nb=await S.compressBest(Float64Array.from([3,2,1]),none.gate,1);
+ assert.equal(nb.ev.adopt,false,"the failing gate result is kept, not thrown away");
+ assert.deepEqual(Array.from(nb.theta),[3,2,1]);
  assert.equal(calls,1,"a failing candidate rejects after a single gate run: no ladder");
  const onlyFirstPrune=mkDeps({queue:[],gate:(t)=>t.length===4&&t[0]===4&&t[1]===3&&t[2]===2});
  const p=await S.compressBest(Float64Array.from([4,3,2,1]),onlyFirstPrune.gate,1);

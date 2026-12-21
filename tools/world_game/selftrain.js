@@ -13,7 +13,8 @@
      (tools/world_game/rollout_worker.js) with identical results regardless of worker count.
    GATE + ADOPTION: the candidate is gated on held-out seeds; a failing candidate rejects after a single gate run; a passing one walks a compression ladder
      (prune 25/50/75% of the smallest weights, quantize to 8-bit; every step must pass the same gate) and the most compressed passing variant is written to brain.json
-     (same loader contract, so ?brain=on works unchanged). Every step is logged; nothing is silent.
+     (same loader contract, so ?brain=on works unchanged). Every step is logged - including each failing gate check with its numbers - so nothing is silent;
+   later rounds WARM-START from the best candidate so far, so rounds compound instead of restarting from a random net.
    LINEAGE: docs/world/lots/brain.lineage.json is an append-only hash chain; each entry hashes (parent + entry + exact weights), so edited history or edited weights break the chain
      and the tool refuses to run. Rollback restores the previous adopted entry; a rollback with no earlier entry writes adopt:false and the page keeps the utility AI in charge.
    Storage is local files only, written atomically. No network, no eval, no child process; the page stays offline. Everything is simulation.
@@ -42,7 +43,7 @@ function quantize(theta,bits){const out=Float64Array.from(theta);let mx=0,i;
  return {theta:out,step:step,maxAbs:mx};}
 async function compressBest(theta,gate,salt){
  const base=await gate(theta,salt);
- if(!(base&&base.adopt))return null;
+ if(!(base&&base.adopt))return {theta:theta,sparsity:0,quant:false,ev:base};
  let best={theta:theta,sparsity:0,quant:false,ev:base},i;
  for(i=1;i<LADDER.length;i++){const st=LADDER[i];let t=theta;
   if(st.sparsity>0)t=prune(t,st.sparsity);
@@ -207,10 +208,11 @@ async function run(){
  const pool=makePool({workers:o.workers,days:o.days},{fit:function(theta,seeds){let t=0;
    for(const sd of seeds){const r=LR.rollout(Sim,Brain,theta,sd,o.days);if(r.bad)return -1e9;t+=alignedFit(r,pool.baseline());}return t/seeds.length;},
   rowsBatch:function(theta,seeds){return seeds.map(function(sd){return LR.rollout(Sim,Brain,theta,sd,o.days);});}});
- const deps={fs:fs,cfg:Brain.CFG,now:function(){return Date.now();},
-  train:async function(cfg){
-   console.log("round "+cfg.round+": training (distill "+cfg.distillGens+" gens, "+cfg.dagger+" DAgger pass(es) of "+cfg.daggerSamples+", EPO "+cfg.gens+" gens, pop "+cfg.pop+", "+cfg.seeds+" seeds)...");
-   let theta=Brain.init(Brain.CFG,randn),dataAll=[],batch=[];
+ const deps={fs:fs,cfg:Brain.CFG,now:function(){return Date.now();}};
+ let warmT=null,warmF=-Infinity;
+ deps.train=async function(cfg){
+   console.log("round "+cfg.round+": training (distill "+cfg.distillGens+" gens, "+cfg.dagger+" DAgger pass(es) of "+cfg.daggerSamples+", EPO "+cfg.gens+" gens, pop "+cfg.pop+", "+cfg.seeds+" seeds"+(warmT?", warm-started from the best candidate so far":"")+")...");
+   let theta=warmT?Float64Array.from(warmT):Brain.init(Brain.CFG,randn),dataAll=[],batch=[];
    if(cfg.distillGens>0){const data=collect(cfg.samples);dataAll=dataAll=data;
     batch=data.slice(0,Math.floor(data.length*.8)).slice(0,cfg.batch);
     console.log("round "+cfg.round+": collected "+data.length+" decisions from the utility AI");
@@ -229,9 +231,11 @@ async function run(){
      return T.es(child,function(t){return logLik(t,batch);},cfg.localGens,Math.max(4,cfg.pop>>1),.08,.05,"local",null).theta;},
     {gens:cfg.gens,pop:cfg.pop,elites:Math.min(3,cfg.pop-1),mutProb:.3,randn:randn,rand:rng,log:console.log,
      evalPop:function(pend){return pool.fitnesses(pend.map(function(m){return m.theta;}),seeds);}});
+   if(res.fitness>warmF){warmF=res.fitness;warmT=Float64Array.from(res.theta);
+    console.log("round "+cfg.round+": new best candidate (aligned fitness "+warmF.toFixed(4)+"); later rounds warm-start from it");}
    console.log("round "+cfg.round+": training done, best aligned fitness "+res.fitness.toFixed(4));
-   return {theta:res.theta,info:{round:cfg.round,gens:cfg.gens,distillGens:cfg.distillGens,dagger:cfg.dagger,seeds:cfg.seeds,pop:cfg.pop,fitness:res.fitness}};},
-  gate:async function(theta,salt){
+   return {theta:res.theta,info:{round:cfg.round,gens:cfg.gens,distillGens:cfg.distillGens,dagger:cfg.dagger,seeds:cfg.seeds,pop:cfg.pop,fitness:res.fitness,warmStart:!!warmT}};};
+ deps.gate=async function(theta,salt){
    const evalSeeds=[...Array(o.evalSeeds)].map(function(_,i){return o.evalStart+salt*10000+i;}),rowsU=[],rowsB=[];
    console.log("  gate: evaluating on "+evalSeeds.length+" held-out seeds (from "+evalSeeds[0]+"; utility rollouts cached)...");
    for(const sd of evalSeeds)rowsU.push(uCache.roll(sd));
@@ -239,7 +243,8 @@ async function run(){
    for(const r of rb)rowsB.push(r);
    const ev=Gate.evaluate(rowsU,rowsB,{minSeeds:o.evalSeeds});
    console.log("  gate: "+(ev.adopt?"PASS":"fail")+" ("+ev.checks.filter(function(c){return c.pass;}).length+"/"+ev.checks.length+" checks)");
-   return ev;}};
+   if(!ev.adopt)for(const c of ev.checks)if(!c.pass)console.log("    FAIL "+c.name+": "+c.detail);
+   return ev;};
  const rep=await supervise(deps,{rounds:o.rounds,quick:o.quick,lineage:o.lineage,brain:o.out,monitorEvery:1,
   gens:o.gens,seeds:o.seeds,pop:o.pop,distillGens:o.distillGens,dagger:o.dagger,daggerSamples:o.daggerSamples,localGens:o.localGens,
   samples:o.samples,batch:o.batch,days:o.days,trainStart:100});
