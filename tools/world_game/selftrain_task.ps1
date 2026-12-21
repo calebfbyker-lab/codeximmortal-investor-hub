@@ -13,7 +13,7 @@ param([switch]$Install,[switch]$Publish,[int]$Rounds=2,[int]$Workers=4,[string]$
 $root=Split-Path (Split-Path (Split-Path $PSCommandPath))
 if($Install){
   $me=$PSCommandPath
-  schtasks.exe /Create /F /SC DAILY /ST $At /TN "CodexImmortal SelfTrain" /TR "powershell.exe -ExecutionPolicy Bypass -File `$"$me`$" -Rounds $Rounds -Workers $Workers"
+  schtasks.exe /Create /F /SC DAILY /ST $At /TN "CodexImmortal SelfTrain" /TR "powershell.exe -ExecutionPolicy Bypass -File `"$me`" -Rounds $Rounds -Workers $Workers"
   if($LASTEXITCODE -eq 0){Write-Host "installed: daily $At run of $Rounds round(s), $Workers worker(s). Log: docs/world/lots/reports/selftrain-nightly.log"}
   exit $LASTEXITCODE
 }
