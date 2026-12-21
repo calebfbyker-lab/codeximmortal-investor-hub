@@ -8,7 +8,7 @@
    Address options: gseed=N (seed), tune=key:value,... (see world/game/tuning.js). If world/game/persist.js is loaded first, the game is saved in this browser only (nothing is sent anywhere); Restart or Forget removes it. Without that file nothing is stored.
    Bridge mode (?game=on&bridge=on, with ?world=on for the city): the panel steps nothing itself and loads no saved game; it loads world/game/bridge.js and hands it
    this kernel, so the Lots life sim drives the kernel clock and the kernel decides the crown. Restart restarts both games and re-hands the fresh kernel to the bridge.
-   No AI calls, no eval, no innerHTML; browser storage is touched only by world/game/persist.js. The panel was seen rendering in Chrome (owner screenshot, 2026-12-07); a played season has not been verified. Tests: node --test "tools/world_game/*.test.js" */
+   No AI calls, no eval, no innerHTML; browser storage is touched only by world/game/persist.js. The panel was seen rendering in Chrome (owner screenshot, 2026-12-07); a played season has not been verified. The panel opens with a collapsible How to play that teaches the steward role in the first season. Tests: node --test "tools/world_game/*.test.js" */
 (function(){
 "use strict";
 if(!/[?&]game=on\b/.test(location.search))return;
@@ -55,6 +55,14 @@ function start(G,T,host,reg){
  sec.id="game-panel";sec.setAttribute("aria-label","Game preview, simulation");
  var h2=el("h2","Game preview",null);h2.style.cssText="margin:0 0 4px;font-size:16px";h2.appendChild(badge());sec.appendChild(h2);
  sec.appendChild(el("p",G.BANNER+" Codex cash is a simulation score, not money. Registry figures are illustrations, not running agents. The houses are also drawn in violet beside their districts in the 3D city above; use Fly to move the camera to one.","margin:0 0 8px;font-size:13px"));
+ var how=el("details",null,"margin:0 0 8px;font-size:13px;border:1px solid #c9bfe6;border-radius:6px;padding:4px 8px;background:#fff");
+ how.open=true;how.appendChild(el("summary","How to play (the steward role)",null));
+ ["You are the steward: the only human with authority here. The seven houses act on their own; you watch the city and step in with the buttons below.",
+  "Your tools: Certify or Refuse each tested item, answer escalation cards (watch more is usually right), grant or revoke war permission, and freeze trade, war or the lab when one house grows too strong.",
+  "The goal: houses earn a kingship score (the Score column). A challenger must lead for several seasons before a no-confidence vote can crown it, and a king keeps the crown for a few seasons. Watch the Crowns column change.",
+  "The pace: Play runs the game; Step 1 season advances carefully. At every season boundary the panel runs the rule check and pauses if something is wrong - fix what it names, then press Play again.",
+  "Nothing is real: Codex cash is a simulation score, registry figures are illustrations, and nothing here writes canon or spends money."].forEach(function(t){how.appendChild(el("p",t,"margin:4px 0"));});
+ sec.appendChild(how);
  var ctl=el("div",null,"margin-bottom:6px"),status=el("p",null,"margin:4px 0;font-size:13px"),live=el("div",null,"position:absolute;left:-9999px"),errBox=el("p",null,"margin:4px 0;font-size:13px;color:#b3261e"),
   houses=el("div",null,"overflow-x:auto"),stew=el("div",null,"margin-top:8px"),logBox=el("div",null,"margin-top:8px;font-size:12px");
  live.setAttribute("aria-live","polite");
